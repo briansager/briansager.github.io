@@ -1,8 +1,32 @@
-import { ChevronRight, GraduationCap, ShieldCheck, Users } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { ChevronRight, GraduationCap, Maximize2, ShieldCheck, Users } from 'lucide-react';
 import { portfolioData } from '../data/portfolio';
+import type { LightboxImage } from './ImageLightbox';
 
-export function Credentials() {
+interface CredentialsProps {
+  onOpenLightbox: (images: LightboxImage[], startIndex: number) => void;
+}
+
+export function Credentials({ onOpenLightbox }: CredentialsProps) {
   const { education, certifications, involvement, supplementaryDesign } = portfolioData;
+
+  const recognitionLightboxImages: LightboxImage[] = education.recognitions.map((rec) => ({
+    src: rec.imageSrc,
+    alt: rec.alt,
+    caption: rec.title,
+  }));
+
+  const certificationLightboxImages: LightboxImage[] = certifications.map((cert) => ({
+    src: cert.certificateSrc,
+    alt: `${cert.title} certificate`,
+    caption: `${cert.title} — ${cert.issuer}${cert.date ? ` · ${cert.date}` : ''}`,
+  }));
+
+  const designLightboxImages: LightboxImage[] = supplementaryDesign.items.map((item) => ({
+    src: item.imageSrc,
+    alt: item.alt,
+    caption: item.title,
+  }));
 
   const certGroups = [
     'AI, Cybersecurity & Networking',
@@ -10,7 +34,14 @@ export function Credentials() {
   ] as const;
 
   return (
-    <section id="credentials" className="border-b border-line py-16 sm:py-20">
+    <motion.section
+      id="credentials"
+      initial={{ opacity: 0, y: 18 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.15 }}
+      transition={{ duration: 0.45, ease: 'easeOut' }}
+      className="border-b border-line py-16 sm:py-20"
+    >
       <div className="mx-auto max-w-6xl space-y-14 px-4 sm:px-6 lg:px-8">
         {/* Education & Academic Recognition */}
         <div>
@@ -49,16 +80,24 @@ export function Credentials() {
             </div>
 
             <div className="grid grid-cols-2 gap-3 lg:col-span-6">
-              {education.recognitions.map((rec) => (
+              {education.recognitions.map((rec, idx) => (
                 <figure key={rec.imageSrc} className="min-w-0">
-                  <div className="aspect-[4/3] overflow-hidden rounded-lg border border-line bg-canvas p-2">
+                  <button
+                    type="button"
+                    onClick={() => onOpenLightbox(recognitionLightboxImages, idx)}
+                    aria-label={`View ${rec.title} full screen`}
+                    className="group relative block aspect-[4/3] w-full cursor-zoom-in overflow-hidden rounded-lg border border-line bg-canvas p-2 transition-colors hover:border-signal/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal"
+                  >
                     <img
                       src={rec.imageSrc}
                       alt={rec.alt}
                       loading="lazy"
-                      className="h-full w-full object-contain"
+                      className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-[1.03]"
                     />
-                  </div>
+                    <span className="pointer-events-none absolute right-2 top-2 inline-flex h-6 w-6 items-center justify-center rounded border border-line bg-canvas/85 text-signal opacity-0 backdrop-blur-sm transition-opacity group-hover:opacity-100">
+                      <Maximize2 className="h-3.5 w-3.5" />
+                    </span>
+                  </button>
                   <figcaption className="mt-1.5 text-center font-mono text-[11px] text-muted">
                     {rec.title}
                   </figcaption>
@@ -110,12 +149,29 @@ export function Credentials() {
                             <ChevronRight className="h-4 w-4 flex-none text-muted transition-transform group-open:rotate-90 group-open:text-signal" />
                           </summary>
                           <div className="border-t border-line py-4">
-                            <img
-                              src={cert.certificateSrc}
-                              alt={`${cert.title} certificate`}
-                              loading="lazy"
-                              className="mx-auto max-h-96 w-full rounded-lg border border-line bg-canvas object-contain p-2"
-                            />
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const certIndex = certifications.findIndex((c) => c.id === cert.id);
+                                onOpenLightbox(
+                                  certificationLightboxImages,
+                                  certIndex >= 0 ? certIndex : 0,
+                                );
+                              }}
+                              aria-label={`View ${cert.title} certificate full screen`}
+                              className="group/cert relative block w-full cursor-zoom-in overflow-hidden rounded-lg border border-line bg-canvas p-2 transition-colors hover:border-signal/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal"
+                            >
+                              <img
+                                src={cert.certificateSrc}
+                                alt={`${cert.title} certificate`}
+                                loading="lazy"
+                                className="mx-auto max-h-96 w-full object-contain transition-transform duration-300 group-hover/cert:scale-[1.015]"
+                              />
+                              <span className="pointer-events-none absolute right-3 top-3 inline-flex items-center gap-1 rounded-md border border-line bg-canvas/85 px-2 py-1 font-mono text-[11px] text-ink opacity-80 backdrop-blur-sm transition-opacity group-hover/cert:opacity-100">
+                                <Maximize2 className="h-3 w-3 text-signal" />
+                                Expand
+                              </span>
+                            </button>
                           </div>
                         </details>
                       </li>
@@ -174,16 +230,24 @@ export function Credentials() {
           </summary>
           <p className="mt-3 text-sm text-muted">{supplementaryDesign.note}</p>
           <div className="mt-4 grid gap-4 sm:grid-cols-3">
-            {supplementaryDesign.items.map((item) => (
+            {supplementaryDesign.items.map((item, idx) => (
               <figure key={item.imageSrc} className="min-w-0">
-                <div className="aspect-[3/4] overflow-hidden rounded-lg border border-line bg-canvas">
+                <button
+                  type="button"
+                  onClick={() => onOpenLightbox(designLightboxImages, idx)}
+                  aria-label={`View ${item.title} full screen`}
+                  className="group relative block aspect-[3/4] w-full cursor-zoom-in overflow-hidden rounded-lg border border-line bg-canvas transition-colors hover:border-signal/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal"
+                >
                   <img
                     src={item.imageSrc}
                     alt={item.alt}
                     loading="lazy"
-                    className="h-full w-full object-cover"
+                    className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
                   />
-                </div>
+                  <span className="pointer-events-none absolute right-2.5 top-2.5 inline-flex h-7 w-7 items-center justify-center rounded-md border border-line bg-canvas/85 text-signal opacity-0 backdrop-blur-sm transition-opacity group-hover:opacity-100">
+                    <Maximize2 className="h-3.5 w-3.5" />
+                  </span>
+                </button>
                 <figcaption className="mt-2 font-mono text-xs text-muted">
                   {item.title}
                 </figcaption>
@@ -192,6 +256,6 @@ export function Credentials() {
           </div>
         </details>
       </div>
-    </section>
+    </motion.section>
   );
 }

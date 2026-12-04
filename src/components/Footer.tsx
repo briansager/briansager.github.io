@@ -1,12 +1,18 @@
 import { useState } from 'react';
+import { motion } from 'framer-motion';
 import { Check, Copy, ExternalLink, Github, Linkedin, Mail } from 'lucide-react';
 import { portfolioData } from '../data/portfolio';
 
-export function Footer() {
+interface FooterProps {
+  onPlayClick: () => void;
+}
+
+export function Footer({ onPlayClick }: FooterProps) {
   const { profile } = portfolioData;
   const [copied, setCopied] = useState(false);
 
   const handleCopyEmail = async () => {
+    onPlayClick();
     try {
       await navigator.clipboard.writeText(profile.links.email);
       setCopied(true);
@@ -17,7 +23,14 @@ export function Footer() {
   };
 
   return (
-    <footer id="contact" className="py-16">
+    <motion.footer
+      id="contact"
+      initial={{ opacity: 0, y: 16 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.15 }}
+      transition={{ duration: 0.4, ease: 'easeOut' }}
+      className="py-16"
+    >
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="rounded-xl border border-line bg-surface p-6 sm:p-10">
           <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
@@ -90,6 +103,6 @@ export function Footer() {
           <p>Press Ctrl+K / ⌘K anywhere to open the command palette</p>
         </div>
       </div>
-    </footer>
+    </motion.footer>
   );
 }

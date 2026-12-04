@@ -30,6 +30,7 @@ export interface Project {
   summary: string;
   stack: string[];
   tags: string[];
+  skillDomains: string[];
   highlights: string[];
   metrics?: ProjectMetric[];
   galleries?: ProjectGalleryGroup[];
@@ -40,6 +41,7 @@ export interface Project {
 
 export interface SkillGroup {
   id: string;
+  pin: string;
   title: string;
   items: string[];
 }
@@ -128,6 +130,7 @@ export const portfolioData = {
         'A hydroponics monitoring system combining water-quality sensors and computer vision to assess plant and nutrient conditions, then deliver confidence-scored recommendations and alerts.',
       stack: ['Raspberry Pi 5', 'YOLOv8', 'Random Forest', 'Python', 'ADS1115', 'GSM', 'Relay Control'],
       tags: ['IoT', 'Embedded Systems', 'YOLOv8', 'Random Forest', 'Raspberry Pi 5'],
+      skillDomains: ['programming', 'embedded', 'ai-cv', 'networking-cloud'],
       metrics: [
         { value: '96.67%', label: 'YOLOv8 mAP@0.5' },
         { value: '4.9 s', label: 'Max response time' },
@@ -178,6 +181,7 @@ export const portfolioData = {
         'Working Arduino closed-loop controller that monitors pH and TDS and automatically runs RO or alkaline filtration until water is within safe limits.',
       stack: ['Arduino Uno', 'C++', 'pH & TDS Sensors', 'I2C LCD', 'Relay Control', 'Soldering'],
       tags: ['Arduino', 'C++', 'Sensors', 'Hardware'],
+      skillDomains: ['programming', 'embedded'],
       highlights: [
         'Built and soldered the hardware for a working Arduino system that monitors pH and TDS and automatically runs RO or alkaline filtration until water is within safe limits.',
         'Reviewed the Arduino code against the project’s 7 objectives (threshold checks, relay control, recirculation) and designed the containers and materials.',
@@ -216,6 +220,7 @@ export const portfolioData = {
         'Co-developed a web-based student services map with relational SQL schemas, interactive Leaflet mapping, and validated navigation workflows.',
       stack: ['React', 'Flask (Python)', 'PostgreSQL', 'Leaflet', 'Git', 'GitHub', 'Flowcharting', 'Manual QA Testing'],
       tags: ['React', 'Flask', 'PostgreSQL', 'Leaflet'],
+      skillDomains: ['programming', 'web', 'db-tools'],
       highlights: [
         'Co-developed a web-based student services map, organizing the SQL tables and planning features through a system flowchart.',
         'Ran manual QA testing against the project objectives and delivered the full demo.',
@@ -242,6 +247,7 @@ export const portfolioData = {
         'Open-source solo web app that scores five-Echo builds using character-specific stat weights, detects active Sonata set bonuses, and includes client-side OCR.',
       stack: ['React', 'TypeScript', 'Vite', 'Tailwind CSS', 'Tesseract.js', 'Git', 'GitHub', 'Vercel'],
       tags: ['React', 'TypeScript', 'Tailwind CSS', 'OCR'],
+      skillDomains: ['programming', 'web', 'db-tools'],
       highlights: [
         'Built an open-source web app as a solo project that scores five-Echo builds using character-specific stat weights, detects active Sonata set bonuses, and grades each build from S to D.',
         'Added in-browser OCR (Tesseract.js) so Echo screenshots are read on the user’s device with no server upload. The parser is still being improved.',
@@ -260,6 +266,7 @@ export const portfolioData = {
         'Web app and optional Chrome/Edge extension for reading, romanizing, and synchronizing timed lyrics across Japanese, Chinese, Korean, and Thai with YouTube playback.',
       stack: ['React', 'TypeScript', 'Vite', 'IndexedDB', 'Chrome Extension Manifest V3', 'Vercel'],
       tags: ['React', 'TypeScript', 'IndexedDB', 'Chrome Extension'],
+      skillDomains: ['programming', 'web', 'db-tools'],
       highlights: [
         'Built a web app for reading and following lyrics with romanization support for Japanese, Chinese, Korean, and Thai. Users can enter lyrics manually, load local LRC files, or search LRCLIB and review results before applying them.',
         'An optional Chrome/Edge extension synchronizes timed lyrics with YouTube playback, including pause, seek, and song-change handling.',
@@ -275,31 +282,37 @@ export const portfolioData = {
   skills: [
     {
       id: 'programming',
+      pin: 'IO-01',
       title: 'Programming',
       items: ['Python', 'C++', 'Java', 'JavaScript', 'TypeScript', 'HTML/CSS', 'HDL', 'Assembly'],
     },
     {
       id: 'embedded',
+      pin: 'IO-02',
       title: 'Embedded & Hardware',
       items: ['Raspberry Pi', 'Arduino', 'ESP', 'PCB & CAD design', '3D modeling', 'Circuit testing'],
     },
     {
       id: 'ai-cv',
+      pin: 'IO-03',
       title: 'AI & Computer Vision',
       items: ['YOLOv8', 'OpenCV', 'PyTorch', 'scikit-learn', 'Random Forest'],
     },
     {
       id: 'web',
+      pin: 'IO-04',
       title: 'Web Development',
       items: ['React', 'Flask', 'Tailwind CSS', 'Vite'],
     },
     {
       id: 'db-tools',
+      pin: 'IO-05',
       title: 'Database & Tools',
       items: ['SQL', 'PostgreSQL', 'Git', 'GitHub', 'Quartus', 'AutoCAD'],
     },
     {
       id: 'networking-cloud',
+      pin: 'IO-06',
       title: 'Networking & Cloud',
       items: ['Cisco networking coursework', 'AWS Academy Cloud Foundations'],
     },

@@ -13,6 +13,8 @@
   --accent-primary: #0284C7;
   --accent-secondary: #059669;
   --dot-color: rgba(15, 23, 42, 0.08);
+  --spotlight-glow: rgba(2, 132, 199, 0.08);
+  --spotlight-border: rgba(2, 132, 199, 0.38);
 }
 
 .dark {
@@ -26,6 +28,8 @@
   --accent-primary: #38BDF8;
   --accent-secondary: #10B981;
   --dot-color: rgba(148, 163, 184, 0.14);
+  --spotlight-glow: rgba(56, 189, 248, 0.12);
+  --spotlight-border: rgba(56, 189, 248, 0.45);
 }
 
 html {
@@ -41,6 +45,58 @@ body {
 .bg-dot-grid {
   background-image: radial-gradient(var(--dot-color) 1px, transparent 1px);
   background-size: 24px 24px;
+}
+
+/* Cursor-following radial spotlight for project cards */
+.spotlight-card {
+  position: relative;
+  --mouse-x: 50%;
+  --mouse-y: 50%;
+}
+
+.spotlight-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 220ms ease;
+  background: radial-gradient(
+    420px circle at var(--mouse-x) var(--mouse-y),
+    var(--spotlight-glow),
+    transparent 65%
+  );
+  z-index: 1;
+}
+
+.spotlight-card::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 220ms ease;
+  background: radial-gradient(
+    300px circle at var(--mouse-x) var(--mouse-y),
+    var(--spotlight-border),
+    transparent 60%
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  z-index: 2;
+}
+
+.spotlight-card:hover::before,
+.spotlight-card:hover::after,
+.spotlight-card:focus-visible::before,
+.spotlight-card:focus-visible::after {
+  opacity: 1;
 }
 
 @media (prefers-reduced-motion: reduce) {

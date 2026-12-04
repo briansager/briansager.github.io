@@ -9,6 +9,7 @@ interface CommandPaletteProps {
   onClose: () => void;
   theme: Theme;
   onToggleTheme: () => void;
+  onPlayClick: () => void;
 }
 
 interface QuickNavItem {
@@ -70,6 +71,7 @@ export function CommandPalette({
   onClose,
   theme,
   onToggleTheme,
+  onPlayClick,
 }: CommandPaletteProps) {
   const [query, setQuery] = useState('');
   const [selectedIndex, setSelectedIndex] = useState(0);
@@ -124,6 +126,7 @@ export function CommandPalette({
   };
 
   const navigateToSection = (targetId: string) => {
+    onPlayClick();
     const el = document.getElementById(targetId);
     if (el) {
       el.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -135,6 +138,7 @@ export function CommandPalette({
   const runCommand = (rawInput: string) => {
     const trimmed = rawInput.trim();
     if (!trimmed) return;
+    onPlayClick();
     const normalized = trimmed.toLowerCase();
 
     // Quick-nav direct match
@@ -235,10 +239,10 @@ export function CommandPalette({
           aria-label="Command palette"
         >
           <motion.div
-            initial={{ opacity: 0, scale: 0.97, y: -8 }}
+            initial={{ opacity: 0, scale: 0.95, y: -12 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.97, y: -8 }}
-            transition={{ duration: 0.15 }}
+            exit={{ opacity: 0, scale: 0.96, y: -8 }}
+            transition={{ type: 'spring', stiffness: 420, damping: 32 }}
             onClick={(e) => e.stopPropagation()}
             className="w-full max-w-2xl overflow-hidden rounded-xl border border-line bg-surface shadow-2xl"
           >
