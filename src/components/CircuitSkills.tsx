@@ -1,4 +1,4 @@
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ArrowDown, Cpu, RotateCcw } from 'lucide-react';
 import { portfolioData, type SkillGroup } from '../data/portfolio';
 
@@ -61,6 +61,7 @@ export function CircuitSkills({
   onPlayTick,
 }: CircuitSkillsProps) {
   const { skills, projects } = portfolioData;
+  const shouldReduceMotion = useReducedMotion();
 
   const leftSkills = skills.slice(0, 3);
   const rightSkills = skills.slice(3, 6);
@@ -263,7 +264,7 @@ export function CircuitSkills({
                     />
 
                     {/* Animated signal packet pulse along selected trace */}
-                    {isSelected && (
+                    {isSelected && !shouldReduceMotion && (
                       <motion.path
                         d={trace.path}
                         fill="none"

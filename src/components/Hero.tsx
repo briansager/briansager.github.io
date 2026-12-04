@@ -27,7 +27,7 @@ export function Hero() {
             <div className="mb-5 flex flex-wrap items-center gap-3">
               <span className="inline-flex items-center gap-2 rounded-full border border-status/30 bg-status/10 px-3 py-1 font-mono text-xs font-medium text-status">
                 <span className="relative flex h-2 w-2">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-status opacity-75" />
+                  <span className="absolute inline-flex h-full w-full motion-safe:animate-ping rounded-full bg-status opacity-75" />
                   <span className="relative inline-flex h-2 w-2 rounded-full bg-status" />
                 </span>
                 {profile.availabilityBadge}
@@ -166,8 +166,8 @@ export function Hero() {
 
         <div className="mt-12 grid grid-cols-2 divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface sm:grid-cols-4 sm:divide-x sm:divide-y-0">
           {stats.map((stat) => (
-            <div key={stat.label} className="p-5">
-              <div className="font-mono text-2xl font-bold tracking-tight text-ink sm:text-3xl">
+            <div key={stat.label} className="p-4 sm:p-5">
+              <div className="font-mono text-xl font-bold tracking-tight text-ink sm:text-3xl">
                 {stat.value}
               </div>
               <div className="mt-1 font-mono text-[11px] uppercase tracking-wider text-muted">

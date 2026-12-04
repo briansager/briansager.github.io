@@ -140,7 +140,7 @@ export function ImageLightbox({
               <button
                 type="button"
                 onClick={handleClose}
-                className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-slate-700 bg-slate-900 text-slate-200 transition-colors hover:border-sky-400/70 hover:text-white"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-slate-700 bg-slate-900 text-slate-200 transition-colors hover:border-sky-400/70 hover:text-white"
                 aria-label="Close lightbox"
               >
                 <X className="h-4 w-4" />
@@ -223,7 +223,7 @@ export function ImageLightbox({
           {/* Bottom Hints */}
           <div
             onClick={(e) => e.stopPropagation()}
-            className="flex items-center justify-between gap-4 border-t border-slate-800/80 bg-slate-950/75 px-4 py-2 font-mono text-[11px] text-slate-400 sm:px-6"
+            className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-800/80 bg-slate-950/75 px-4 py-2 font-mono text-[11px] text-slate-400 sm:px-6"
           >
             <span>Click image to {isZoomed ? 'reset zoom' : 'zoom in'}</span>
             <span>{hasMultiple ? '← / → navigate · ESC to close' : 'ESC to close'}</span>

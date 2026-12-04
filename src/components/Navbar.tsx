@@ -57,19 +57,19 @@ export function Navbar({
           ))}
         </nav>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 sm:gap-2">
           <button
             type="button"
             onClick={() => {
               onPlayClick();
               onOpenCommandPalette();
             }}
-            className="inline-flex items-center gap-2 rounded-md border border-line bg-surface px-2.5 py-1.5 font-mono text-xs text-muted transition-colors hover:border-signal/60 hover:text-ink"
+            className="inline-flex h-9 items-center gap-2 rounded-md border border-line bg-surface px-2.5 font-mono text-xs text-muted transition-colors hover:border-signal/60 hover:text-ink"
             aria-label="Open command palette"
           >
-            <Command className="h-3.5 w-3.5 text-signal" />
+            <Command className="h-4 w-4 text-signal sm:h-3.5 sm:w-3.5" />
             <span className="hidden sm:inline">Command</span>
-            <kbd className="rounded border border-line bg-canvas px-1.5 py-0.5 text-[10px] text-muted">
+            <kbd className="hidden rounded border border-line bg-canvas px-1.5 py-0.5 text-[10px] text-muted sm:inline-block">
               Ctrl K
             </kbd>
           </button>
@@ -77,7 +77,7 @@ export function Navbar({
           <button
             type="button"
             onClick={onToggleSound}
-            className={`inline-flex h-8 w-8 items-center justify-center rounded-md border transition-colors ${
+            className={`inline-flex h-9 w-9 items-center justify-center rounded-md border transition-colors ${
               soundEnabled
                 ? 'border-status/50 bg-status/10 text-status hover:border-status'
                 : 'border-line bg-surface text-muted hover:border-signal/60 hover:text-ink'
@@ -95,7 +95,7 @@ export function Navbar({
               onPlayClick();
               onToggleTheme();
             }}
-            className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-line bg-surface text-muted transition-colors hover:border-signal/60 hover:text-ink"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-line bg-surface text-muted transition-colors hover:border-signal/60 hover:text-ink"
             aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
             title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
           >
@@ -108,7 +108,7 @@ export function Navbar({
               onPlayClick();
               setMobileOpen((prev) => !prev);
             }}
-            className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-line bg-surface text-muted transition-colors hover:border-signal/60 hover:text-ink md:hidden"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-line bg-surface text-muted transition-colors hover:border-signal/60 hover:text-ink md:hidden"
             aria-label="Toggle navigation menu"
             aria-expanded={mobileOpen}
           >

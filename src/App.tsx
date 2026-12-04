@@ -45,7 +45,13 @@ export function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-screen bg-canvas bg-dot-grid text-ink">
+      <div className="min-h-screen overflow-x-clip bg-canvas bg-dot-grid text-ink">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[110] focus:rounded-md focus:bg-signal focus:px-3.5 focus:py-2 focus:font-mono focus:text-xs focus:font-semibold focus:text-slate-950 focus:shadow-lg"
+        >
+          Skip to main content
+        </a>
         <Navbar
           theme={theme}
           onToggleTheme={toggleTheme}
@@ -55,7 +61,7 @@ export function App() {
           onPlayClick={playClick}
         />
 
-        <main>
+        <main id="main-content">
           <Hero />
           <CircuitSkills
             activeDomain={activeDomain}
