@@ -236,7 +236,7 @@ export function CommandPalette({
           exit={{ opacity: 0 }}
           transition={{ duration: 0.15 }}
           onClick={onClose}
-          className="fixed inset-0 z-50 flex items-start justify-center bg-black/70 px-4 pt-[10vh] backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-start justify-center bg-black/70 px-2.5 pt-[6vh] backdrop-blur-sm sm:px-4 sm:pt-[10vh]"
           role="dialog"
           aria-modal="true"
           aria-label="Command palette"
@@ -267,10 +267,10 @@ export function CommandPalette({
               <button
                 type="button"
                 onClick={onClose}
-                className="rounded border border-line bg-canvas p-1 text-muted hover:text-ink"
+                className="inline-flex h-11 w-11 flex-none items-center justify-center rounded border border-line bg-canvas text-muted hover:text-ink sm:h-8 sm:w-8"
                 aria-label="Close command palette"
               >
-                <X className="h-3.5 w-3.5" />
+                <X className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
               </button>
             </div>
 

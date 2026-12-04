@@ -1,4 +1,12 @@
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react';
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type MouseEvent,
+  type TouchEvent,
+} from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowUpRight,
@@ -17,6 +25,8 @@ import type { LightboxImage } from './ImageLightbox';
 interface ProjectGridProps {
   activeDomain: string | null;
   onSelectDomain: (domainId: string | null) => void;
+  selectedProject: Project | null;
+  onSelectProject: (project: Project | null) => void;
   onPlayClick: () => void;
   onPlayTick: () => void;
   onOpenLightbox: (images: LightboxImage[], startIndex: number) => void;
@@ -297,6 +307,7 @@ function ProjectDetailModal({
 
   const [selectedImageIdx, setSelectedImageIdx] = useState(0);
   const thumbRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
 
   useEffect(() => {
     setSelectedImageIdx(0);
@@ -378,6 +389,29 @@ function ProjectDetailModal({
     setSelectedImageIdx((prev) => (prev + 1) % allImages.length);
   };
 
+  const handleStageTouchStart = (e: TouchEvent<HTMLDivElement>) => {
+    if (!hasMultipleImages || e.touches.length !== 1) return;
+    const touch = e.touches[0];
+    touchStartRef.current = { x: touch.clientX, y: touch.clientY };
+  };
+
+  const handleStageTouchEnd = (e: TouchEvent<HTMLDivElement>) => {
+    if (!hasMultipleImages || !touchStartRef.current) return;
+    const touch = e.changedTouches[0];
+    if (!touch) return;
+    const dx = touch.clientX - touchStartRef.current.x;
+    const dy = touch.clientY - touchStartRef.current.y;
+    touchStartRef.current = null;
+
+    if (Math.abs(dx) >= 40 && Math.abs(dx) > Math.abs(dy)) {
+      if (dx < 0) {
+        handleNextImage();
+      } else {
+        handlePrevImage();
+      }
+    }
+  };
+
   return (
     <AnimatePresence>
       {project && (
@@ -387,7 +421,7 @@ function ProjectDetailModal({
           exit={{ opacity: 0 }}
           transition={{ duration: 0.18 }}
           onClick={onClose}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm sm:p-6"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-2.5 backdrop-blur-sm sm:p-6"
           role="dialog"
           aria-modal="true"
           aria-labelledby="project-modal-title"
@@ -398,10 +432,10 @@ function ProjectDetailModal({
             exit={{ opacity: 0, scale: 0.96, y: 10 }}
             transition={{ type: 'spring', stiffness: 360, damping: 30 }}
             onClick={(e) => e.stopPropagation()}
-            className="flex max-h-[90vh] w-full max-w-5xl flex-col overflow-hidden rounded-xl border border-line bg-surface shadow-2xl"
+            className="flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-xl border border-line bg-surface shadow-2xl sm:max-h-[90vh]"
           >
             {/* Modal Header */}
-            <div className="flex items-start justify-between gap-4 border-b border-line bg-canvas/60 px-6 py-4">
+            <div className="flex items-start justify-between gap-3 border-b border-line bg-canvas/60 px-4 py-3.5 sm:px-6 sm:py-4">
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2 font-mono text-xs uppercase tracking-wider text-signal">
                   <span>{project.code}</span>
@@ -425,7 +459,7 @@ function ProjectDetailModal({
               <button
                 type="button"
                 onClick={onClose}
-                className="inline-flex h-8 w-8 flex-none items-center justify-center rounded-md border border-line bg-surface text-muted transition-colors hover:border-signal/60 hover:text-ink"
+                className="inline-flex h-11 w-11 flex-none items-center justify-center rounded-md border border-line bg-surface text-muted transition-colors hover:border-signal/60 hover:text-ink sm:h-9 sm:w-9"
                 aria-label="Close project details"
               >
                 <X className="h-4 w-4" />
@@ -433,7 +467,7 @@ function ProjectDetailModal({
             </div>
 
             {/* Modal Body */}
-            <div className="flex-1 space-y-6 overflow-y-auto p-6">
+            <div className="flex-1 space-y-6 overflow-y-auto p-4 sm:p-6">
               {/* Overview */}
               <div>
                 <h4 className="font-mono text-xs uppercase tracking-wider text-signal">
@@ -511,7 +545,11 @@ function ProjectDetailModal({
                   </div>
 
                   {/* Main Image Stage */}
-                  <div className="relative mt-3 flex h-[42vh] min-h-[280px] max-h-[520px] w-full items-center justify-center overflow-hidden rounded-xl border border-line bg-canvas/70">
+                  <div
+                    onTouchStart={handleStageTouchStart}
+                    onTouchEnd={handleStageTouchEnd}
+                    className="relative mt-3 flex h-[42vh] min-h-[260px] max-h-[520px] w-full items-center justify-center overflow-hidden rounded-xl border border-line bg-canvas/70 sm:min-h-[280px]"
+                  >
                     {/* Top-Left Counter Pill */}
                     <span className="pointer-events-none absolute left-3 top-3 z-10 rounded-md border border-line bg-canvas/85 px-2.5 py-1 font-mono text-[11px] font-medium text-ink backdrop-blur-sm">
                       {selectedImageIdx + 1} / {allImages.length}
@@ -537,7 +575,7 @@ function ProjectDetailModal({
                         <button
                           type="button"
                           onClick={handlePrevImage}
-                          className="absolute left-3 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-line bg-canvas/85 text-ink shadow-md backdrop-blur-sm transition-colors hover:border-signal hover:text-signal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal"
+                          className="absolute left-2.5 top-1/2 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-line bg-canvas/85 text-ink shadow-md backdrop-blur-sm transition-colors hover:border-signal hover:text-signal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal sm:left-3 sm:h-9 sm:w-9"
                           aria-label="Previous project image"
                         >
                           <ChevronLeft className="h-5 w-5" />
@@ -545,7 +583,7 @@ function ProjectDetailModal({
                         <button
                           type="button"
                           onClick={handleNextImage}
-                          className="absolute right-3 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-line bg-canvas/85 text-ink shadow-md backdrop-blur-sm transition-colors hover:border-signal hover:text-signal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal"
+                          className="absolute right-2.5 top-1/2 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-line bg-canvas/85 text-ink shadow-md backdrop-blur-sm transition-colors hover:border-signal hover:text-signal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal sm:right-3 sm:h-9 sm:w-9"
                           aria-label="Next project image"
                         >
                           <ChevronRight className="h-5 w-5" />
@@ -616,7 +654,7 @@ function ProjectDetailModal({
             </div>
 
             {/* Modal Footer */}
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line bg-canvas/60 px-6 py-3.5">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line bg-canvas/60 px-4 py-3 sm:px-6 sm:py-3.5">
               <div className="flex flex-wrap items-center gap-3">
                 {project.liveUrl && (
                   <a
@@ -674,12 +712,12 @@ function ProjectDetailModal({
 export function ProjectGrid({
   activeDomain,
   onSelectDomain,
+  selectedProject,
+  onSelectProject,
   onPlayClick,
   onPlayTick,
   onOpenLightbox,
 }: ProjectGridProps) {
-  const [selectedProject, setSelectedProject] = useState<Project | null>(null);
-
   const filteredProjects = useMemo(() => {
     if (!activeDomain) return portfolioData.projects;
     return portfolioData.projects.filter((project) =>
@@ -697,7 +735,7 @@ export function ProjectGrid({
 
   const handleOpenProject = (project: Project) => {
     onPlayClick();
-    setSelectedProject(project);
+    onSelectProject(project);
   };
 
   return (
@@ -707,9 +745,9 @@ export function ProjectGrid({
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.15 }}
       transition={{ duration: 0.45, ease: 'easeOut' }}
-      className="border-b border-line py-16 sm:py-20"
+      className="border-b border-line py-14 sm:py-20"
     >
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 2xl:max-w-7xl">
         <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
           <div>
             <p className="font-mono text-xs uppercase tracking-widest text-signal">
@@ -810,7 +848,7 @@ export function ProjectGrid({
         project={selectedProject}
         onClose={() => {
           onPlayTick();
-          setSelectedProject(null);
+          onSelectProject(null);
         }}
         onPlayTick={onPlayTick}
         onOpenLightbox={onOpenLightbox}

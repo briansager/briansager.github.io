@@ -16,7 +16,7 @@ export function Hero() {
 
   return (
     <section id="top" className="border-b border-line py-14 sm:py-20">
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 2xl:max-w-7xl">
         <div className="grid items-center gap-10 lg:grid-cols-12">
           <motion.div
             initial={{ opacity: 0, y: 12 }}

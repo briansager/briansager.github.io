@@ -31,7 +31,7 @@ export function Footer({ onPlayClick }: FooterProps) {
       transition={{ duration: 0.4, ease: 'easeOut' }}
       className="py-16"
     >
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 2xl:max-w-7xl">
         <div className="rounded-xl border border-line bg-surface p-6 sm:p-10">
           <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
             <div>
@@ -58,7 +58,7 @@ export function Footer({ onPlayClick }: FooterProps) {
               <button
                 type="button"
                 onClick={handleCopyEmail}
-                className="inline-flex items-center gap-2 rounded-md border border-line bg-canvas px-3.5 py-2.5 font-mono text-xs text-ink transition-colors hover:border-signal/60"
+                className="inline-flex min-h-[44px] max-w-full items-center gap-2 rounded-md border border-line bg-canvas px-3.5 py-2.5 font-mono text-xs text-ink transition-colors hover:border-signal/60"
               >
                 {copied ? (
                   <>

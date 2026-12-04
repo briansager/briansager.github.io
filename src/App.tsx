@@ -8,6 +8,7 @@ import { Hero } from './components/Hero';
 import { ImageLightbox, type LightboxImage } from './components/ImageLightbox';
 import { Navbar } from './components/Navbar';
 import { ProjectGrid } from './components/ProjectGrid';
+import type { Project } from './data/portfolio';
 import { useSound } from './hooks/useSound';
 import { useTheme } from './hooks/useTheme';
 
@@ -21,6 +22,7 @@ export function App() {
   const { soundEnabled, toggleSound, playClick, playTick } = useSound();
   const [commandOpen, setCommandOpen] = useState(false);
   const [activeDomain, setActiveDomain] = useState<string | null>(null);
+  const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [lightbox, setLightbox] = useState<LightboxState | null>(null);
 
   const handleOpenLightbox = useCallback(
@@ -29,6 +31,14 @@ export function App() {
       setLightbox({ images, index: startIndex });
     },
     [playTick],
+  );
+
+  const handleOpenProjectFromSkills = useCallback(
+    (project: Project) => {
+      playClick();
+      setSelectedProject(project);
+    },
+    [playClick],
   );
 
   useEffect(() => {
@@ -66,11 +76,14 @@ export function App() {
           <CircuitSkills
             activeDomain={activeDomain}
             onSelectDomain={setActiveDomain}
+            onOpenProject={handleOpenProjectFromSkills}
             onPlayTick={playTick}
           />
           <ProjectGrid
             activeDomain={activeDomain}
             onSelectDomain={setActiveDomain}
+            selectedProject={selectedProject}
+            onSelectProject={setSelectedProject}
             onPlayClick={playClick}
             onPlayTick={playTick}
             onOpenLightbox={handleOpenLightbox}

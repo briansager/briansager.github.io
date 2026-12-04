@@ -31,7 +31,7 @@ export function Navbar({
 
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-canvas/85 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8 2xl:max-w-7xl">
         <a
           href="#top"
           onClick={onPlayClick}
@@ -41,7 +41,7 @@ export function Navbar({
             <Terminal className="h-4 w-4 text-signal" />
           </span>
           <span>{portfolioData.profile.shortName}</span>
-          <span className="hidden text-xs font-normal text-muted sm:inline">/ v2.0</span>
+          <span className="hidden text-xs font-normal text-muted sm:inline">/ ENG</span>
         </a>
 
         <nav className="hidden items-center gap-1 md:flex" aria-label="Primary">
@@ -64,7 +64,7 @@ export function Navbar({
               onPlayClick();
               onOpenCommandPalette();
             }}
-            className="inline-flex h-9 items-center gap-2 rounded-md border border-line bg-surface px-2.5 font-mono text-xs text-muted transition-colors hover:border-signal/60 hover:text-ink"
+            className="inline-flex h-11 min-w-[44px] items-center justify-center gap-2 rounded-md border border-line bg-surface px-2.5 font-mono text-xs text-muted transition-colors hover:border-signal/60 hover:text-ink sm:h-9 sm:min-w-0"
             aria-label="Open command palette"
           >
             <Command className="h-4 w-4 text-signal sm:h-3.5 sm:w-3.5" />
@@ -77,7 +77,7 @@ export function Navbar({
           <button
             type="button"
             onClick={onToggleSound}
-            className={`inline-flex h-9 w-9 items-center justify-center rounded-md border transition-colors ${
+            className={`inline-flex h-11 w-11 items-center justify-center rounded-md border transition-colors sm:h-9 sm:w-9 ${
               soundEnabled
                 ? 'border-status/50 bg-status/10 text-status hover:border-status'
                 : 'border-line bg-surface text-muted hover:border-signal/60 hover:text-ink'
@@ -95,7 +95,7 @@ export function Navbar({
               onPlayClick();
               onToggleTheme();
             }}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-line bg-surface text-muted transition-colors hover:border-signal/60 hover:text-ink"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-md border border-line bg-surface text-muted transition-colors hover:border-signal/60 hover:text-ink sm:h-9 sm:w-9"
             aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
             title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
           >
@@ -108,7 +108,7 @@ export function Navbar({
               onPlayClick();
               setMobileOpen((prev) => !prev);
             }}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-line bg-surface text-muted transition-colors hover:border-signal/60 hover:text-ink md:hidden"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-md border border-line bg-surface text-muted transition-colors hover:border-signal/60 hover:text-ink md:hidden"
             aria-label="Toggle navigation menu"
             aria-expanded={mobileOpen}
           >

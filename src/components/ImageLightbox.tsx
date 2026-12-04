@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState, type TouchEvent } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ChevronLeft, ChevronRight, X, ZoomIn, ZoomOut } from 'lucide-react';
 import { useScrollLock } from '../hooks/useScrollLock';
@@ -31,6 +31,7 @@ export function ImageLightbox({
   onPlayTick,
 }: ImageLightboxProps) {
   const [isZoomed, setIsZoomed] = useState(false);
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
 
   const isOpen = currentIndex !== null && images[currentIndex] !== undefined;
   const activeImage = isOpen ? images[currentIndex] : null;
@@ -129,6 +130,29 @@ export function ImageLightbox({
     onClose();
   };
 
+  const handleTouchStart = (e: TouchEvent<HTMLDivElement>) => {
+    if (isZoomed || !hasMultiple || e.touches.length !== 1) return;
+    const touch = e.touches[0];
+    touchStartRef.current = { x: touch.clientX, y: touch.clientY };
+  };
+
+  const handleTouchEnd = (e: TouchEvent<HTMLDivElement>) => {
+    if (isZoomed || !hasMultiple || !touchStartRef.current) return;
+    const touch = e.changedTouches[0];
+    if (!touch) return;
+    const dx = touch.clientX - touchStartRef.current.x;
+    const dy = touch.clientY - touchStartRef.current.y;
+    touchStartRef.current = null;
+
+    if (Math.abs(dx) >= 40 && Math.abs(dx) > Math.abs(dy)) {
+      if (dx < 0) {
+        handleNext();
+      } else {
+        handlePrev();
+      }
+    }
+  };
+
   return (
     <AnimatePresence>
       {isOpen && activeImage && currentIndex !== null && (
@@ -161,17 +185,17 @@ export function ImageLightbox({
               <button
                 type="button"
                 onClick={handleToggleZoom}
-                className="inline-flex items-center gap-1.5 rounded-md border border-slate-700 bg-slate-900 px-2.5 py-1.5 font-mono text-xs text-slate-200 transition-colors hover:border-sky-400/70 hover:text-sky-300"
+                className="inline-flex h-11 min-w-[44px] items-center justify-center gap-1.5 rounded-md border border-slate-700 bg-slate-900 px-2.5 font-mono text-xs text-slate-200 transition-colors hover:border-sky-400/70 hover:text-sky-300 sm:h-9 sm:min-w-0"
                 aria-label={isZoomed ? 'Zoom out to 1x' : 'Zoom in to 1.85x'}
               >
                 {isZoomed ? (
                   <>
-                    <ZoomOut className="h-3.5 w-3.5" />
+                    <ZoomOut className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
                     <span className="hidden sm:inline">1x</span>
                   </>
                 ) : (
                   <>
-                    <ZoomIn className="h-3.5 w-3.5" />
+                    <ZoomIn className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
                     <span className="hidden sm:inline">1.85x</span>
                   </>
                 )}
@@ -180,7 +204,7 @@ export function ImageLightbox({
               <button
                 type="button"
                 onClick={handleClose}
-                className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-slate-700 bg-slate-900 text-slate-200 transition-colors hover:border-sky-400/70 hover:text-white"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-md border border-slate-700 bg-slate-900 text-slate-200 transition-colors hover:border-sky-400/70 hover:text-white sm:h-9 sm:w-9"
                 aria-label="Close lightbox"
               >
                 <X className="h-4 w-4" />
@@ -219,6 +243,8 @@ export function ImageLightbox({
             )}
 
             <div
+              onTouchStart={handleTouchStart}
+              onTouchEnd={handleTouchEnd}
               onClick={(e) => {
                 if (e.target === e.currentTarget) {
                   handleClose();

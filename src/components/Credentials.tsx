@@ -42,7 +42,7 @@ export function Credentials({ onOpenLightbox }: CredentialsProps) {
       transition={{ duration: 0.45, ease: 'easeOut' }}
       className="border-b border-line py-16 sm:py-20"
     >
-      <div className="mx-auto max-w-6xl space-y-14 px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-6xl space-y-14 px-4 sm:px-6 lg:px-8 2xl:max-w-7xl">
         {/* Education & Academic Recognition */}
         <div>
           <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
