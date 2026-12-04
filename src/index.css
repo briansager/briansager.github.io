@@ -5,13 +5,21 @@
 :root {
   color-scheme: light;
   --bg-canvas: #F8FAFC;
+  --bg-canvas-rgb: 248 250 252;
   --bg-surface: #FFFFFF;
+  --bg-surface-rgb: 255 255 255;
   --bg-surface-elevated: #F1F5F9;
+  --bg-surface-elevated-rgb: 241 245 249;
   --border-line: #E2E8F0;
+  --border-line-rgb: 226 232 240;
   --text-primary: #0F172A;
+  --text-primary-rgb: 15 23 42;
   --text-muted: #475569;
+  --text-muted-rgb: 71 85 105;
   --accent-primary: #0284C7;
+  --accent-primary-rgb: 2 132 199;
   --accent-secondary: #059669;
+  --accent-secondary-rgb: 5 150 105;
   --dot-color: rgba(15, 23, 42, 0.08);
   --spotlight-glow: rgba(2, 132, 199, 0.08);
   --spotlight-border: rgba(2, 132, 199, 0.38);
@@ -20,13 +28,21 @@
 .dark {
   color-scheme: dark;
   --bg-canvas: #0B0F14;
+  --bg-canvas-rgb: 11 15 20;
   --bg-surface: #121821;
+  --bg-surface-rgb: 18 24 33;
   --bg-surface-elevated: #17202C;
+  --bg-surface-elevated-rgb: 23 32 44;
   --border-line: #1E293B;
+  --border-line-rgb: 30 41 59;
   --text-primary: #F1F5F9;
+  --text-primary-rgb: 241 245 249;
   --text-muted: #94A3B8;
+  --text-muted-rgb: 148 163 184;
   --accent-primary: #38BDF8;
+  --accent-primary-rgb: 56 189 248;
   --accent-secondary: #10B981;
+  --accent-secondary-rgb: 16 185 129;
   --dot-color: rgba(148, 163, 184, 0.14);
   --spotlight-glow: rgba(56, 189, 248, 0.12);
   --spotlight-border: rgba(56, 189, 248, 0.45);

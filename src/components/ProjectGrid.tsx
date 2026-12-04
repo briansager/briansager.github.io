@@ -9,6 +9,7 @@ import {
   X,
 } from 'lucide-react';
 import { portfolioData, type Project, type ProjectImage } from '../data/portfolio';
+import { useScrollLock } from '../hooks/useScrollLock';
 import type { LightboxImage } from './ImageLightbox';
 
 interface ProjectGridProps {
@@ -287,11 +288,10 @@ function ProjectDetailModal({
     setSelectedImageIdx(0);
   }, [project?.id]);
 
+  useScrollLock(Boolean(project));
+
   useEffect(() => {
     if (!project) return;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-
     const onKeyDown = (e: globalThis.KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.preventDefault();
@@ -300,7 +300,6 @@ function ProjectDetailModal({
     };
     window.addEventListener('keydown', onKeyDown);
     return () => {
-      document.body.style.overflow = prevOverflow;
       window.removeEventListener('keydown', onKeyDown);
     };
   }, [project, onClose]);

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowRight, CornerDownLeft, Terminal, X } from 'lucide-react';
 import { portfolioData } from '../data/portfolio';
+import { useScrollLock } from '../hooks/useScrollLock';
 import type { Theme } from '../hooks/useTheme';
 
 interface CommandPaletteProps {
@@ -99,6 +100,8 @@ export function CommandPalette({
         item.description.toLowerCase().includes(q),
     );
   }, [query]);
+
+  useScrollLock(isOpen);
 
   useEffect(() => {
     if (isOpen) {

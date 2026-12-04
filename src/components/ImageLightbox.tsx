@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ChevronLeft, ChevronRight, X, ZoomIn, ZoomOut } from 'lucide-react';
+import { useScrollLock } from '../hooks/useScrollLock';
 
 export interface LightboxImage {
   src: string;
@@ -34,15 +35,7 @@ export function ImageLightbox({
     setIsZoomed(false);
   }, [currentIndex, isOpen]);
 
-  // Lock body scroll while open, preserving any underlying modal's overflow state
-  useEffect(() => {
-    if (!isOpen) return;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.body.style.overflow = prevOverflow;
-    };
-  }, [isOpen]);
+  useScrollLock(isOpen);
 
   // Capture-phase keyboard handler so Escape closes ONLY the lightbox
   useEffect(() => {
@@ -73,12 +66,14 @@ export function ImageLightbox({
 
   const handlePrev = () => {
     if (currentIndex === null || !hasMultiple) return;
+    setIsZoomed(false);
     onPlayTick?.();
     onNavigate((currentIndex - 1 + images.length) % images.length);
   };
 
   const handleNext = () => {
     if (currentIndex === null || !hasMultiple) return;
+    setIsZoomed(false);
     onPlayTick?.();
     onNavigate((currentIndex + 1) % images.length);
   };
@@ -89,6 +84,7 @@ export function ImageLightbox({
   };
 
   const handleClose = () => {
+    setIsZoomed(false);
     onPlayTick?.();
     onClose();
   };
