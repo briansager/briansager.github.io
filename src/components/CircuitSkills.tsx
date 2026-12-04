@@ -317,12 +317,12 @@ export function CircuitSkills({
         </div>
 
         {/* PCB Workbench Container */}
-        <div className="mt-8 overflow-hidden rounded-xl border border-line bg-surface">
+        <div className="mt-8 w-full min-w-0 overflow-hidden rounded-xl border border-line bg-surface">
           {/* Board Header + Quick Skill Search */}
-          <div className="flex flex-col gap-3 border-b border-line bg-canvas/60 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex flex-wrap items-center gap-2.5 font-mono text-[11px] text-muted">
-              <span className="h-2 w-2 rounded-full bg-status" />
-              <span>PCB://SKILL_ROUTING_MATRIX</span>
+          <div className="flex w-full min-w-0 flex-col gap-3 border-b border-line bg-canvas/60 px-3.5 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-4">
+            <div className="flex min-w-0 flex-wrap items-center gap-2 font-mono text-[11px] text-muted">
+              <span className="h-2 w-2 flex-none rounded-full bg-status" />
+              <span className="truncate">PCB://SKILL_ROUTING_MATRIX</span>
               <span className="hidden text-line sm:inline">|</span>
               <span className="hidden sm:inline">
                 BUS:{' '}
@@ -333,7 +333,7 @@ export function CircuitSkills({
             </div>
 
             {/* Quick Skill Filter Input */}
-            <div className="relative w-full sm:max-w-xs">
+            <div className="relative w-full min-w-0 sm:max-w-xs">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted" />
               <input
                 type="text"
@@ -342,9 +342,9 @@ export function CircuitSkills({
                   setSearchQuery(e.target.value);
                   setSelectedSkill(null);
                 }}
-                placeholder="Filter skills (Python, React, YOLOv8...)"
+                placeholder="Search skills (Python, ESP32, React)..."
                 aria-label="Search skills or tools"
-                className="h-10 w-full rounded-md border border-line bg-surface pl-8 pr-8 font-mono text-xs text-ink placeholder:text-muted focus:border-signal focus:outline-none focus:ring-1 focus:ring-signal sm:h-9"
+                className="h-10 w-full min-w-0 rounded-md border border-line bg-surface pl-8 pr-8 font-mono text-xs text-ink placeholder:text-muted focus:border-signal focus:outline-none focus:ring-1 focus:ring-signal sm:h-9"
               />
               {searchQuery && (
                 <button
@@ -499,83 +499,72 @@ export function CircuitSkills({
             </div>
           </div>
 
-          {/* Mobile Vertical Hardware Bus / Rail Schematic (< md) */}
-          <div className="p-4 md:hidden">
-            {/* Root Bus Hub */}
+          {/* Mobile Compact 2-Column Schematic Chip Grid (< md) */}
+          <div className="w-full min-w-0 space-y-2 p-3.5 md:hidden">
+            {/* Slim Full-Width All Domains Pill */}
             <button
               type="button"
               onClick={handleResetAll}
               aria-pressed={activeDomain === null && !trimmedQuery}
-              className={`flex min-h-[48px] w-full items-center justify-between rounded-lg border-2 px-3.5 py-2.5 font-mono text-xs transition-all ${
+              className={`flex min-h-[40px] w-full min-w-0 items-center justify-between gap-2 rounded-lg border px-3 py-2 font-mono text-xs transition-all ${
                 activeDomain === null && !trimmedQuery
                   ? 'border-status bg-status/10 text-status'
                   : 'border-line bg-canvas text-muted hover:border-signal/60 hover:text-ink'
               }`}
             >
-              <span className="inline-flex items-center gap-2 font-bold uppercase tracking-wider">
-                <Cpu className="h-4 w-4" />
-                SYS-BUS // All Domains
+              <span className="inline-flex min-w-0 items-center gap-2 font-bold uppercase tracking-wider">
+                <Cpu className="h-3.5 w-3.5 flex-none" />
+                <span className="truncate">ALL DOMAINS</span>
               </span>
-              <span className="text-[11px]">{projects.length} projs</span>
+              <span className="flex-none rounded border border-current/25 px-1.5 py-0.5 text-[10px]">
+                {projects.length}
+              </span>
             </button>
 
-            {/* Vertical Copper Spine + Branching Domain Nodes */}
-            <div className="relative ml-4 mt-2 space-y-2.5 border-l-2 border-line pl-5 pt-2">
+            {/* Compact 2-Column Schematic Domain Grid */}
+            <div className="grid w-full min-w-0 grid-cols-2 gap-2">
               {skills.map((group) => {
                 const isActive = activeDomain === group.id;
                 const isSearchHit = Boolean(trimmedQuery && searchMatchedDomainIds.has(group.id));
-                const isLit = isActive || isSearchHit;
                 const count = projects.filter((p) => p.skillDomains.includes(group.id)).length;
 
                 return (
-                  <div key={group.id} className="relative">
-                    {/* Horizontal branch trace */}
-                    <span
-                      aria-hidden="true"
-                      className={`absolute -left-5 top-1/2 h-0.5 w-5 -translate-y-1/2 transition-colors ${
-                        isLit ? 'bg-signal' : 'bg-line'
-                      }`}
-                    />
-                    {/* Solder-via node dot on the spine */}
-                    <span
-                      aria-hidden="true"
-                      className={`absolute -left-[25px] top-1/2 h-2.5 w-2.5 -translate-y-1/2 rounded-full border-2 transition-colors ${
-                        isLit
-                          ? 'border-status bg-status shadow-[0_0_8px_var(--accent-secondary)]'
-                          : 'border-signal/50 bg-surface'
-                      }`}
-                    />
-
-                    <button
-                      type="button"
-                      onClick={() => handleSelectDomain(group.id)}
-                      aria-pressed={isActive}
-                      className={`flex min-h-[48px] w-full items-center justify-between gap-2 rounded-lg border px-3.5 py-2.5 text-left transition-all ${
-                        isActive
-                          ? 'border-signal bg-signal/10 text-signal'
-                          : isSearchHit
-                            ? 'border-status bg-status/10 text-status'
-                            : 'border-line bg-canvas text-ink hover:border-signal/60'
-                      }`}
-                    >
-                      <div className="min-w-0">
-                        <span className="block font-mono text-[10px] uppercase tracking-widest text-muted">
-                          {group.pin}
-                        </span>
-                        <span className="block truncate text-sm font-semibold">{group.title}</span>
-                      </div>
-                      <span className="flex-none rounded border border-line bg-surface px-2 py-0.5 font-mono text-[10px] text-muted">
-                        {count} {count === 1 ? 'proj' : 'projs'}
+                  <button
+                    key={group.id}
+                    type="button"
+                    onClick={() => handleSelectDomain(group.id)}
+                    aria-pressed={isActive}
+                    className={`flex min-h-[58px] w-full min-w-0 flex-col justify-between gap-1 rounded-lg border px-3 py-2.5 text-left transition-all ${
+                      isActive
+                        ? 'border-signal bg-signal/10 text-signal'
+                        : isSearchHit
+                          ? 'border-status bg-status/10 text-status'
+                          : 'border-line bg-canvas text-ink hover:border-signal/60'
+                    }`}
+                  >
+                    <div className="flex w-full min-w-0 items-center justify-between gap-1.5">
+                      <span
+                        className={`font-mono text-[10px] uppercase tracking-wider ${
+                          isActive || isSearchHit ? 'text-status' : 'text-muted'
+                        }`}
+                      >
+                        {group.pin}
                       </span>
-                    </button>
-                  </div>
+                      <span className="flex-none rounded border border-line bg-surface px-1.5 py-0.5 font-mono text-[10px] leading-none text-muted">
+                        {count}
+                      </span>
+                    </div>
+                    <span className="break-words text-xs font-medium leading-tight">
+                      {group.title}
+                    </span>
+                  </button>
                 );
               })}
             </div>
           </div>
 
           {/* Signal Inspector / Readout Panel */}
-          <div className="border-t border-line bg-canvas/55 p-4 sm:p-6">
+          <div className="w-full min-w-0 border-t border-line bg-canvas/55 p-3.5 sm:p-6">
             <AnimatePresence mode="wait">
               <motion.div
                 key={`${activeDomain ?? 'all'}-${trimmedQuery}`}
@@ -583,14 +572,14 @@ export function CircuitSkills({
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -6 }}
                 transition={{ duration: 0.18 }}
-                className="grid gap-6 lg:grid-cols-12"
+                className="grid w-full min-w-0 gap-5 lg:grid-cols-12 lg:gap-6"
               >
                 {/* Left: Interactive Skill Chips */}
-                <div className="lg:col-span-7">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center gap-2">
-                      <Sparkles className="h-3.5 w-3.5 text-signal" />
-                      <h3 className="font-mono text-xs font-semibold uppercase tracking-wider text-ink">
+                <div className="w-full min-w-0 lg:col-span-7">
+                  <div className="flex w-full min-w-0 flex-wrap items-center justify-between gap-2">
+                    <div className="flex min-w-0 items-center gap-2">
+                      <Sparkles className="h-3.5 w-3.5 flex-none text-signal" />
+                      <h3 className="min-w-0 break-words font-mono text-xs font-semibold uppercase tracking-wider text-ink">
                         {selectedGroup
                           ? `${selectedGroup.pin} // ${selectedGroup.title}`
                           : trimmedQuery
@@ -613,7 +602,7 @@ export function CircuitSkills({
                   </div>
 
                   {inspectorSkills.length > 0 ? (
-                    <div className="mt-3.5 flex flex-wrap gap-2">
+                    <div className="mt-3 flex w-full min-w-0 flex-wrap gap-2">
                       {inspectorSkills.map((entry) => {
                         const isChipSelected = selectedSkill === entry.name;
                         return (
@@ -622,16 +611,16 @@ export function CircuitSkills({
                             type="button"
                             onClick={() => handleSelectSkillChip(entry.name, entry.domainId)}
                             aria-pressed={isChipSelected}
-                            className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-md border px-3 py-1.5 font-mono text-xs transition-all ${
+                            className={`inline-flex max-w-full min-h-[34px] items-center gap-1.5 whitespace-normal break-words rounded-md border px-2.5 py-1.5 text-left font-mono text-xs leading-snug transition-all sm:min-h-[36px] sm:px-3 ${
                               isChipSelected
-                                ? 'border-signal bg-signal text-slate-950 font-semibold shadow-sm'
+                                ? 'border-signal bg-signal font-semibold text-slate-950 shadow-sm'
                                 : 'border-line bg-surface text-ink hover:border-signal/60 hover:text-signal'
                             }`}
                           >
-                            <span>{entry.name}</span>
+                            <span className="break-words">{entry.name}</span>
                             {!selectedGroup && (
                               <span
-                                className={`text-[10px] ${
+                                className={`hidden flex-none text-[10px] sm:inline ${
                                   isChipSelected ? 'text-slate-900/75' : 'text-muted'
                                 }`}
                               >
@@ -651,15 +640,15 @@ export function CircuitSkills({
                 </div>
 
                 {/* Right: Live Matching Projects Quick-Action Drawer */}
-                <div className="border-t border-line pt-5 lg:col-span-5 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0">
-                  <div className="flex items-center justify-between gap-2">
+                <div className="w-full min-w-0 border-t border-line pt-5 lg:col-span-5 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0">
+                  <div className="flex w-full min-w-0 items-center justify-between gap-2">
                     <h3 className="font-mono text-xs font-semibold uppercase tracking-wider text-signal">
                       Matching Projects ({inspectorProjects.length})
                     </h3>
                     <a
                       href="#projects"
                       onClick={onPlayTick}
-                      className="inline-flex items-center gap-1 font-mono text-[11px] text-muted transition-colors hover:text-signal"
+                      className="inline-flex flex-none items-center gap-1 font-mono text-[11px] text-muted transition-colors hover:text-signal"
                     >
                       View grid
                       <ArrowDown className="h-3 w-3" />
@@ -667,26 +656,26 @@ export function CircuitSkills({
                   </div>
 
                   {inspectorProjects.length > 0 ? (
-                    <div className="mt-3 space-y-2">
+                    <div className="mt-3 w-full min-w-0 space-y-2">
                       {inspectorProjects.map((project) => (
                         <button
                           key={project.id}
                           type="button"
                           onClick={() => onOpenProject(project)}
-                          className="group flex min-h-[48px] w-full items-center justify-between gap-3 rounded-lg border border-line bg-surface px-3.5 py-2.5 text-left transition-colors hover:border-signal/60 hover:bg-surface-elevated"
+                          className="group flex min-h-[48px] w-full min-w-0 items-center justify-between gap-3 rounded-lg border border-line bg-surface px-3 py-2.5 text-left transition-colors hover:border-signal/60 hover:bg-surface-elevated sm:px-3.5"
                         >
-                          <div className="min-w-0">
-                            <div className="flex items-center gap-2 font-mono text-[10px] text-muted">
-                              <span className="text-signal">{project.code}</span>
+                          <div className="min-w-0 flex-1">
+                            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 font-mono text-[10px] text-muted">
+                              <span className="flex-none text-signal">{project.code}</span>
                               <span>·</span>
-                              <span className="truncate">{project.category}</span>
+                              <span className="break-words">{project.category}</span>
                             </div>
-                            <p className="mt-0.5 truncate text-xs font-semibold text-ink group-hover:text-signal">
+                            <p className="mt-0.5 whitespace-normal break-words text-xs font-semibold leading-snug text-ink group-hover:text-signal">
                               {project.title}
                             </p>
                           </div>
                           <span className="inline-flex flex-none items-center gap-1 font-mono text-[11px] text-muted transition-colors group-hover:text-signal">
-                            Inspect
+                            <span className="hidden sm:inline">Inspect</span>
                             <ArrowUpRight className="h-3.5 w-3.5" />
                           </span>
                         </button>
