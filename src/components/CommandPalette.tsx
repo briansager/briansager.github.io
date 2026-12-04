@@ -25,7 +25,8 @@ interface LogEntry {
   id: number;
   command: string;
   output: string[];
-  tone?: 'default' | 'accent' | 'error';
+  tone?: 'default' | 'accent' | 'error' | 'status';
+  preformatted?: boolean;
 }
 
 const QUICK_NAV_ITEMS: QuickNavItem[] = [
@@ -60,7 +61,10 @@ const QUICK_NAV_ITEMS: QuickNavItem[] = [
 ];
 
 const TERMINAL_COMMANDS = [
+  { cmd: 'neofetch', desc: 'Display ASCII hardware/engineer spec sheet' },
   { cmd: 'whoami', desc: 'Print engineer profile summary' },
+  { cmd: 'trace', desc: 'Run simulated hardware & systems diagnostic trace' },
+  { cmd: 'resume', desc: 'Open resume in a new tab' },
   { cmd: 'ping', desc: 'Check portfolio telemetry & availability' },
   { cmd: 'theme', desc: 'Toggle between dark and light workbench themes' },
   { cmd: 'clear', desc: 'Clear terminal output history' },
@@ -81,7 +85,7 @@ export function CommandPalette({
       id: 1,
       command: 'init',
       output: [
-        'Workbench CLI ready. Type a section (projects, skills, credentials, contact) or a command (whoami, ping, theme, clear, help).',
+        'Workbench CLI ready. Try: neofetch, trace, resume, whoami, ping, theme, help — or jump to a section.',
       ],
       tone: 'accent',
     },
@@ -123,9 +127,14 @@ export function CommandPalette({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [isOpen, onClose]);
 
-  const appendLog = (command: string, output: string[], tone: LogEntry['tone'] = 'default') => {
+  const appendLog = (
+    command: string,
+    output: string[],
+    tone: LogEntry['tone'] = 'default',
+    preformatted = false,
+  ) => {
     const nextId = logIdRef.current++;
-    setLogs((prev) => [...prev.slice(-6), { id: nextId, command, output, tone }]);
+    setLogs((prev) => [...prev.slice(-6), { id: nextId, command, output, tone, preformatted }]);
   };
 
   const navigateToSection = (targetId: string) => {
@@ -154,6 +163,48 @@ export function CommandPalette({
     const { profile } = portfolioData;
 
     switch (normalized) {
+      case 'neofetch':
+        appendLog(
+          trimmed,
+          [
+            `  ╔═══════════════╗   ${profile.shortName}@briansager.github.io`,
+            `  ║  ┌───┐   ┌─┐  ║   ────────────────────────────────────`,
+            `  ║  │CPU├───┤I│  ║   Engineer : ${profile.name}`,
+            `  ║  └─┬─┘   │O│  ║   Degree   : ${profile.degree} (${profile.institution})`,
+            `  ║    └───┬─┴─┘  ║   Domains  : ${profile.focusAreas.join(' · ')}`,
+            `  ║  ● ● ● │BUS   ║   Stack    : Python, C++, TypeScript, React, YOLOv8, RPi 5`,
+            `  ╚═══════════════╝   Status   : ${profile.availabilityBadge}`,
+            `                      Theme    : ${theme.toUpperCase()} workbench`,
+          ],
+          'accent',
+          true,
+        );
+        break;
+      case 'resume':
+        window.open(profile.links.resume, '_blank', 'noopener,noreferrer');
+        appendLog(
+          trimmed,
+          [
+            'Opening resume in a new tab...',
+            `Target: ${profile.links.resume}`,
+          ],
+          'status',
+        );
+        break;
+      case 'trace':
+        appendLog(
+          trimmed,
+          [
+            '[01/04] EMBEDDED_BUS    (RPi 5 / Arduino / Sensors) .... OK [1.4ms]',
+            '[02/04] EDGE_AI_NODE    (YOLOv8 96.67% mAP@0.5) ........ OK [4.9ms]',
+            '[03/04] NETWORK_STACK   (CCST / CCNA / AWS Cloud) ...... OK [2.1ms]',
+            '[04/04] PORTFOLIO_BUILD (Vite + React + TS + Tailwind) . OK [0.8ms]',
+            '>> DIAGNOSTIC RESULT: ALL SYSTEMS NOMINAL',
+          ],
+          'status',
+          true,
+        );
+        break;
       case 'whoami':
         appendLog(
           trimmed,
@@ -187,7 +238,7 @@ export function CommandPalette({
       case 'help':
         appendLog(trimmed, [
           'Quick Nav: projects | skills | credentials | contact',
-          'Terminal : whoami | ping | theme | clear | help',
+          'Terminal : neofetch | whoami | trace | resume | ping | theme | clear | help',
         ]);
         break;
       default:
@@ -288,11 +339,15 @@ export function CommandPalette({
                           <div
                             key={idx}
                             className={`mt-0.5 leading-relaxed ${
+                              entry.preformatted ? 'overflow-x-auto whitespace-pre text-[11px]' : ''
+                            } ${
                               entry.tone === 'error'
                                 ? 'text-rose-400'
-                                : entry.tone === 'accent'
-                                  ? 'text-signal'
-                                  : 'text-ink'
+                                : entry.tone === 'status'
+                                  ? 'text-status'
+                                  : entry.tone === 'accent'
+                                    ? 'text-signal'
+                                    : 'text-ink'
                             }`}
                           >
                             {line}

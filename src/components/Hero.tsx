@@ -10,6 +10,7 @@ import {
   Mail,
 } from 'lucide-react';
 import { portfolioData } from '../data/portfolio';
+import { SmoothImage } from './SmoothImage';
 
 export function Hero() {
   const { profile, stats } = portfolioData;
@@ -111,10 +112,14 @@ export function Hero() {
           >
             <div className="rounded-xl border border-line bg-surface p-6">
               <div className="flex items-center gap-4">
-                <img
+                <SmoothImage
                   src={profile.portraitSrc}
                   alt={profile.portraitAlt}
-                  className="h-20 w-20 rounded-full border-2 border-signal/70 object-cover"
+                  loading="eager"
+                  decoding="async"
+                  fetchPriority="high"
+                  wrapperClassName="h-20 w-20 flex-none rounded-full border-2 border-signal/70 bg-canvas"
+                  className="h-full w-full object-cover"
                 />
                 <div>
                   <p className="font-mono text-[11px] uppercase tracking-widest text-signal">

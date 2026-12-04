@@ -21,6 +21,7 @@ import {
 import { portfolioData, type Project, type ProjectImage } from '../data/portfolio';
 import { useScrollLock } from '../hooks/useScrollLock';
 import type { LightboxImage } from './ImageLightbox';
+import { SmoothImage } from './SmoothImage';
 
 interface ProjectGridProps {
   activeDomain: string | null;
@@ -139,10 +140,12 @@ function FeaturedProjectCard({
               {project.galleries[0].images.map((image) => (
                 <figure key={image.src} className="min-w-0">
                   <div className="aspect-[4/3] overflow-hidden rounded-lg border border-line bg-canvas">
-                    <img
+                    <SmoothImage
                       src={image.src}
                       alt={image.alt}
                       loading="lazy"
+                      decoding="async"
+                      wrapperClassName="h-full w-full"
                       className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
                     />
                   </div>
@@ -217,10 +220,12 @@ function ProjectCard({
             {previewImages.map((image) => (
               <figure key={image.src} className="min-w-0">
                 <div className="aspect-[4/3] overflow-hidden rounded-md border border-line bg-canvas">
-                  <img
+                  <SmoothImage
                     src={image.src}
                     alt={image.alt}
                     loading="lazy"
+                    decoding="async"
+                    wrapperClassName="h-full w-full"
                     className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.04]"
                   />
                 </div>
@@ -604,6 +609,7 @@ function ProjectDetailModal({
                       <img
                         src={activeImage.src}
                         alt={activeImage.alt}
+                        decoding="async"
                         className="max-h-full max-w-full rounded-md object-contain"
                       />
                     </button>
@@ -638,10 +644,12 @@ function ProjectDetailModal({
                                 : 'border-line opacity-70 hover:opacity-100'
                             }`}
                           >
-                            <img
+                            <SmoothImage
                               src={img.src}
                               alt={img.alt}
                               loading="lazy"
+                              decoding="async"
+                              wrapperClassName="h-full w-full"
                               className="h-full w-full object-cover"
                             />
                           </button>

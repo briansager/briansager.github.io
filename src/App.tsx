@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { MotionConfig } from 'framer-motion';
+import { BackToTop } from './components/BackToTop';
 import { CircuitSkills } from './components/CircuitSkills';
 import { CommandPalette } from './components/CommandPalette';
 import { Credentials } from './components/Credentials';
@@ -92,6 +93,11 @@ export function App() {
         </main>
 
         <Footer onPlayClick={playClick} />
+
+        <BackToTop
+          hidden={commandOpen || Boolean(selectedProject) || Boolean(lightbox)}
+          onPlayTick={playTick}
+        />
 
         <CommandPalette
           isOpen={commandOpen}

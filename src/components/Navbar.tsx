@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { motion, useReducedMotion, useScroll, useSpring } from 'framer-motion';
 import { Command, Menu, Moon, Sun, Terminal, Volume2, VolumeX, X } from 'lucide-react';
 import { portfolioData } from '../data/portfolio';
 import type { Theme } from '../hooks/useTheme';
@@ -28,9 +29,21 @@ export function Navbar({
   onPlayClick,
 }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const shouldReduceMotion = useReducedMotion();
+  const { scrollYProgress } = useScroll();
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 220,
+    damping: 32,
+    restDelta: 0.001,
+  });
 
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-canvas/85 backdrop-blur-md">
+      <motion.div
+        aria-hidden="true"
+        style={{ scaleX: shouldReduceMotion ? scrollYProgress : smoothProgress }}
+        className="pointer-events-none absolute inset-x-0 top-0 h-[2px] origin-left bg-signal"
+      />
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8 2xl:max-w-7xl">
         <a
           href="#top"

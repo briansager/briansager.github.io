@@ -2,6 +2,7 @@ import { motion } from 'framer-motion';
 import { ChevronRight, GraduationCap, Maximize2, ShieldCheck, Users } from 'lucide-react';
 import { portfolioData } from '../data/portfolio';
 import type { LightboxImage } from './ImageLightbox';
+import { SmoothImage } from './SmoothImage';
 
 interface CredentialsProps {
   onOpenLightbox: (images: LightboxImage[], startIndex: number) => void;
@@ -88,10 +89,12 @@ export function Credentials({ onOpenLightbox }: CredentialsProps) {
                     aria-label={`View ${rec.title} full screen`}
                     className="group relative block aspect-[4/3] w-full cursor-zoom-in overflow-hidden rounded-lg border border-line bg-canvas p-2 transition-colors hover:border-signal/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal"
                   >
-                    <img
+                    <SmoothImage
                       src={rec.imageSrc}
                       alt={rec.alt}
                       loading="lazy"
+                      decoding="async"
+                      wrapperClassName="h-full w-full"
                       className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-[1.03]"
                     />
                     <span className="pointer-events-none absolute right-2 top-2 inline-flex h-6 w-6 items-center justify-center rounded border border-line bg-canvas/85 text-signal opacity-0 backdrop-blur-sm transition-opacity group-hover:opacity-100">
@@ -128,13 +131,15 @@ export function Credentials({ onOpenLightbox }: CredentialsProps) {
                         <details className="group">
                           <summary className="flex cursor-pointer list-none items-center justify-between gap-3 py-2.5 [&::-webkit-details-marker]:hidden">
                             <div className="flex min-w-0 items-center gap-3">
-                              <img
+                              <SmoothImage
                                 src={cert.badgeSrc}
                                 alt={`${cert.title} badge`}
                                 loading="lazy"
-                                className={`h-12 w-12 flex-none rounded-lg border border-line object-contain p-1 ${
+                                decoding="async"
+                                wrapperClassName={`h-12 w-12 flex-none rounded-lg border border-line p-1 ${
                                   cert.lightBadgeBg ? 'bg-white' : 'bg-canvas'
                                 }`}
+                                className="h-full w-full object-contain"
                               />
                               <div className="min-w-0">
                                 <p className="text-sm font-semibold text-ink transition-colors group-hover:text-signal">
@@ -161,10 +166,12 @@ export function Credentials({ onOpenLightbox }: CredentialsProps) {
                               aria-label={`View ${cert.title} certificate full screen`}
                               className="group/cert relative block w-full cursor-zoom-in overflow-hidden rounded-lg border border-line bg-canvas p-2 transition-colors hover:border-signal/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal"
                             >
-                              <img
+                              <SmoothImage
                                 src={cert.certificateSrc}
                                 alt={`${cert.title} certificate`}
                                 loading="lazy"
+                                decoding="async"
+                                wrapperClassName="w-full"
                                 className="mx-auto max-h-96 w-full object-contain transition-transform duration-300 group-hover/cert:scale-[1.015]"
                               />
                               <span className="pointer-events-none absolute right-3 top-3 inline-flex items-center gap-1 rounded-md border border-line bg-canvas/85 px-2 py-1 font-mono text-[11px] text-ink opacity-80 backdrop-blur-sm transition-opacity group-hover/cert:opacity-100">
@@ -238,10 +245,12 @@ export function Credentials({ onOpenLightbox }: CredentialsProps) {
                   aria-label={`View ${item.title} full screen`}
                   className="group relative block aspect-[3/4] w-full cursor-zoom-in overflow-hidden rounded-lg border border-line bg-canvas transition-colors hover:border-signal/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal"
                 >
-                  <img
+                  <SmoothImage
                     src={item.imageSrc}
                     alt={item.alt}
                     loading="lazy"
+                    decoding="async"
+                    wrapperClassName="h-full w-full"
                     className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
                   />
                   <span className="pointer-events-none absolute right-2.5 top-2.5 inline-flex h-7 w-7 items-center justify-center rounded-md border border-line bg-canvas/85 text-signal opacity-0 backdrop-blur-sm transition-opacity group-hover:opacity-100">

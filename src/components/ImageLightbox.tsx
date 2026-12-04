@@ -260,6 +260,7 @@ export function ImageLightbox({
                 key={activeImage.src}
                 src={activeImage.src}
                 alt={activeImage.alt}
+                decoding="async"
                 initial={{ opacity: 0, scale: 0.96 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.97 }}

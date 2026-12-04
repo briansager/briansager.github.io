@@ -336,17 +336,17 @@ export const portfolioData = {
       },
       {
         title: 'Dean’s Silver Lister · Term 1',
-        imageSrc: '/assets/images/deans-lister-1.png',
+        imageSrc: '/assets/images/deans-lister-1.webp',
         alt: "Dean's Silver Lister recognition, term 1",
       },
       {
         title: 'Dean’s Silver Lister · Term 2',
-        imageSrc: '/assets/images/deans-lister-2.png',
+        imageSrc: '/assets/images/deans-lister-2.webp',
         alt: "Dean's Silver Lister recognition, term 2",
       },
       {
         title: 'Dean’s Silver Lister · Term 3',
-        imageSrc: '/assets/images/deans-lister-3.png',
+        imageSrc: '/assets/images/deans-lister-3.webp',
         alt: "Dean's Silver Lister recognition, term 3",
       },
     ] as RecognitionItem[],
