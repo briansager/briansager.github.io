@@ -1,0 +1,239 @@
+import { useEffect, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { ChevronLeft, ChevronRight, X, ZoomIn, ZoomOut } from 'lucide-react';
+
+export interface LightboxImage {
+  src: string;
+  alt: string;
+  caption?: string;
+}
+
+interface ImageLightboxProps {
+  images: LightboxImage[];
+  currentIndex: number | null;
+  onClose: () => void;
+  onNavigate: (nextIndex: number) => void;
+  onPlayTick?: () => void;
+}
+
+export function ImageLightbox({
+  images,
+  currentIndex,
+  onClose,
+  onNavigate,
+  onPlayTick,
+}: ImageLightboxProps) {
+  const [isZoomed, setIsZoomed] = useState(false);
+
+  const isOpen = currentIndex !== null && images[currentIndex] !== undefined;
+  const activeImage = isOpen ? images[currentIndex] : null;
+  const hasMultiple = images.length > 1;
+
+  // Reset zoom whenever image changes or lightbox closes
+  useEffect(() => {
+    setIsZoomed(false);
+  }, [currentIndex, isOpen]);
+
+  // Lock body scroll while open, preserving any underlying modal's overflow state
+  useEffect(() => {
+    if (!isOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [isOpen]);
+
+  // Capture-phase keyboard handler so Escape closes ONLY the lightbox
+  useEffect(() => {
+    if (!isOpen || currentIndex === null) return;
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        onPlayTick?.();
+        onClose();
+      } else if (e.key === 'ArrowLeft' && hasMultiple) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        onPlayTick?.();
+        onNavigate((currentIndex - 1 + images.length) % images.length);
+      } else if (e.key === 'ArrowRight' && hasMultiple) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        onPlayTick?.();
+        onNavigate((currentIndex + 1) % images.length);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown, true);
+    return () => window.removeEventListener('keydown', handleKeyDown, true);
+  }, [isOpen, currentIndex, hasMultiple, images.length, onClose, onNavigate, onPlayTick]);
+
+  const handlePrev = () => {
+    if (currentIndex === null || !hasMultiple) return;
+    onPlayTick?.();
+    onNavigate((currentIndex - 1 + images.length) % images.length);
+  };
+
+  const handleNext = () => {
+    if (currentIndex === null || !hasMultiple) return;
+    onPlayTick?.();
+    onNavigate((currentIndex + 1) % images.length);
+  };
+
+  const handleToggleZoom = () => {
+    onPlayTick?.();
+    setIsZoomed((prev) => !prev);
+  };
+
+  const handleClose = () => {
+    onPlayTick?.();
+    onClose();
+  };
+
+  return (
+    <AnimatePresence>
+      {isOpen && activeImage && currentIndex !== null && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.16 }}
+          onClick={handleClose}
+          className="fixed inset-0 z-[100] flex flex-col bg-slate-950/92 backdrop-blur-md"
+          role="dialog"
+          aria-modal="true"
+          aria-label={activeImage.caption ?? activeImage.alt ?? 'Image lightbox'}
+        >
+          {/* Top Control Bar */}
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="flex items-center justify-between gap-4 border-b border-slate-800/80 bg-slate-950/75 px-4 py-3 sm:px-6"
+          >
+            <div className="flex min-w-0 items-center gap-3 font-mono text-xs text-slate-300">
+              {hasMultiple && (
+                <span className="flex-none rounded border border-slate-700 bg-slate-900 px-2 py-0.5 text-sky-400">
+                  {currentIndex + 1} / {images.length}
+                </span>
+              )}
+              <span className="truncate">{activeImage.caption ?? activeImage.alt}</span>
+            </div>
+
+            <div className="flex flex-none items-center gap-2">
+              <button
+                type="button"
+                onClick={handleToggleZoom}
+                className="inline-flex items-center gap-1.5 rounded-md border border-slate-700 bg-slate-900 px-2.5 py-1.5 font-mono text-xs text-slate-200 transition-colors hover:border-sky-400/70 hover:text-sky-300"
+                aria-label={isZoomed ? 'Zoom out to 1x' : 'Zoom in to 1.85x'}
+              >
+                {isZoomed ? (
+                  <>
+                    <ZoomOut className="h-3.5 w-3.5" />
+                    <span className="hidden sm:inline">1x</span>
+                  </>
+                ) : (
+                  <>
+                    <ZoomIn className="h-3.5 w-3.5" />
+                    <span className="hidden sm:inline">1.85x</span>
+                  </>
+                )}
+              </button>
+
+              <button
+                type="button"
+                onClick={handleClose}
+                className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-slate-700 bg-slate-900 text-slate-200 transition-colors hover:border-sky-400/70 hover:text-white"
+                aria-label="Close lightbox"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+          </div>
+
+          {/* Main Image Viewport */}
+          <div className="relative flex flex-1 items-center justify-center overflow-hidden">
+            {hasMultiple && (
+              <>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handlePrev();
+                  }}
+                  className="absolute left-3 top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-slate-700/80 bg-slate-900/85 text-slate-100 shadow-lg transition-colors hover:border-sky-400 hover:text-sky-300 sm:left-5"
+                  aria-label="Previous image"
+                >
+                  <ChevronLeft className="h-5 w-5" />
+                </button>
+
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleNext();
+                  }}
+                  className="absolute right-3 top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-slate-700/80 bg-slate-900/85 text-slate-100 shadow-lg transition-colors hover:border-sky-400 hover:text-sky-300 sm:right-5"
+                  aria-label="Next image"
+                >
+                  <ChevronRight className="h-5 w-5" />
+                </button>
+              </>
+            )}
+
+            <div
+              onClick={(e) => {
+                if (e.target === e.currentTarget) {
+                  handleClose();
+                }
+              }}
+              className={`flex h-full w-full p-4 sm:p-6 ${
+                isZoomed
+                  ? 'items-start justify-start overflow-auto'
+                  : 'items-center justify-center overflow-hidden'
+              }`}
+            >
+              <motion.img
+                key={activeImage.src}
+                src={activeImage.src}
+                alt={activeImage.alt}
+                initial={{ opacity: 0, scale: 0.96 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.97 }}
+                transition={{ type: 'spring', stiffness: 360, damping: 30 }}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleToggleZoom();
+                }}
+                style={
+                  isZoomed
+                    ? {
+                        width: '185%',
+                        maxWidth: 'none',
+                        maxHeight: 'none',
+                      }
+                    : undefined
+                }
+                className={`m-auto rounded-lg border border-slate-800 bg-slate-900/40 object-contain shadow-2xl transition-all duration-200 ${
+                  isZoomed
+                    ? 'cursor-zoom-out'
+                    : 'max-h-[82vh] max-w-[92vw] cursor-zoom-in'
+                }`}
+              />
+            </div>
+          </div>
+
+          {/* Bottom Hints */}
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="flex items-center justify-between gap-4 border-t border-slate-800/80 bg-slate-950/75 px-4 py-2 font-mono text-[11px] text-slate-400 sm:px-6"
+          >
+            <span>Click image to {isZoomed ? 'reset zoom' : 'zoom in'}</span>
+            <span>{hasMultiple ? '← / → navigate · ESC to close' : 'ESC to close'}</span>
+          </div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
