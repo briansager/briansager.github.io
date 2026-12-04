@@ -1,300 +1,33 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Brian James S. Sager — Computer Engineering student building embedded systems, edge AI, and software projects.">
-<title>Brian James Sager | Engineering Portfolio</title>
-<link rel="icon" type="image/png" href="portfolio-logo.png">
-<script>try{const t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
-<style>
-@import url("https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap");
-:root{color-scheme:dark;--bg:#080909;--panel:#111111;--panel2:#191816;--text:#f4f1e8;--muted:#aaa69a;--line:#343128;--accent:#e8d57a;--accent2:#fff0a6;--grid:rgba(229,203,91,.055)}
-:root[data-theme="light"]{color-scheme:light;--bg:#f4f2e9;--panel:#fffefa;--panel2:#ece8dc;--text:#171610;--muted:#625f54;--line:#d6d0bf;--accent:#a48720;--accent2:#d6b84b;--grid:rgba(164,135,32,.07)}
-body:after{content:"";position:absolute;inset:-30% 0;pointer-events:none;z-index:-2;background:radial-gradient(circle at 18% 35%,rgba(223,195,75,.12),transparent 26%),radial-gradient(circle at 80% 68%,rgba(223,195,75,.07),transparent 30%);animation:ambient 14s ease-in-out infinite alternate}
-@keyframes gridDrift{0%{background-position:0 0}100%{background-position:48px 96px}}
-@keyframes ambient{from{transform:translate(-1%,0);opacity:.65}to{transform:translate(1%,2%);opacity:1}}
-@keyframes tilePulse{0%,100%{opacity:.15;box-shadow:0 0 0 rgba(232,213,122,0)}50%{opacity:.55;box-shadow:0 0 16px rgba(232,213,122,.13)}}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{position:relative;isolation:isolate;overflow-x:hidden;margin:0;background:var(--bg);color:var(--text);font-family:Rajdhani,Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.65}
-body:before{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:48px 48px;mask-image:linear-gradient(to bottom,#000 0%,transparent 92%);animation:gridDrift 24s linear infinite}
-.wrap{max-width:1320px;margin:auto;padding:30px clamp(18px,4vw,56px) 70px}
-a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
-button{font:inherit}#theme-toggle{position:fixed;top:16px;right:16px;z-index:10;border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:10px;padding:8px 12px;cursor:pointer}
-nav{position:sticky;top:0;z-index:9;display:flex;align-items:center;justify-content:space-between;padding:12px 0 18px;margin-bottom:20px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);border-bottom:1px solid var(--line);font:12px "Share Tech Mono",ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase}
-.navlinks{display:flex;gap:20px;flex-wrap:wrap}nav a{color:var(--muted)}nav .brand{color:var(--accent);font-weight:700;font-family:"Share Tech Mono",monospace}nav .navlinks a{transition:color .2s}nav .navlinks a.active{color:var(--accent)}
-.hero{padding:72px 0 38px;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(250px,.7fr);gap:45px;align-items:center}
-.eyebrow,.kicker{font:12px "Share Tech Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
-h1{font-family:Rajdhani,sans-serif;font-weight:700;text-transform:uppercase;font-size:clamp(42px,7vw,82px);letter-spacing:-.055em;line-height:1.03;margin:14px 0 20px;font-weight:750}h1 span{color:var(--accent)}
-.hero p{max-width:720px;color:var(--muted);font-size:17px}
-.hero-aside{border-left:1px solid var(--line);padding:22px 24px}.hero-aside .line{margin:12px 0;color:var(--muted);font:13px ui-monospace,monospace}.hero-aside strong{color:var(--text)}
-.ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}.cta{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:8px;padding:10px 15px;color:var(--text);font-weight:600}.cta.primary{background:var(--accent);color:#06221c;border-color:var(--accent)}:root[data-theme="light"] .cta.primary{color:white}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);border-block:1px solid var(--line);margin:25px 0 60px}.stat{padding:20px 22px;border-right:1px solid var(--line)}.stat:last-child{border-right:0}.stat b{font-family:Rajdhani,sans-serif;font-size:32px;letter-spacing:-.03em;display:block}.stat small{color:var(--muted);font:11px ui-monospace,monospace;text-transform:uppercase;letter-spacing:.1em}
-section{margin:58px 0}.section-head{display:flex;align-items:end;justify-content:space-between;gap:20px;margin-bottom:22px}h2{font-family:Rajdhani,sans-serif;text-transform:uppercase;font-size:30px;letter-spacing:-.035em;margin:0}.section-head p{color:var(--muted);font-size:13px;margin:0}
-.feature{border:1px solid var(--line);background:var(--panel);border-radius:14px;overflow:hidden}.feature-top{padding:28px 30px 22px;display:grid;grid-template-columns:1fr auto;gap:22px;align-items:start}.feature h3{font-size:26px;letter-spacing:-.035em;margin:8px 0}.feature-intro{max-width:850px;color:var(--muted)}.metric-grid{display:grid;grid-template-columns:repeat(4,1fr);border-block:1px solid var(--line)}.metric{padding:20px;border-right:1px solid var(--line)}.metric:last-child{border-right:0}.metric b{display:block;font-family:Rajdhani,sans-serif;font-size:28px;color:var(--accent);text-shadow:0 0 12px rgba(232,213,122,.18)}.metric span{color:var(--muted);font:11px ui-monospace,monospace;text-transform:uppercase;letter-spacing:.09em}
-.feature-body{padding:26px 30px}.feature-body h4{margin:24px 0 10px;font:12px "Share Tech Mono",ui-monospace,monospace;text-transform:uppercase;letter-spacing:.1em;color:var(--accent)}.feature-body h4:first-child{margin-top:0}.feature-body ul{color:var(--muted);padding-left:20px}.feature-body li{margin:7px 0}
-.gallery{display:grid;gap:12px;margin:14px 0 28px}.gallery.g4{grid-template-columns:repeat(4,minmax(0,1fr))}.gallery.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.gallery.g5{grid-template-columns:repeat(5,minmax(0,1fr))}.gallery.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.gallery.g1{grid-template-columns:1fr}.gallery figure{margin:0;min-width:0}.gallery a{display:block;aspect-ratio:4/3;overflow:hidden;border:1px solid var(--line);border-radius:9px;background:var(--panel2);cursor:zoom-in}.gallery.g4 a{aspect-ratio:4/5}.gallery.g2 a{aspect-ratio:1.8/1}.gallery.g5 a{aspect-ratio:1.15/1}.gallery.g1 a{aspect-ratio:16/7}.gallery img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .3s}.gallery a:hover img{transform:scale(1.035)}figcaption{color:var(--muted);font:11px ui-monospace,monospace;margin-top:7px}
-.tags{display:flex;flex-wrap:wrap;gap:7px;margin:18px 0}.tags span{border:1px solid var(--line);background:var(--panel2);padding:4px 9px;border-radius:5px;font:11px ui-monospace,monospace;color:var(--muted)}
-.projects{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.project{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:24px;display:flex;flex-direction:column;transition:border-color .2s,transform .2s}.project:hover{border-color:var(--accent);transform:translateY(-3px);box-shadow:0 0 22px rgba(232,213,122,.08)}.project h3{margin:8px 0;font-size:21px;letter-spacing:-.03em}.project p,.project li{color:var(--muted);font-size:14px}.project ul{padding-left:18px}.project .stack{color:var(--muted);font:12px ui-monospace,monospace}.project .tags{margin-top:auto;padding-top:12px}.project-links{display:flex;gap:16px;margin-top:12px;font-weight:600}.project.featured-small{grid-column:1/-1}
-.two-col{display:grid;grid-template-columns:1fr 1fr;gap:18px}.panel{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:24px}.panel h3{margin:0 0 10px}.panel ul{padding-left:20px;color:var(--muted)}.panel li{margin:8px 0}.muted{color:var(--muted)}.credential-list{list-style:none;padding:0!important}.credential-list li{padding:12px 0;border-bottom:1px solid var(--line)}.credential-list li:last-child{border-bottom:0}
-.skill-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.skill{padding:18px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}.skill h3{font:12px "Share Tech Mono",ui-monospace,monospace;text-transform:uppercase;letter-spacing:.12em;color:var(--accent);margin:0 0 9px}.skill p{font-size:14px;color:var(--muted);margin:0}
-.contact{padding:38px;border:1px solid var(--line);border-radius:14px;background:var(--panel);display:flex;align-items:center;justify-content:space-between;gap:20px}.contact h2{font-size:34px}.contact p{color:var(--muted)}footer{padding-top:24px;border-top:1px solid var(--line);color:var(--muted);font:12px "Share Tech Mono",ui-monospace,monospace;margin-top:55px}
-.certificate-dropdown{margin-top:18px;border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:15px 18px}.certificate-dropdown summary{font:12px "Share Tech Mono",monospace;text-transform:uppercase;letter-spacing:.12em;color:var(--accent);padding:4px}.certificate-gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px;padding:16px 4px 4px}.certificate-gallery figure{margin:0;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);text-align:center}.certificate-gallery img{width:100%;height:145px;object-fit:contain;display:block}.certificate-gallery figcaption{font-size:11px;margin-top:8px}.certificate-dropdown[open] summary{margin-bottom:5px}
-details.design{margin-top:35px;border-top:1px solid var(--line);padding-top:18px}details summary{cursor:pointer;color:var(--muted)}.thumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px}.thumbs a{display:block;aspect-ratio:3/4;border:1px solid var(--line);border-radius:8px;overflow:hidden}.thumbs img{width:100%;height:100%;object-fit:cover}
-#lightbox{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;background:transparent;display:none;align-items:center;justify-content:center;padding:24px}#lightbox[open]{display:flex}#lightbox::backdrop{background:rgba(0,0,0,.9)}#lightbox img{max-width:100%;max-height:100%;border-radius:8px}#lightbox button{position:absolute;border:0;border-radius:50%;width:44px;height:44px;background:#ffffff22;color:white;font-size:25px;cursor:pointer}#lb-close{top:18px;right:18px}#lb-prev{left:18px;top:50%}#lb-next{right:18px;top:50%}
-
-/* Portfolio refinements */
-.icon-link{display:inline-flex;align-items:center;gap:8px}.icon-link svg{width:18px;height:18px;flex:none;fill:currentColor}.profile-links{display:flex;flex-wrap:wrap;gap:14px;margin-top:16px}.profile-links a{display:inline-flex;align-items:center;gap:7px;font-size:13px}.profile-links svg{width:17px;height:17px;fill:currentColor;flex:none}
-.projects{align-items:stretch}.projects>.card{height:100%;display:flex;flex-direction:column;border:1px solid var(--line);background:var(--panel);border-radius:12px;transition:border-color .2s,transform .2s}.projects>.card:hover{border-color:var(--accent);transform:translateY(-3px);box-shadow:0 0 22px rgba(232,213,122,.08)}.projects>.card .card-padded{padding:24px;display:flex;flex-direction:column;flex:1}.projects>.card h3{margin:8px 0;font-size:21px}.projects>.card p,.projects>.card li{color:var(--muted);font-size:14px}.projects>.card .gallery{margin-top:auto}.projects>.card .tags{margin-top:auto;padding-top:12px}.index0-gallery a{aspect-ratio:4/3!important;object-fit:contain}.credential-list.badges{display:grid;grid-template-columns:1fr;gap:0}.credential-list.badges li{display:grid;grid-template-columns:64px 1fr;gap:14px;align-items:center;padding:13px 0}.credential-icon{width:64px;height:64px;object-fit:contain;border:1px solid var(--line);border-radius:10px;background:var(--panel2);padding:6px}.credential-icon.ccst-badge{background:#fff!important;border-color:#fff!important}
-.credential-icon.placeholder{display:flex;align-items:center;justify-content:center;color:var(--accent);font:11px monospace;text-align:center}
-
-@media(max-width:900px){.hero{grid-template-columns:1fr}.hero-aside{border-left:0;border-top:1px solid var(--line);padding:20px 0}.stats{grid-template-columns:repeat(2,1fr)}.stat:nth-child(2){border-right:0}.stat:nth-child(-n+2){border-bottom:1px solid var(--line)}.skill-grid{grid-template-columns:repeat(2,1fr)}.metric-grid{grid-template-columns:repeat(2,1fr)}.metric:nth-child(2){border-right:0}.metric:nth-child(-n+2){border-bottom:1px solid var(--line)}}
-@media(max-width:650px){.wrap{padding-inline:18px}nav{align-items:flex-start;gap:16px}.navlinks{gap:10px}.hero{padding-top:45px}h1{font-family:Rajdhani,sans-serif;font-weight:700;text-transform:uppercase;font-size:48px}.projects,.two-col,.skill-grid{grid-template-columns:1fr}.gallery.g4{grid-template-columns:repeat(2,1fr)}.gallery.g5{grid-template-columns:repeat(3,1fr)}.gallery.g3{grid-template-columns:1fr}.gallery.g2{grid-template-columns:1fr}.feature-top{grid-template-columns:1fr;padding:22px}.feature-body{padding:22px}.metric{padding:15px}.contact{flex-direction:column;align-items:flex-start;padding:24px}.section-head{align-items:flex-start;flex-direction:column}}
-
-:root[data-theme="light"] 
-.cta.primary{box-shadow:0 0 18px rgba(232,213,122,.13)}
-.card,.panel,.feature,.project,.skill{position:relative}
-.panel:before,.project:before,.skill:before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(125deg,rgba(232,213,122,.035),transparent 42%);opacity:.75}
-
-/* Scroll progress, reveal motion, and polished navigation */
-#scroll-progress{position:fixed;top:0;left:0;width:0;height:3px;background:var(--accent);z-index:100;box-shadow:0 0 10px rgba(232,213,122,.3)}
-.reveal{opacity:0;transform:translateY(18px);transition:opacity .65s ease,transform .65s ease}.reveal.visible{opacity:1;transform:none}
-.cta,.panel,.feature,.skill,.stat{transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease}.cta:hover{transform:translateY(-2px);border-color:var(--accent)}
-nav{scroll-margin-top:20px}
-
-@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
-
-.profile-photo{display:block;width:248px;height:248px;object-fit:cover;object-position:center;border-radius:50%;border:2px solid var(--accent);margin:0 0 22px;box-shadow:0 0 24px rgba(232,213,122,.16);transition:transform .3s,box-shadow .3s}.profile-photo:hover{transform:scale(1.035);box-shadow:0 0 30px rgba(232,213,122,.24)}
-.education-panel{width:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,.9fr);gap:28px;align-items:center}.recognition-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:0}.recognition-grid figure{margin:0;min-width:0}.recognition-grid img{width:100%;aspect-ratio:4/3;object-fit:contain;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px}.recognition-grid figcaption{margin-top:8px;text-align:center;line-height:1.4}
-@media(max-width:900px){.education-panel{grid-template-columns:1fr}.recognition-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:500px){.recognition-grid{grid-template-columns:1fr}}
-
-
-/* Credential entries expand within their existing panel */
-.credential-list.badges li.credential-accordion{display:block;padding:0;border-bottom:1px solid var(--line)}
-.credential-accordion details{padding:0}
-.credential-accordion summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:14px;cursor:pointer;padding:14px 2px;color:var(--text)}
-.credential-accordion summary::-webkit-details-marker{display:none}
-.credential-chevron{display:inline-block;color:var(--accent);font-size:18px;line-height:1;transition:transform .2s;flex:none}
-.credential-heading{min-width:0;display:flex;flex-direction:column;gap:2px}
-.credential-heading strong{font-size:16px;line-height:1.3}
-.credential-meta{font-size:12px;color:var(--muted)}
-.credential-chevron{color:var(--accent);font-size:18px;transition:transform .2s;flex:none}
-.credential-accordion details[open] .credential-chevron{transform:rotate(90deg)}
-.credential-document{padding:12px 0 18px;display:flex;justify-content:center;border-top:1px solid var(--line)}
-.credential-document img{width:min(100%,720px);height:auto;max-height:none;aspect-ratio:4/3;object-fit:contain;border-radius:10px;padding:8px;background:var(--panel2);border:1px solid var(--line)}
-.credential-document img.ccst-badge{background:white!important;border-color:white!important}
-
-
-/* Certifications: keep badge thumbnails visible; show certificate documents when expanded */
-.credential-list.badges li.credential-accordion{display:block;padding:0;border-bottom:1px solid var(--line)}
-.credential-accordion details{padding:0}
-.credential-accordion summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;padding:13px 2px;color:var(--text)}
-.credential-accordion summary::-webkit-details-marker{display:none}
-.credential-summary-main{display:flex;align-items:center;gap:13px;min-width:0;flex:1}
-.credential-badge{display:block;width:58px;height:58px;flex:0 0 58px;object-fit:contain;padding:5px;border:1px solid var(--line);border-radius:9px;background:var(--panel2)}
-.credential-badge.ccst-badge{background:#fff!important;border-color:#fff!important}
-.credential-heading{min-width:0;display:flex;flex-direction:column;gap:3px}
-.credential-heading strong{font-size:16px;line-height:1.3}
-.credential-meta{font-size:12px;color:var(--muted)}
-.credential-chevron{display:inline-block;color:var(--accent);font-size:18px;line-height:1;transition:transform .2s;flex:0 0 auto}
-.credential-accordion details[open] .credential-chevron{transform:rotate(90deg)}
-.credential-accordion summary:hover .credential-heading strong{color:var(--accent)}
-.credential-document{padding:15px 0 19px;border-top:1px solid var(--line);display:flex;justify-content:center}
-.credential-document img{display:block;width:100%;max-width:760px;height:auto;max-height:none;object-fit:contain;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--panel2)}
-@media(max-width:500px){.credential-badge{width:48px;height:48px;flex-basis:48px}.credential-heading strong{font-size:14px}.credential-meta{font-size:11px}}
-
-</style>
-</head>
-<body>
-<button id="theme-toggle" type="button" aria-label="Toggle theme">◐ Theme</button>
-<div id="top"></div><div id="scroll-progress" aria-hidden="true"></div>
-<div class="wrap">
-<nav><a class="brand" href="#top">Brian James S. Sager / Portfolio</a><div class="navlinks"><a href="#projects">Projects</a><a href="#certifications">Credentials</a><a href="#skills">Skills</a><a href="#education">Education</a><a href="#contact">Contact</a></div></nav>
-<header class="hero">
-<div>
-<div class="eyebrow">Computer Engineering · FEU Tech · Class of 2027</div>
-<h1>Building at the intersection of <span>hardware, AI & software.</span></h1>
-<p>I develop embedded and IoT systems, deploy machine learning at the edge, and build software tools. I enjoy taking projects from circuit-level implementation to working prototypes and user-facing applications.</p>
-<div class="tags"><span>Embedded Systems</span><span>Edge AI</span><span>IoT</span><span>Software Development</span></div>
-<div class="ctas"><a class="cta primary" href="#projects">Explore projects ↓</a><a class="cta" href="mailto:brianjames.sager@gmail.com">Contact me  →</a><a class="cta" href="https://github.com/briansager" target="_blank" rel="noopener">GitHub  →</a><a class="cta" href="https://www.linkedin.com/in/brianjamessager/" target="_blank" rel="noopener">LinkedIn  →</a><a class="cta" href="https://drive.google.com/file/d/1j1gN5e4bcDv6skbp8YWYmEVY2mq6qcPW/view?usp=drive_link" target="_blank" rel="noopener">Resume ↗</a></div>
-</div>
-<aside class="hero-aside"><img class="profile-photo" src="images/brian-james-sager.png" alt="Portrait of Brian James S. Sager"><div class="kicker">Profile</div><div class="line"><strong>BS Computer Engineering</strong><br>FEU Institute of Technology</div><div class="line">Expected graduation: <strong>September 2027</strong></div><div class="line">Currently seeking internship opportunities</div><div class="profile-links"><a class="icon-link" href="https://paraverse.feutech.edu.ph/briefcase/profile/706113202T" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6a2 2 0 0 1 2 2v2h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2h3V6a2 2 0 0 1 2-2zm0 4h6V6H9v2zm-5 4v7h16v-7h-6v2h-4v-2H4z"/></svg> Briefcase</a><a class="icon-link" href="https://www.credly.com/users/brian-james-sager" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9 8 11 4.6-2 8-6 8-11V5l-8-3zm0 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8zm-4 11 1-2h6l1 2-4 2-4-2z"/></svg> Credly</a></div></aside>
-</header>
-<div class="stats"><div class="stat"><b>96.67%</b><small>YOLOv8 mAP@0.5 · VERDE</small></div><div class="stat"><b>4.9 sec</b><small>System response · verified</small></div><div class="stat"><b>3rd</b><small>Program rank · 2025–26</small></div><div class="stat"><b>3.72 / 4.00</b><small>Academic GPA</small></div></div>
-
-<section id="projects">
-<div class="section-head"><h2>Selected projects</h2><p>Applied engineering, from prototype to deployment.</p></div>
-<div class="feature">
-<div class="feature-top"><div><div class="kicker">01 / Featured thesis project</div><h3>VERDE — Vegetation Environment Real-time Detection Engine</h3><p class="feature-intro">A hydroponics monitoring system combining water-quality sensors and computer vision to assess plant and nutrient conditions, then deliver confidence-scored recommendations and alerts.</p><div class="tags"><span>IoT</span><span>Embedded Systems</span><span>YOLOv8</span><span>Random Forest</span><span>Raspberry Pi 5</span></div></div><div class="kicker">2026–27</div></div>
-<div class="metric-grid"><div class="metric"><b>96.67%</b><span>YOLOv8 mAP@0.5</span></div><div class="metric"><b>4.9 s</b><span>Maximum response time</span></div><div class="metric"><b>20 / 20</b><span>Verified combinations</span></div><div class="metric"><b>2,200</b><span>Training images</span></div></div>
-<div class="feature-body">
-<h4>Implementation & results</h4>
-<ul><li>Led a four-member thesis team in building a functioning hydroponics prototype with sensor–vision fusion.</li><li>Trained YOLOv8 on 2,200 images (96.67% mAP@0.5) and a Random Forest classifier on approximately 5,000 sensor readings (100% 5-fold cross-validation), then deployed both on Raspberry Pi 5.</li><li>Built and wired sensors, camera, ADS1115, relay-controlled pumps, and associated hardware; performed soldering and circuit testing, configured Raspberry Pi OS, and helped teammates establish remote access.</li></ul>
-<h4>Prototype hardware</h4><div class="gallery g4"><figure><a href="images/verde-rack.jpg" data-lb><img src="images/verde-rack.jpg" alt="VERDE Full rack" loading="lazy"></a><figcaption>Full rack</figcaption></figure><figure><a href="images/verde-pi-box.jpg" data-lb><img src="images/verde-pi-box.jpg" alt="VERDE Pi 5 + GSM + relays" loading="lazy"></a><figcaption>Pi 5 + GSM + relays</figcaption></figure><figure><a href="images/verde-sensor-box.jpg" data-lb><img src="images/verde-sensor-box.jpg" alt="VERDE Sensor box" loading="lazy"></a><figcaption>Sensor box</figcaption></figure><figure><a href="images/verde-relay-box.jpg" data-lb><img src="images/verde-relay-box.jpg" alt="VERDE Pump + relay box" loading="lazy"></a><figcaption>Pump + relay box</figcaption></figure></div>
-<h4>Computer vision & dashboard</h4><div class="gallery g2"><figure><a href="images/verde-yolo.jpg" data-lb><img src="images/verde-yolo.jpg" alt="VERDE YOLOv8 detection" loading="lazy"></a><figcaption>YOLOv8 detection</figcaption></figure><figure><a href="images/verde-dashboard.jpg" data-lb><img src="images/verde-dashboard.jpg" alt="VERDE Live readings + RF status" loading="lazy"></a><figcaption>Live readings + RF status</figcaption></figure></div>
-<h4>Monitoring visualizations</h4><div class="gallery g5"><figure><a href="images/verde-ph-crop.jpg" data-lb><img src="images/verde-ph-crop.jpg" alt="VERDE pH trend" loading="lazy"></a><figcaption>pH trend</figcaption></figure><figure><a href="images/verde-ec-crop.jpg" data-lb><img src="images/verde-ec-crop.jpg" alt="VERDE EC trend" loading="lazy"></a><figcaption>EC trend</figcaption></figure><figure><a href="images/verde-turbidity-crop.jpg" data-lb><img src="images/verde-turbidity-crop.jpg" alt="VERDE Turbidity trend" loading="lazy"></a><figcaption>Turbidity trend</figcaption></figure><figure><a href="images/verde-water-temp.jpg" data-lb><img src="images/verde-water-temp.jpg" alt="VERDE Water temp trend" loading="lazy"></a><figcaption>Water temp trend</figcaption></figure><figure><a href="images/verde-humidity.jpg" data-lb><img src="images/verde-humidity.jpg" alt="VERDE Humidity trend" loading="lazy"></a><figcaption>Humidity trend</figcaption></figure></div>
-</div></div>
-</section>
-<section id="more-projects">
-<div class="section-head"><h2>Other projects</h2><p>Software, controls, and applied systems.</p></div>
-<div class="projects">
-<div class="card">
-          <div class="card-padded">
-            <h3>Closed-Loop Water Quality Control System for RO Units (pH and TDS)</h3>
-            <p class="stack">Arduino Uno, C++, pH and TDS Sensors, I2C LCD, Relay Control, Soldering</p>
-            <ul>
-              <li>Built and soldered the hardware for a working Arduino system that monitors pH and TDS and automatically runs RO or alkaline filtration until water is within safe limits.</li>
-              <li>Reviewed the Arduino code against the project’s 7 objectives (threshold checks, relay control, recirculation) and designed the containers and materials.</li>
-            </ul>
-            <div class="gallery g3"><figure><a href="images/ro-enclosure.jpg" data-lb><img src="images/ro-enclosure.jpg" alt="Closed-loop water quality controller enclosure with pumps and reservoir" loading="lazy"></a><figcaption>Enclosure, pumps, and reservoir</figcaption></figure><figure><a href="images/ro-electronics.jpg" data-lb><img src="images/ro-electronics.jpg" alt="Inside the controller showing relays, pH and TDS boards, and status LEDs" loading="lazy"></a><figcaption>Relays, pH and TDS boards, status LEDs</figcaption></figure><figure><a href="images/ro-lcd.jpg" data-lb><img src="images/ro-lcd.jpg" alt="Controller LCD showing water quality status" loading="lazy"></a><figcaption>LCD status readout</figcaption></figure></div>
-            <div class="tags"><span>Arduino</span><span>C++</span><span>Sensors</span><span>Hardware</span></div>
-          </div>
-        </div>
-
-
-<div class="card">
-          <div class="card-padded">
-            <h3>Index 0 Student Services Map: Web-Based Student Services Map</h3>
-            <p class="stack">React, Flask (Python), PostgreSQL, Leaflet, Git, GitHub, Flowcharting, Manual QA Testing</p>
-            <ul>
-              <li>Co-developed a web-based student services map, organizing the SQL tables and planning features through a system flowchart.</li>
-              <li>Ran manual QA testing against the project objectives and delivered the full demo.</li><li>Helped validate the map’s navigation and the project’s overall navigation and usability.</li>
-            </ul>
-            <div class="gallery g3 index0-gallery">
-              <figure><a href="images/index0-filter-1.jpg" data-lb><img src="images/index0-filter-1.jpg" alt="Index 0 student services map interface, image segment 1" loading="lazy"></a><figcaption>Interface overview · 01</figcaption></figure>
-              <figure><a href="images/index0-filter-2.jpg" data-lb><img src="images/index0-filter-2.jpg" alt="Index 0 student services map interface, image segment 2" loading="lazy"></a><figcaption>Interface overview · 02</figcaption></figure>
-              <figure><a href="images/index0-filter-3.jpg" data-lb><img src="images/index0-filter-3.jpg" alt="Index 0 student services map interface, image segment 3" loading="lazy"></a><figcaption>Interface overview · 03</figcaption></figure>
-            </div>
-            <div class="tags"><span>React</span><span>Flask</span><span>PostgreSQL</span><span>Leaflet</span></div>
-          </div>
-        </div>
-
-
-<div class="card">
-          <div class="card-padded">
-            <h3>Solaris Nexus: Wuthering Waves Echo Build Scorer</h3>
-            <p class="stack">React, TypeScript, Vite, Tailwind CSS, Tesseract.js, Git, GitHub, Vercel</p>
-            <ul>
-              <li>Built an open-source web app as a solo project that scores five-Echo builds using character-specific stat weights, detects active Sonata set bonuses, and grades each build from S to D.</li>
-              <li>Added in-browser OCR (Tesseract.js) so Echo screenshots are read on the user’s device with no server upload. The parser is still being improved.</li>
-              <li>Designed the data model and a mobile-responsive, game-style dark UI, with automatic deployment from GitHub to Vercel.</li>
-            </ul>
-            <div class="tags"><span>React</span><span>TypeScript</span><span>Tailwind CSS</span><span>OCR</span></div>
-            <p class="links">
-              <span class="hover-link"><a href="https://wuthering-waves-build-tracker.vercel.app/" target="_blank" rel="noopener">Live demo</a><span class="preview" aria-hidden="true"><img src="images/wuwa-preview.jpg" alt="" loading="lazy" onerror="this.parentNode.remove()"></span></span>
-              <a href="https://github.com/briansager/SolarisNexus" target="_blank" rel="noopener">Source</a>
-            </p>
-          </div>
-        </div>
-
-<div class="card">
-  <div class="card-padded">
-    <h3>ChorusGlyph: Multilingual Lyric Workspace</h3>
-    <p class="stack">React, TypeScript, Vite, IndexedDB, Chrome Extension Manifest V3, Vercel</p>
-    <ul>
-      <li>Built a web app for reading and following lyrics with romanization support for Japanese, Chinese, Korean, and Thai. Users can enter lyrics manually, load local LRC files, or search LRCLIB and review results before applying them.</li>
-      <li>An optional Chrome/Edge extension synchronizes timed lyrics with YouTube playback, including pause, seek, and song-change handling.</li>
-      <li>Added manual timing offsets, provider comparison, editable readings, and local IndexedDB caching, with language-aware formatting that improves romanized lyric spacing while preserving provider output and user corrections.</li>
-      <li>The workspace is being refined to bring lyrics into view sooner and make everyday controls easier to access.</li>
-    </ul>
-    <p class="muted"><strong>Project status:</strong> Active development. Latest reported validation: 318 passing tests, successful TypeScript checks, and production and extension builds.</p>
-    <div class="tags"><span>React</span><span>TypeScript</span><span>IndexedDB</span><span>Chrome Extension</span></div>
-  </div>
-</div>
-
-</div></section>
-
-<section id="education">
-<div class="section-head"><h2>Education & recognition</h2></div>
-<div class="panel education-panel"><div class="education-copy"><div class="kicker">Education</div><h3>BS Computer Engineering</h3><p>FEU Institute of Technology, Philippines</p><p class="muted">Expected graduation: September 2027</p><ul><li>Financial Academic Scholarship (75% tuition)</li><li>3rd Year GPA: 3.72/4.00, ranked 3rd in the program (2025–2026)</li><li>Top Performing Student, School Year 2025–2026</li><li>Dean’s Silver Lister · 1st–3rd Term, 2025–2026</li></ul></div>
-<div class="recognition-grid"><figure><img src="images/top-performing-student.png" alt="Top Performing Student recognition" loading="lazy"><figcaption>Top Performing Student · 2025–2026</figcaption></figure><figure><img src="images/deans-lister-1.png" alt="Dean's Silver Lister recognition, term 1" loading="lazy"><figcaption>Dean’s Silver Lister · Term 1</figcaption></figure><figure><img src="images/deans-lister-2.png" alt="Dean's Silver Lister recognition, term 2" loading="lazy"><figcaption>Dean’s Silver Lister · Term 2</figcaption></figure><figure><img src="images/deans-lister-3.png" alt="Dean's Silver Lister recognition, term 3" loading="lazy"><figcaption>Dean’s Silver Lister · Term 3</figcaption></figure></div></div></section>
-<section id="certifications">
-<div class="section-head"><h2>Certifications & courses</h2><p>Professional credentials and technical training.</p></div>
-<div class="two-col cert-columns">
-<div class="panel"><div class="kicker">AI, cybersecurity & networking</div><ul class="credential-list badges">
-<li class="credential-accordion"><details>
-<summary><div class="credential-summary-main"><img class="credential-badge" src="images/cert-01.png" alt="Edge AI badge" loading="lazy"><div class="credential-heading"><strong>Edge AI</strong><span class="credential-meta">Edge Impulse · November 25, 2026</span></div></div><span class="credential-chevron" aria-hidden="true">▸</span></summary>
-<div class="credential-document"><img src="images/certificate-01.png" alt="Edge AI certificate" loading="lazy"></div>
-</details></li>
-<li class="credential-accordion"><details>
-<summary><div class="credential-summary-main"><img class="credential-badge ccst-badge" src="images/cert-02.png" alt="CCST Networking badge" loading="lazy"><div class="credential-heading"><strong>Cisco Certified Support Technician (CCST) Networking</strong><span class="credential-meta">Cisco · November 26, 2026</span></div></div><span class="credential-chevron" aria-hidden="true">▸</span></summary>
-<div class="credential-document"><img src="images/certificate-02.png" alt="Cisco Certified Support Technician (CCST) Networking certificate" loading="lazy"></div>
-</details></li>
-<li class="credential-accordion"><details>
-<summary><div class="credential-summary-main"><img class="credential-badge" src="images/cert-03.png" alt="Agentic AI badge" loading="lazy"><div class="credential-heading"><strong>Agentic AI Certified Foundations Associate</strong><span class="credential-meta">Oracle · November 24, 2026</span></div></div><span class="credential-chevron" aria-hidden="true">▸</span></summary>
-<div class="credential-document"><img src="images/certificate-03.png" alt="Agentic AI Certified Foundations Associate certificate" loading="lazy"></div>
-</details></li>
-<li class="credential-accordion"><details>
-<summary><div class="credential-summary-main"><img class="credential-badge" src="images/cert-04.png" alt="NetOps badge" loading="lazy"><div class="credential-heading"><strong>NetOps Certified Engineer (NTO-101)</strong><span class="credential-meta">Akademiya · November 24, 2026</span></div></div><span class="credential-chevron" aria-hidden="true">▸</span></summary>
-<div class="credential-document"><img src="images/certificate-04.png" alt="NetOps Certified Engineer (NTO-101) certificate" loading="lazy"></div>
-</details></li>
-<li class="credential-accordion"><details>
-<summary><div class="credential-summary-main"><img class="credential-badge" src="images/cert-05.png" alt="Cybersecurity Fundamentals badge" loading="lazy"><div class="credential-heading"><strong>Cybersecurity Fundamentals</strong><span class="credential-meta">IBM · November 22, 2026</span></div></div><span class="credential-chevron" aria-hidden="true">▸</span></summary>
-<div class="credential-document"><img src="images/certificate-05.png" alt="Cybersecurity Fundamentals certificate" loading="lazy"></div>
-</details></li>
-<li class="credential-accordion"><details>
-<summary><div class="credential-summary-main"><img class="credential-badge" src="images/cert-06.png" alt="Introduction to Cybersecurity badge" loading="lazy"><div class="credential-heading"><strong>Introduction to Cybersecurity</strong><span class="credential-meta">Cisco · November 21, 2026</span></div></div><span class="credential-chevron" aria-hidden="true">▸</span></summary>
-<div class="credential-document"><img src="images/certificate-06.png" alt="Introduction to Cybersecurity certificate" loading="lazy"></div>
-</details></li>
-</ul></div>
-<div class="panel"><div class="kicker">Networking, cloud & programming</div><ul class="credential-list badges">
-<li class="credential-accordion"><details>
-<summary><div class="credential-summary-main"><img class="credential-badge" src="images/cert-07.png" alt="CCNA Enterprise Networking badge" loading="lazy"><div class="credential-heading"><strong>CCNA: Enterprise Networking, Security, and Automation</strong><span class="credential-meta">Cisco Networking Academy</span></div></div><span class="credential-chevron" aria-hidden="true">▸</span></summary>
-<div class="credential-document"><img src="images/certificate-07.png" alt="CCNA: Enterprise Networking, Security, and Automation certificate" loading="lazy"></div>
-</details></li>
-<li class="credential-accordion"><details>
-<summary><div class="credential-summary-main"><img class="credential-badge" src="images/cert-08.png" alt="CCNA Switching and Wireless badge" loading="lazy"><div class="credential-heading"><strong>CCNA: Switching, Routing, and Wireless Essentials</strong><span class="credential-meta">Cisco Networking Academy</span></div></div><span class="credential-chevron" aria-hidden="true">▸</span></summary>
-<div class="credential-document"><img src="images/certificate-08.png" alt="CCNA: Switching, Routing, and Wireless Essentials certificate" loading="lazy"></div>
-</details></li>
-<li class="credential-accordion"><details>
-<summary><div class="credential-summary-main"><img class="credential-badge" src="images/cert-09.png" alt="CCNA Introduction to Networks badge" loading="lazy"><div class="credential-heading"><strong>CCNA: Introduction to Networks</strong><span class="credential-meta">Cisco Networking Academy</span></div></div><span class="credential-chevron" aria-hidden="true">▸</span></summary>
-<div class="credential-document"><img src="images/certificate-09.png" alt="CCNA: Introduction to Networks certificate" loading="lazy"></div>
-</details></li>
-<li class="credential-accordion"><details>
-<summary><div class="credential-summary-main"><img class="credential-badge" src="images/cert-10.png" alt="AWS Cloud Foundations badge" loading="lazy"><div class="credential-heading"><strong>AWS Academy Graduate – Cloud Foundations</strong><span class="credential-meta">AWS Academy</span></div></div><span class="credential-chevron" aria-hidden="true">▸</span></summary>
-<div class="credential-document"><img src="images/certificate-10.png" alt="AWS Academy Graduate – Cloud Foundations certificate" loading="lazy"></div>
-</details></li>
-<li class="credential-accordion"><details>
-<summary><div class="credential-summary-main"><img class="credential-badge" src="images/cert-11.png" alt="IT Specialist Java badge" loading="lazy"><div class="credential-heading"><strong>Information Technology Specialist: Java</strong><span class="credential-meta">Certiport</span></div></div><span class="credential-chevron" aria-hidden="true">▸</span></summary>
-<div class="credential-document"><img src="images/certificate-11.png" alt="Information Technology Specialist: Java certificate" loading="lazy"></div>
-</details></li>
-<li class="credential-accordion"><details>
-<summary><div class="credential-summary-main"><img class="credential-badge" src="images/cert-12.png" alt="IT Specialist Python badge" loading="lazy"><div class="credential-heading"><strong>Information Technology Specialist: Python</strong><span class="credential-meta">Certiport</span></div></div><span class="credential-chevron" aria-hidden="true">▸</span></summary>
-<div class="credential-document"><img src="images/certificate-12.png" alt="Information Technology Specialist: Python certificate" loading="lazy"></div>
-</details></li>
-</ul></div>
-</div>
-</section>
-<section id="skills"><div class="section-head"><h2>Technical skills</h2><p>Grouped by practical areas of work.</p></div><div class="skill-grid">
-<div class="skill"><h3>Programming</h3><p>Python, C++, Java, JavaScript, TypeScript, HTML/CSS, HDL, Assembly</p></div>
-<div class="skill"><h3>Embedded & hardware</h3><p>Raspberry Pi, Arduino, ESP, PCB and CAD design, 3D modeling, circuit testing</p></div>
-<div class="skill"><h3>AI & computer vision</h3><p>YOLOv8, OpenCV, PyTorch, scikit-learn, Random Forest</p></div>
-<div class="skill"><h3>Web development</h3><p>React, Flask, Tailwind CSS, Vite</p></div>
-<div class="skill"><h3>Database & tools</h3><p>SQL, PostgreSQL, Git, GitHub, Quartus, AutoCAD</p></div>
-<div class="skill"><h3>Networking & cloud</h3><p>Cisco networking coursework, AWS Academy Cloud Foundations</p></div>
-</div></section>
-<section id="experience"><div class="section-head"><h2>Leadership & involvement</h2></div><div class="two-col">
-<div class="panel"><div class="kicker">Event organization</div><h3>AI in Network Security</h3><p class="muted">Organizer · May 2026</p><p>Helped organize a seminar focused on AI applications in network security.</p><h3>Other seminars</h3><ul><li>Automation Mindset: Think Like an Efficiency Engineer — Participant, May 2026</li><li>OpenAI Campus Launch: Early Prompt Engineering — Attendee, June 2026</li><li>CODEX for Technical Users (AI Campus Launch) — Attendee, June 2026</li></ul></div>
-<div class="panel"><div class="kicker">Organization</div><h3>Computer Engineering Organization</h3><p>FEU Institute of Technology</p><p class="muted">Member · September 2023 – present</p><p>Participates in organization events and activities, including CpEO: Pioneers of Progress (2025).</p></div>
-</div></section>
-<section id="contact"><div class="contact"><div><div class="kicker">Get in touch</div><h2>Let’s build something meaningful.</h2><p>Open to internship opportunities and collaborative engineering projects.</p></div><div class="ctas"><a class="cta primary icon-link" href="mailto:brianjames.sager@gmail.com"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4h20v16H2V4zm10 8.2L4 6v12h16V6l-8 6.2zM5.6 5.5 12 10.4l6.4-4.9H5.6z"/></svg> Email ↗</a><a class="cta icon-link" href="https://github.com/briansager" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .8A11.2 11.2 0 0 0 .8 12c0 4.95 3.22 9.15 7.68 10.63.56.1.76-.24.76-.54v-2.1c-3.12.68-3.78-1.32-3.78-1.32-.51-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.69.08-.69 1.13.08 1.73 1.16 1.73 1.16 1 1.72 2.62 1.22 3.26.93.1-.73.39-1.22.71-1.5-2.49-.28-5.1-1.25-5.1-5.56 0-1.23.44-2.23 1.16-3.02-.12-.29-.5-1.43.11-2.98 0 0 .94-.3 3.08 1.15a10.7 10.7 0 0 1 5.6 0c2.14-1.45 3.08-1.15 3.08-1.15.61 1.55.23 2.69.11 2.98.72.79 1.16 1.79 1.16 3.02 0 4.32-2.62 5.28-5.12 5.55.4.35.76 1.04.76 2.1v3.12c0 .3.2.65.77.54A11.2 11.2 0 0 0 23.2 12 11.2 11.2 0 0 0 12 .8Z"/></svg> GitHub ↗</a><a class="cta icon-link" href="https://www.linkedin.com/in/brianjamessager/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.03-3.04-1.85-3.04-1.85 0-2.13 1.44-2.13 2.94v5.67H9.35V9h3.42v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.26 2.37 4.26 5.46v6.28ZM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12ZM3.56 20.45h3.56V9H3.56v11.45ZM22.22 0H1.78C.8 0 0 .77 0 1.72v20.56C0 23.23.8 24 1.78 24h20.44c.98 0 1.78-.77 1.78-1.72V1.72C24 .77 23.2 0 22.22 0Z"/></svg> LinkedIn ↗</a></div></div></section>
-<details class="design"><summary>Supplementary design work</summary><p class="muted">STS group projects designed in Canva, with research input from my group.</p><div class="thumbs"><figure><a href="images/gmo-poster.jpg" data-lb><img src="images/gmo-poster.jpg" alt="Poster on Bt corn and GMOs in the Philippines" loading="lazy"></a><figcaption>GMOs in the Philippines</figcaption></figure><figure><a href="images/bioprinting-poster.jpg" data-lb><img src="images/bioprinting-poster.jpg" alt="Poster on bioprinting applications in bioengineering" loading="lazy"></a><figcaption>Bioprinting in Bioengineering</figcaption></figure><figure><a href="images/bioengineering-innovations.jpg" data-lb><img src="images/bioengineering-innovations.jpg" alt="Infographic on bioengineering innovations in personalized health care" loading="lazy"></a><figcaption>Bioengineering Innovations</figcaption></figure></div></details>
-<footer>© 2026 Brian James S. Sager · Engineering portfolio</footer>
-</div>
-<dialog id="lightbox" aria-label="Image viewer"><button id="lb-close" type="button" aria-label="Close">×</button><button id="lb-prev" type="button" aria-label="Previous">‹</button><img id="lb-img" alt=""><button id="lb-next" type="button" aria-label="Next">›</button></dialog>
-<script>
-(function(){const links=[...document.querySelectorAll('a[data-lb]')],box=document.getElementById('lightbox'),img=document.getElementById('lb-img');let i=0;if(!box.showModal)return;function show(n){i=(n+links.length)%links.length;img.src=links[i].href;img.alt=links[i].querySelector('img').alt}function hide(){if(box.open)box.close()}links.forEach((a,n)=>a.addEventListener('click',e=>{if(e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;show(n);box.showModal();e.preventDefault()}));document.getElementById('lb-close').onclick=hide;document.getElementById('lb-prev').onclick=()=>show(i-1);document.getElementById('lb-next').onclick=()=>show(i+1);box.addEventListener('click',e=>{if(e.target===box)hide()});box.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')show(i-1);if(e.key==='ArrowRight')show(i+1)})})();
-(function(){const root=document.documentElement,btn=document.getElementById('theme-toggle');btn.onclick=()=>{const t=root.dataset.theme==='light'?'dark':'light';root.dataset.theme=t;try{localStorage.setItem('theme',t)}catch(e){};btn.textContent=t==='light'?'◐ Dark mode':'◐ Light mode'};btn.textContent=root.dataset.theme==='light'?'◐ Dark mode':'◐ Light mode'})();
-
-(function(){
- const progress=document.getElementById('scroll-progress');
- function updateProgress(){const max=document.documentElement.scrollHeight-window.innerHeight;progress.style.width=(max>0?window.scrollY/max*100:0)+'%'}
- window.addEventListener('scroll',updateProgress,{passive:true});window.addEventListener('resize',updateProgress);updateProgress();
- const targets=document.querySelectorAll('.section-head,.feature,.projects>.card,.panel,.skill,.contact,.stats,.education-panel,.gallery,details.design');
- targets.forEach(el=>el.classList.add('reveal'));
- if('IntersectionObserver' in window){const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('visible');observer.unobserve(entry.target)}}),{threshold:.12});targets.forEach(el=>observer.observe(el));}else targets.forEach(el=>el.classList.add('visible'));
- const sections=[...document.querySelectorAll('section[id]')],navLinks=[...document.querySelectorAll('.navlinks a')];
- if('IntersectionObserver' in window){const navObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){navLinks.forEach(link=>link.classList.toggle('active',link.hash==='#'+entry.target.id));}}),{rootMargin:'-25% 0px -65% 0px'});sections.forEach(section=>navObserver.observe(section));}
-})();
-
-</script>
-</body></html>
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Brian James S. Sager — Computer Engineering student building embedded systems, edge AI, and software projects."
+    />
+    <title>Brian James Sager | Engineering Portfolio</title>
+    <link rel="icon" type="image/png" href="/assets/portfolio-logo.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('portfolio-theme');
+          var theme = saved === 'light' ? 'light' : 'dark';
+          document.documentElement.classList.toggle('dark', theme === 'dark');
+          document.documentElement.dataset.theme = theme;
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body class="bg-canvas text-ink antialiased selection:bg-signal/25 selection:text-ink">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

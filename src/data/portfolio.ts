@@ -1,0 +1,489 @@
+export interface StatItem {
+  value: string;
+  label: string;
+}
+
+export interface ProjectImage {
+  src: string;
+  alt: string;
+  caption: string;
+}
+
+export interface ProjectGalleryGroup {
+  title: string;
+  images: ProjectImage[];
+}
+
+export interface ProjectMetric {
+  value: string;
+  label: string;
+}
+
+export interface Project {
+  id: string;
+  code: string;
+  title: string;
+  subtitle?: string;
+  period?: string;
+  category: 'Embedded & Edge AI' | 'Embedded Systems' | 'Software & Web';
+  featured?: boolean;
+  summary: string;
+  stack: string[];
+  tags: string[];
+  highlights: string[];
+  metrics?: ProjectMetric[];
+  galleries?: ProjectGalleryGroup[];
+  statusNote?: string;
+  liveUrl?: string;
+  repoUrl?: string;
+}
+
+export interface SkillGroup {
+  id: string;
+  title: string;
+  items: string[];
+}
+
+export interface Certification {
+  id: string;
+  title: string;
+  issuer: string;
+  date?: string;
+  group: 'AI, Cybersecurity & Networking' | 'Networking, Cloud & Programming';
+  badgeSrc: string;
+  certificateSrc: string;
+  lightBadgeBg?: boolean;
+  // TODO: Add verificationUrl for each credential if you want direct external verification links
+  verificationUrl?: string;
+}
+
+export interface RecognitionItem {
+  title: string;
+  imageSrc: string;
+  alt: string;
+}
+
+export interface InvolvementItem {
+  category: string;
+  title: string;
+  organization?: string;
+  roleAndDate: string;
+  description: string;
+  subItems?: string[];
+}
+
+export interface SupplementaryDesignItem {
+  title: string;
+  imageSrc: string;
+  alt: string;
+}
+
+export const portfolioData = {
+  profile: {
+    name: 'Brian James S. Sager',
+    shortName: 'BRIAN.SAGER',
+    eyebrow: 'Computer Engineering · FEU Tech · Class of 2027',
+    headlineLead: 'Building at the intersection of',
+    headlineAccent: 'hardware, AI & software.',
+    bio: 'I develop embedded and IoT systems, deploy machine learning at the edge, and build software tools. I enjoy taking projects from circuit-level implementation to working prototypes and user-facing applications.',
+    focusAreas: ['Embedded Systems', 'Edge AI', 'IoT', 'Software Development'],
+    degree: 'BS Computer Engineering',
+    institution: 'FEU Institute of Technology',
+    location: 'Philippines',
+    expectedGraduation: 'September 2027',
+    availabilityBadge: 'Seeking Internship Opportunities',
+    availabilityDetail: 'Open to internship opportunities and collaborative engineering projects.',
+    portraitSrc: '/assets/images/brian-james-sager.png',
+    portraitAlt: 'Portrait of Brian James S. Sager',
+    logoSrc: '/assets/portfolio-logo.png',
+    // TODO: Add a short phone number or city if you want them shown in the profile card
+    links: {
+      email: 'brianjames.sager@gmail.com',
+      github: 'https://github.com/briansager',
+      linkedin: 'https://www.linkedin.com/in/brianjamessager/',
+      // TODO: Optionally replace with a local PDF in /assets/resume.pdf if you prefer self-hosting
+      resume: 'https://drive.google.com/file/d/1j1gN5e4bcDv6skbp8YWYmEVY2mq6qcPW/view?usp=drive_link',
+      briefcase: 'https://paraverse.feutech.edu.ph/briefcase/profile/706113202T',
+      credly: 'https://www.credly.com/users/brian-james-sager',
+    },
+  },
+
+  stats: [
+    { value: '96.67%', label: 'YOLOv8 mAP@0.5 · VERDE' },
+    { value: '4.9 sec', label: 'System response · verified' },
+    { value: '3rd', label: 'Program rank · 2025–26' },
+    { value: '3.72 / 4.00', label: 'Academic GPA' },
+  ] as StatItem[],
+
+  projects: [
+    {
+      id: 'verde',
+      code: 'PRJ-01',
+      title: 'VERDE — Vegetation Environment Real-time Detection Engine',
+      subtitle: 'Featured Thesis Project',
+      period: '2026–27',
+      category: 'Embedded & Edge AI',
+      featured: true,
+      summary:
+        'A hydroponics monitoring system combining water-quality sensors and computer vision to assess plant and nutrient conditions, then deliver confidence-scored recommendations and alerts.',
+      stack: ['Raspberry Pi 5', 'YOLOv8', 'Random Forest', 'Python', 'ADS1115', 'GSM', 'Relay Control'],
+      tags: ['IoT', 'Embedded Systems', 'YOLOv8', 'Random Forest', 'Raspberry Pi 5'],
+      metrics: [
+        { value: '96.67%', label: 'YOLOv8 mAP@0.5' },
+        { value: '4.9 s', label: 'Max response time' },
+        { value: '20 / 20', label: 'Verified combinations' },
+        { value: '2,200', label: 'Training images' },
+      ],
+      highlights: [
+        'Led a four-member thesis team in building a functioning hydroponics prototype with sensor–vision fusion.',
+        'Trained YOLOv8 on 2,200 images (96.67% mAP@0.5) and a Random Forest classifier on approximately 5,000 sensor readings (100% 5-fold cross-validation), then deployed both on Raspberry Pi 5.',
+        'Built and wired sensors, camera, ADS1115, relay-controlled pumps, and associated hardware; performed soldering and circuit testing, configured Raspberry Pi OS, and helped teammates establish remote access.',
+      ],
+      galleries: [
+        {
+          title: 'Prototype hardware',
+          images: [
+            { src: '/assets/images/verde-rack.jpg', alt: 'VERDE Full rack', caption: 'Full rack' },
+            { src: '/assets/images/verde-pi-box.jpg', alt: 'VERDE Pi 5 + GSM + relays', caption: 'Pi 5 + GSM + relays' },
+            { src: '/assets/images/verde-sensor-box.jpg', alt: 'VERDE Sensor box', caption: 'Sensor box' },
+            { src: '/assets/images/verde-relay-box.jpg', alt: 'VERDE Pump + relay box', caption: 'Pump + relay box' },
+          ],
+        },
+        {
+          title: 'Computer vision & dashboard',
+          images: [
+            { src: '/assets/images/verde-yolo.jpg', alt: 'VERDE YOLOv8 detection', caption: 'YOLOv8 detection' },
+            { src: '/assets/images/verde-dashboard.jpg', alt: 'VERDE Live readings + RF status', caption: 'Live readings + RF status' },
+          ],
+        },
+        {
+          title: 'Monitoring visualizations',
+          images: [
+            { src: '/assets/images/verde-ph-crop.jpg', alt: 'VERDE pH trend', caption: 'pH trend' },
+            { src: '/assets/images/verde-ec-crop.jpg', alt: 'VERDE EC trend', caption: 'EC trend' },
+            { src: '/assets/images/verde-turbidity-crop.jpg', alt: 'VERDE Turbidity trend', caption: 'Turbidity trend' },
+            { src: '/assets/images/verde-water-temp.jpg', alt: 'VERDE Water temp trend', caption: 'Water temp trend' },
+            { src: '/assets/images/verde-humidity.jpg', alt: 'VERDE Humidity trend', caption: 'Humidity trend' },
+          ],
+        },
+      ],
+      // TODO: Add repoUrl or liveUrl/documentation link for VERDE if publicly available
+    },
+    {
+      id: 'ro-water-control',
+      code: 'PRJ-02',
+      title: 'Closed-Loop Water Quality Control System for RO Units (pH and TDS)',
+      category: 'Embedded Systems',
+      summary:
+        'Working Arduino closed-loop controller that monitors pH and TDS and automatically runs RO or alkaline filtration until water is within safe limits.',
+      stack: ['Arduino Uno', 'C++', 'pH & TDS Sensors', 'I2C LCD', 'Relay Control', 'Soldering'],
+      tags: ['Arduino', 'C++', 'Sensors', 'Hardware'],
+      highlights: [
+        'Built and soldered the hardware for a working Arduino system that monitors pH and TDS and automatically runs RO or alkaline filtration until water is within safe limits.',
+        'Reviewed the Arduino code against the project’s 7 objectives (threshold checks, relay control, recirculation) and designed the containers and materials.',
+      ],
+      galleries: [
+        {
+          title: 'Hardware & readout',
+          images: [
+            {
+              src: '/assets/images/ro-enclosure.jpg',
+              alt: 'Closed-loop water quality controller enclosure with pumps and reservoir',
+              caption: 'Enclosure, pumps, and reservoir',
+            },
+            {
+              src: '/assets/images/ro-electronics.jpg',
+              alt: 'Inside the controller showing relays, pH and TDS boards, and status LEDs',
+              caption: 'Relays, pH and TDS boards, status LEDs',
+            },
+            {
+              src: '/assets/images/ro-lcd.jpg',
+              alt: 'Controller LCD showing water quality status',
+              caption: 'LCD status readout',
+            },
+          ],
+        },
+      ],
+      // TODO: Add period and repoUrl for Closed-Loop Water Quality Control System if available
+    },
+    {
+      id: 'index-0-map',
+      code: 'PRJ-03',
+      title: 'Index 0 Student Services Map',
+      subtitle: 'Web-Based Student Services Map',
+      category: 'Software & Web',
+      summary:
+        'Co-developed a web-based student services map with relational SQL schemas, interactive Leaflet mapping, and validated navigation workflows.',
+      stack: ['React', 'Flask (Python)', 'PostgreSQL', 'Leaflet', 'Git', 'GitHub', 'Flowcharting', 'Manual QA Testing'],
+      tags: ['React', 'Flask', 'PostgreSQL', 'Leaflet'],
+      highlights: [
+        'Co-developed a web-based student services map, organizing the SQL tables and planning features through a system flowchart.',
+        'Ran manual QA testing against the project objectives and delivered the full demo.',
+        'Helped validate the map’s navigation and the project’s overall navigation and usability.',
+      ],
+      galleries: [
+        {
+          title: 'Interface overview',
+          images: [
+            { src: '/assets/images/index0-filter-1.jpg', alt: 'Index 0 student services map interface, image segment 1', caption: 'Interface overview · 01' },
+            { src: '/assets/images/index0-filter-2.jpg', alt: 'Index 0 student services map interface, image segment 2', caption: 'Interface overview · 02' },
+            { src: '/assets/images/index0-filter-3.jpg', alt: 'Index 0 student services map interface, image segment 3', caption: 'Interface overview · 03' },
+          ],
+        },
+      ],
+      // TODO: Add period, liveUrl, and repoUrl for Index 0 Student Services Map if available
+    },
+    {
+      id: 'solaris-nexus',
+      code: 'PRJ-04',
+      title: 'Solaris Nexus: Wuthering Waves Echo Build Scorer',
+      category: 'Software & Web',
+      summary:
+        'Open-source solo web app that scores five-Echo builds using character-specific stat weights, detects active Sonata set bonuses, and includes client-side OCR.',
+      stack: ['React', 'TypeScript', 'Vite', 'Tailwind CSS', 'Tesseract.js', 'Git', 'GitHub', 'Vercel'],
+      tags: ['React', 'TypeScript', 'Tailwind CSS', 'OCR'],
+      highlights: [
+        'Built an open-source web app as a solo project that scores five-Echo builds using character-specific stat weights, detects active Sonata set bonuses, and grades each build from S to D.',
+        'Added in-browser OCR (Tesseract.js) so Echo screenshots are read on the user’s device with no server upload. The parser is still being improved.',
+        'Designed the data model and a mobile-responsive, game-style dark UI, with automatic deployment from GitHub to Vercel.',
+      ],
+      liveUrl: 'https://wuthering-waves-build-tracker.vercel.app/',
+      repoUrl: 'https://github.com/briansager/SolarisNexus',
+      // TODO: Add screenshot asset for Solaris Nexus if you want a card preview image
+    },
+    {
+      id: 'chorusglyph',
+      code: 'PRJ-05',
+      title: 'ChorusGlyph: Multilingual Lyric Workspace',
+      category: 'Software & Web',
+      summary:
+        'Web app and optional Chrome/Edge extension for reading, romanizing, and synchronizing timed lyrics across Japanese, Chinese, Korean, and Thai with YouTube playback.',
+      stack: ['React', 'TypeScript', 'Vite', 'IndexedDB', 'Chrome Extension Manifest V3', 'Vercel'],
+      tags: ['React', 'TypeScript', 'IndexedDB', 'Chrome Extension'],
+      highlights: [
+        'Built a web app for reading and following lyrics with romanization support for Japanese, Chinese, Korean, and Thai. Users can enter lyrics manually, load local LRC files, or search LRCLIB and review results before applying them.',
+        'An optional Chrome/Edge extension synchronizes timed lyrics with YouTube playback, including pause, seek, and song-change handling.',
+        'Added manual timing offsets, provider comparison, editable readings, and local IndexedDB caching, with language-aware formatting that improves romanized lyric spacing while preserving provider output and user corrections.',
+        'The workspace is being refined to bring lyrics into view sooner and make everyday controls easier to access.',
+      ],
+      statusNote:
+        'Active development. Latest reported validation: 318 passing tests, successful TypeScript checks, and production and extension builds.',
+      // TODO: Add liveUrl and repoUrl for ChorusGlyph once public
+    },
+  ] as Project[],
+
+  skills: [
+    {
+      id: 'programming',
+      title: 'Programming',
+      items: ['Python', 'C++', 'Java', 'JavaScript', 'TypeScript', 'HTML/CSS', 'HDL', 'Assembly'],
+    },
+    {
+      id: 'embedded',
+      title: 'Embedded & Hardware',
+      items: ['Raspberry Pi', 'Arduino', 'ESP', 'PCB & CAD design', '3D modeling', 'Circuit testing'],
+    },
+    {
+      id: 'ai-cv',
+      title: 'AI & Computer Vision',
+      items: ['YOLOv8', 'OpenCV', 'PyTorch', 'scikit-learn', 'Random Forest'],
+    },
+    {
+      id: 'web',
+      title: 'Web Development',
+      items: ['React', 'Flask', 'Tailwind CSS', 'Vite'],
+    },
+    {
+      id: 'db-tools',
+      title: 'Database & Tools',
+      items: ['SQL', 'PostgreSQL', 'Git', 'GitHub', 'Quartus', 'AutoCAD'],
+    },
+    {
+      id: 'networking-cloud',
+      title: 'Networking & Cloud',
+      items: ['Cisco networking coursework', 'AWS Academy Cloud Foundations'],
+    },
+  ] as SkillGroup[],
+
+  education: {
+    degree: 'BS Computer Engineering',
+    institution: 'FEU Institute of Technology, Philippines',
+    expectedGraduation: 'Expected graduation: September 2027',
+    highlights: [
+      'Financial Academic Scholarship (75% tuition)',
+      '3rd Year GPA: 3.72/4.00, ranked 3rd in the program (2025–2026)',
+      'Top Performing Student, School Year 2025–2026',
+      'Dean’s Silver Lister · 1st–3rd Term, 2025–2026',
+    ],
+    recognitions: [
+      {
+        title: 'Top Performing Student · 2025–2026',
+        imageSrc: '/assets/images/top-performing-student.png',
+        alt: 'Top Performing Student recognition',
+      },
+      {
+        title: 'Dean’s Silver Lister · Term 1',
+        imageSrc: '/assets/images/deans-lister-1.png',
+        alt: "Dean's Silver Lister recognition, term 1",
+      },
+      {
+        title: 'Dean’s Silver Lister · Term 2',
+        imageSrc: '/assets/images/deans-lister-2.png',
+        alt: "Dean's Silver Lister recognition, term 2",
+      },
+      {
+        title: 'Dean’s Silver Lister · Term 3',
+        imageSrc: '/assets/images/deans-lister-3.png',
+        alt: "Dean's Silver Lister recognition, term 3",
+      },
+    ] as RecognitionItem[],
+  },
+
+  certifications: [
+    {
+      id: 'cert-01',
+      title: 'Edge AI',
+      issuer: 'Edge Impulse',
+      date: 'November 25, 2026',
+      group: 'AI, Cybersecurity & Networking',
+      badgeSrc: '/assets/images/cert-01.png',
+      certificateSrc: '/assets/images/certificate-01.png',
+    },
+    {
+      id: 'cert-02',
+      title: 'Cisco Certified Support Technician (CCST) Networking',
+      issuer: 'Cisco',
+      date: 'November 26, 2026',
+      group: 'AI, Cybersecurity & Networking',
+      badgeSrc: '/assets/images/cert-02.png',
+      certificateSrc: '/assets/images/certificate-02.png',
+      lightBadgeBg: true,
+    },
+    {
+      id: 'cert-03',
+      title: 'Agentic AI Certified Foundations Associate',
+      issuer: 'Oracle',
+      date: 'November 24, 2026',
+      group: 'AI, Cybersecurity & Networking',
+      badgeSrc: '/assets/images/cert-03.png',
+      certificateSrc: '/assets/images/certificate-03.png',
+    },
+    {
+      id: 'cert-04',
+      title: 'NetOps Certified Engineer (NTO-101)',
+      issuer: 'Akademiya',
+      date: 'November 24, 2026',
+      group: 'AI, Cybersecurity & Networking',
+      badgeSrc: '/assets/images/cert-04.png',
+      certificateSrc: '/assets/images/certificate-04.png',
+    },
+    {
+      id: 'cert-05',
+      title: 'Cybersecurity Fundamentals',
+      issuer: 'IBM',
+      date: 'November 22, 2026',
+      group: 'AI, Cybersecurity & Networking',
+      badgeSrc: '/assets/images/cert-05.png',
+      certificateSrc: '/assets/images/certificate-05.png',
+    },
+    {
+      id: 'cert-06',
+      title: 'Introduction to Cybersecurity',
+      issuer: 'Cisco',
+      date: 'November 21, 2026',
+      group: 'AI, Cybersecurity & Networking',
+      badgeSrc: '/assets/images/cert-06.png',
+      certificateSrc: '/assets/images/certificate-06.png',
+    },
+    {
+      id: 'cert-07',
+      title: 'CCNA: Enterprise Networking, Security, and Automation',
+      issuer: 'Cisco Networking Academy',
+      group: 'Networking, Cloud & Programming',
+      badgeSrc: '/assets/images/cert-07.png',
+      certificateSrc: '/assets/images/certificate-07.png',
+    },
+    {
+      id: 'cert-08',
+      title: 'CCNA: Switching, Routing, and Wireless Essentials',
+      issuer: 'Cisco Networking Academy',
+      group: 'Networking, Cloud & Programming',
+      badgeSrc: '/assets/images/cert-08.png',
+      certificateSrc: '/assets/images/certificate-08.png',
+    },
+    {
+      id: 'cert-09',
+      title: 'CCNA: Introduction to Networks',
+      issuer: 'Cisco Networking Academy',
+      group: 'Networking, Cloud & Programming',
+      badgeSrc: '/assets/images/cert-09.png',
+      certificateSrc: '/assets/images/certificate-09.png',
+    },
+    {
+      id: 'cert-10',
+      title: 'AWS Academy Graduate – Cloud Foundations',
+      issuer: 'AWS Academy',
+      group: 'Networking, Cloud & Programming',
+      badgeSrc: '/assets/images/cert-10.png',
+      certificateSrc: '/assets/images/certificate-10.png',
+    },
+    {
+      id: 'cert-11',
+      title: 'Information Technology Specialist: Java',
+      issuer: 'Certiport',
+      group: 'Networking, Cloud & Programming',
+      badgeSrc: '/assets/images/cert-11.png',
+      certificateSrc: '/assets/images/certificate-11.png',
+    },
+    {
+      id: 'cert-12',
+      title: 'Information Technology Specialist: Python',
+      issuer: 'Certiport',
+      group: 'Networking, Cloud & Programming',
+      badgeSrc: '/assets/images/cert-12.png',
+      certificateSrc: '/assets/images/certificate-12.png',
+    },
+  ] as Certification[],
+
+  involvement: [
+    {
+      category: 'Event Organization',
+      title: 'AI in Network Security',
+      roleAndDate: 'Organizer · May 2026',
+      description: 'Helped organize a seminar focused on AI applications in network security.',
+      subItems: [
+        'Automation Mindset: Think Like an Efficiency Engineer — Participant, May 2026',
+        'OpenAI Campus Launch: Early Prompt Engineering — Attendee, June 2026',
+        'CODEX for Technical Users (AI Campus Launch) — Attendee, June 2026',
+      ],
+    },
+    {
+      category: 'Organization',
+      title: 'Computer Engineering Organization',
+      organization: 'FEU Institute of Technology',
+      roleAndDate: 'Member · September 2023 – present',
+      description: 'Participates in organization events and activities, including CpEO: Pioneers of Progress (2025).',
+    },
+  ] as InvolvementItem[],
+
+  supplementaryDesign: {
+    note: 'STS group projects designed in Canva, with research input from my group.',
+    items: [
+      {
+        title: 'GMOs in the Philippines',
+        imageSrc: '/assets/images/gmo-poster.jpg',
+        alt: 'Poster on Bt corn and GMOs in the Philippines',
+      },
+      {
+        title: 'Bioprinting in Bioengineering',
+        imageSrc: '/assets/images/bioprinting-poster.jpg',
+        alt: 'Poster on bioprinting applications in bioengineering',
+      },
+      {
+        title: 'Bioengineering Innovations',
+        imageSrc: '/assets/images/bioengineering-innovations.jpg',
+        alt: 'Infographic on bioengineering innovations in personalized health care',
+      },
+    ] as SupplementaryDesignItem[],
+  },
+};
