@@ -1,7 +1,9 @@
-import { useEffect, useMemo, useState, type KeyboardEvent, type MouseEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowUpRight,
+  ChevronLeft,
+  ChevronRight,
   ExternalLink,
   Github,
   Layers,
@@ -266,6 +268,17 @@ function ProjectCard({
   );
 }
 
+function isEditableTarget(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+  const tag = target.tagName;
+  return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target.isContentEditable;
+}
+
+function isInteractiveTarget(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+  return Boolean(target.closest('button, a, input, textarea, select, [role="button"]'));
+}
+
 function ProjectDetailModal({
   project,
   onClose,
@@ -283,28 +296,87 @@ function ProjectDetailModal({
   }, [project]);
 
   const [selectedImageIdx, setSelectedImageIdx] = useState(0);
+  const thumbRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
   useEffect(() => {
     setSelectedImageIdx(0);
   }, [project?.id]);
+
+  useEffect(() => {
+    const activeThumb = thumbRefs.current[selectedImageIdx];
+    if (activeThumb) {
+      activeThumb.scrollIntoView({
+        behavior: 'smooth',
+        block: 'nearest',
+        inline: 'center',
+      });
+    }
+  }, [selectedImageIdx]);
 
   useScrollLock(Boolean(project));
 
   useEffect(() => {
     if (!project) return;
     const onKeyDown = (e: globalThis.KeyboardEvent) => {
-      if (e.key === 'Escape') {
+      if (isEditableTarget(e.target)) return;
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+      const key = e.key;
+      const lower = key.toLowerCase();
+
+      if (key === 'Escape') {
         e.preventDefault();
         onClose();
+      } else if ((key === 'ArrowRight' || lower === 'd') && allImages.length > 1) {
+        e.preventDefault();
+        onPlayTick();
+        setSelectedImageIdx((prev) => (prev + 1) % allImages.length);
+      } else if ((key === 'ArrowLeft' || lower === 'a') && allImages.length > 1) {
+        e.preventDefault();
+        onPlayTick();
+        setSelectedImageIdx((prev) => (prev - 1 + allImages.length) % allImages.length);
+      } else if (key === 'Home' && allImages.length > 1) {
+        e.preventDefault();
+        onPlayTick();
+        setSelectedImageIdx(0);
+      } else if (key === 'End' && allImages.length > 1) {
+        e.preventDefault();
+        onPlayTick();
+        setSelectedImageIdx(allImages.length - 1);
+      } else if (lower === 'f' && allImages.length > 0) {
+        e.preventDefault();
+        onPlayTick();
+        onOpenLightbox(allImages, selectedImageIdx);
+      } else if (
+        (key === 'Enter' || key === ' ') &&
+        allImages.length > 0 &&
+        !isInteractiveTarget(e.target)
+      ) {
+        e.preventDefault();
+        onPlayTick();
+        onOpenLightbox(allImages, selectedImageIdx);
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => {
       window.removeEventListener('keydown', onKeyDown);
     };
-  }, [project, onClose]);
+  }, [project, allImages, selectedImageIdx, onClose, onPlayTick, onOpenLightbox]);
 
   const activeImage = allImages[selectedImageIdx] ?? null;
+  const hasMultipleImages = allImages.length > 1;
+
+  const handlePrevImage = () => {
+    if (!hasMultipleImages) return;
+    onPlayTick();
+    setSelectedImageIdx((prev) => (prev - 1 + allImages.length) % allImages.length);
+  };
+
+  const handleNextImage = () => {
+    if (!hasMultipleImages) return;
+    onPlayTick();
+    setSelectedImageIdx((prev) => (prev + 1) % allImages.length);
+  };
 
   return (
     <AnimatePresence>
@@ -326,7 +398,7 @@ function ProjectDetailModal({
             exit={{ opacity: 0, scale: 0.96, y: 10 }}
             transition={{ type: 'spring', stiffness: 360, damping: 30 }}
             onClick={(e) => e.stopPropagation()}
-            className="flex max-h-[88vh] w-full max-w-4xl flex-col overflow-hidden rounded-xl border border-line bg-surface shadow-2xl"
+            className="flex max-h-[90vh] w-full max-w-5xl flex-col overflow-hidden rounded-xl border border-line bg-surface shadow-2xl"
           >
             {/* Modal Header */}
             <div className="flex items-start justify-between gap-4 border-b border-line bg-canvas/60 px-6 py-4">
@@ -431,62 +503,109 @@ function ProjectDetailModal({
               {/* Interactive Gallery */}
               {activeImage && (
                 <div>
-                  <div className="flex items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <h4 className="font-mono text-xs uppercase tracking-wider text-signal">
-                      Gallery ({selectedImageIdx + 1} / {allImages.length})
+                      Gallery
                     </h4>
                     <span className="font-mono text-xs text-muted">{activeImage.caption}</span>
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onPlayTick();
-                      onOpenLightbox(allImages, selectedImageIdx);
-                    }}
-                    className="group relative mt-3 block w-full cursor-zoom-in overflow-hidden rounded-lg border border-line bg-canvas text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal"
-                    aria-label={`View ${activeImage.caption} full screen`}
-                  >
-                    <img
-                      src={activeImage.src}
-                      alt={activeImage.alt}
-                      className="mx-auto max-h-[380px] w-full object-contain transition-transform duration-300 group-hover:scale-[1.015]"
-                    />
-                    <span className="pointer-events-none absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-md border border-line bg-canvas/85 px-2.5 py-1 font-mono text-[11px] text-ink opacity-80 backdrop-blur-sm transition-opacity group-hover:opacity-100">
-                      <Maximize2 className="h-3.5 w-3.5 text-signal" />
-                      Expand
+                  {/* Main Image Stage */}
+                  <div className="relative mt-3 flex h-[42vh] min-h-[280px] max-h-[520px] w-full items-center justify-center overflow-hidden rounded-xl border border-line bg-canvas/70">
+                    {/* Top-Left Counter Pill */}
+                    <span className="pointer-events-none absolute left-3 top-3 z-10 rounded-md border border-line bg-canvas/85 px-2.5 py-1 font-mono text-[11px] font-medium text-ink backdrop-blur-sm">
+                      {selectedImageIdx + 1} / {allImages.length}
                     </span>
-                  </button>
 
-                  {allImages.length > 1 && (
-                    <div className="mt-3 grid grid-cols-4 gap-2 sm:grid-cols-6">
+                    {/* Top-Right Full Screen Button */}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onPlayTick();
+                        onOpenLightbox(allImages, selectedImageIdx);
+                      }}
+                      className="absolute right-3 top-3 z-10 inline-flex items-center gap-1.5 rounded-md border border-line bg-canvas/85 px-2.5 py-1.5 font-mono text-[11px] font-medium text-ink backdrop-blur-sm transition-colors hover:border-signal hover:text-signal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal"
+                      aria-label={`Open ${activeImage.caption} in full screen`}
+                    >
+                      <Maximize2 className="h-3.5 w-3.5 text-signal" />
+                      Full screen
+                    </button>
+
+                    {/* Prev / Next Chevrons */}
+                    {hasMultipleImages && (
+                      <>
+                        <button
+                          type="button"
+                          onClick={handlePrevImage}
+                          className="absolute left-3 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-line bg-canvas/85 text-ink shadow-md backdrop-blur-sm transition-colors hover:border-signal hover:text-signal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal"
+                          aria-label="Previous project image"
+                        >
+                          <ChevronLeft className="h-5 w-5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={handleNextImage}
+                          className="absolute right-3 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-line bg-canvas/85 text-ink shadow-md backdrop-blur-sm transition-colors hover:border-signal hover:text-signal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal"
+                          aria-label="Next project image"
+                        >
+                          <ChevronRight className="h-5 w-5" />
+                        </button>
+                      </>
+                    )}
+
+                    {/* Clickable Active Image */}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onPlayTick();
+                        onOpenLightbox(allImages, selectedImageIdx);
+                      }}
+                      className="flex h-full w-full cursor-zoom-in items-center justify-center p-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-signal sm:p-4"
+                      aria-label={`View ${activeImage.caption} full screen`}
+                    >
+                      <img
+                        src={activeImage.src}
+                        alt={activeImage.alt}
+                        className="max-h-full max-w-full rounded-md object-contain"
+                      />
+                    </button>
+                  </div>
+
+                  {/* Single-Row Horizontal Filmstrip */}
+                  {hasMultipleImages && (
+                    <div
+                      className="mt-3 flex items-center gap-2 overflow-x-auto pb-2 pt-1"
+                      role="listbox"
+                      aria-label="Project gallery thumbnails"
+                    >
                       {allImages.map((img, idx) => {
                         const isCurrent = idx === selectedImageIdx;
                         return (
                           <button
                             key={img.src}
+                            ref={(el) => {
+                              thumbRefs.current[idx] = el;
+                            }}
                             type="button"
+                            role="option"
+                            aria-selected={isCurrent}
                             onClick={() => {
                               onPlayTick();
                               setSelectedImageIdx(idx);
-                              onOpenLightbox(allImages, idx);
                             }}
-                            aria-label={`Inspect ${img.caption} full screen`}
-                            className={`group relative cursor-zoom-in overflow-hidden rounded-md border transition-all ${
+                            aria-label={`Show ${img.caption}`}
+                            className={`h-14 w-20 shrink-0 overflow-hidden rounded-lg border transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal ${
                               isCurrent
-                                ? 'border-signal ring-2 ring-signal/40'
-                                : 'border-line opacity-75 hover:opacity-100'
+                                ? 'border-signal ring-2 ring-signal'
+                                : 'border-line opacity-70 hover:opacity-100'
                             }`}
                           >
                             <img
                               src={img.src}
                               alt={img.alt}
                               loading="lazy"
-                              className="aspect-[4/3] h-full w-full object-cover"
+                              className="h-full w-full object-cover"
                             />
-                            <span className="pointer-events-none absolute inset-0 flex items-center justify-center bg-slate-950/35 opacity-0 transition-opacity group-hover:opacity-100">
-                              <Maximize2 className="h-3.5 w-3.5 text-white" />
-                            </span>
                           </button>
                         );
                       })}
@@ -528,13 +647,22 @@ function ProjectDetailModal({
                 )}
               </div>
 
-              <button
-                type="button"
-                onClick={onClose}
-                className="rounded-md border border-line bg-surface px-3 py-1.5 font-mono text-xs text-muted transition-colors hover:border-signal/60 hover:text-ink"
-              >
-                ESC to close
-              </button>
+              <div className="flex flex-wrap items-center gap-3">
+                {activeImage && (
+                  <span className="hidden font-mono text-[11px] text-muted md:inline">
+                    {hasMultipleImages
+                      ? '←/→ or A/D navigate · F full screen · ESC close'
+                      : 'F full screen · ESC close'}
+                  </span>
+                )}
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="rounded-md border border-line bg-surface px-3 py-1.5 font-mono text-xs text-muted transition-colors hover:border-signal/60 hover:text-ink"
+                >
+                  ESC to close
+                </button>
+              </div>
             </div>
           </motion.div>
         </motion.div>

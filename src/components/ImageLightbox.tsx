@@ -17,6 +17,12 @@ interface ImageLightboxProps {
   onPlayTick?: () => void;
 }
 
+function isEditableTarget(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+  const tag = target.tagName;
+  return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target.isContentEditable;
+}
+
 export function ImageLightbox({
   images,
   currentIndex,
@@ -37,26 +43,60 @@ export function ImageLightbox({
 
   useScrollLock(isOpen);
 
-  // Capture-phase keyboard handler so Escape closes ONLY the lightbox
+  // Capture-phase keyboard handler so Lightbox shortcuts never leak to underlying modals
   useEffect(() => {
     if (!isOpen || currentIndex === null) return;
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
+      if (isEditableTarget(e.target)) return;
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+      const key = e.key;
+      const lower = key.toLowerCase();
+
+      if (key === 'Escape') {
         e.preventDefault();
         e.stopImmediatePropagation();
+        setIsZoomed(false);
         onPlayTick?.();
         onClose();
-      } else if (e.key === 'ArrowLeft' && hasMultiple) {
+      } else if ((key === 'ArrowLeft' || lower === 'a') && hasMultiple) {
         e.preventDefault();
         e.stopImmediatePropagation();
+        setIsZoomed(false);
         onPlayTick?.();
         onNavigate((currentIndex - 1 + images.length) % images.length);
-      } else if (e.key === 'ArrowRight' && hasMultiple) {
+      } else if ((key === 'ArrowRight' || lower === 'd') && hasMultiple) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        setIsZoomed(false);
+        onPlayTick?.();
+        onNavigate((currentIndex + 1) % images.length);
+      } else if (key === 'Home' && hasMultiple) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        setIsZoomed(false);
+        onPlayTick?.();
+        onNavigate(0);
+      } else if (key === 'End' && hasMultiple) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        setIsZoomed(false);
+        onPlayTick?.();
+        onNavigate(images.length - 1);
+      } else if (lower === 'z' || key === '+' || key === '=' || key === ' ') {
         e.preventDefault();
         e.stopImmediatePropagation();
         onPlayTick?.();
-        onNavigate((currentIndex + 1) % images.length);
+        setIsZoomed((prev) => !prev);
+      } else if (key === '-' || key === '0') {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        onPlayTick?.();
+        setIsZoomed(false);
+      } else if (lower === 'f' || key === 'Enter') {
+        // Prevent modal underneath from reacting to F/Enter while lightbox is open
+        e.stopImmediatePropagation();
       }
     };
 
@@ -225,8 +265,12 @@ export function ImageLightbox({
             onClick={(e) => e.stopPropagation()}
             className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-800/80 bg-slate-950/75 px-4 py-2 font-mono text-[11px] text-slate-400 sm:px-6"
           >
-            <span>Click image to {isZoomed ? 'reset zoom' : 'zoom in'}</span>
-            <span>{hasMultiple ? '← / → navigate · ESC to close' : 'ESC to close'}</span>
+            <span>Click image or press Z / Space to {isZoomed ? 'reset zoom' : 'zoom in'}</span>
+            <span>
+              {hasMultiple
+                ? '←/→ or A/D navigate · Z zoom · 0 reset · ESC close'
+                : 'Z zoom · 0 reset · ESC close'}
+            </span>
           </div>
         </motion.div>
       )}
