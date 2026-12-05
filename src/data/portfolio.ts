@@ -277,6 +277,35 @@ export const portfolioData = {
         'Active development. Latest reported validation: 318 passing tests, successful TypeScript checks, and production and extension builds.',
       // TODO: Add liveUrl and repoUrl for ChorusGlyph once public
     },
+    {
+      id: 'murmuration',
+      code: 'PRJ-06',
+      title: 'Murmuration',
+      subtitle: 'Interactive Audiovisual Flow-Field & Web Audio Synthesizer',
+      category: 'Software & Web',
+      summary:
+        'A zero-backend, browser-based audiovisual instrument that pairs a 60fps particle physics engine with a native Web Audio polyphonic synthesizer and real-time music choreography.',
+      stack: [
+        'React',
+        'TypeScript',
+        'Vite',
+        'Tailwind CSS',
+        'Framer Motion',
+        'HTML5 Canvas 2D',
+        'Web Audio API',
+        'MediaRecorder API',
+      ],
+      tags: ['React', 'TypeScript', 'Canvas 2D', 'Web Audio', 'MediaRecorder'],
+      skillDomains: ['programming', 'web', 'db-tools'],
+      highlights: [
+        'High-Performance Canvas Engine: Runs 5 live-switchable physics modes (Murmuration, Vortex, Boids, Harmonic Grid, Gravity Wells) using a coarse 2D curl-noise flow grid, zero-allocation Int32Array spatial hashing, batched draw calls, and deltaTime-normalized HiDPI rendering.',
+        'Native Web Audio Synth & Music Choreography: Features a built-in polyphonic ambient synth (4 musical scales, 3 timbres, master compressor) alongside real-time reactivity for System/Tab audio, Microphone, and local Audio/MP4 video files—complete with a centered scrubbable player hub and beat/visualizer-spike synced radial waves.',
+        'Zero-Cost Sharing & Capture: Encodes full audiovisual patches into URL hashes (#patch=...) with zero backend, plus 5 curated presets, distraction-free Zen Mode, and 1-click client-side .webm video+audio recording via canvas.captureStream() and MediaRecorder.',
+      ],
+      liveUrl: 'https://briansager.github.io/Murmuration/',
+      repoUrl: 'https://github.com/briansager/Murmuration',
+      // TODO: Add screenshot asset in public/assets/images/ for Murmuration card preview if desired
+    },
   ] as Project[],
 
   skills: [

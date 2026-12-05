@@ -34,7 +34,7 @@ const QUICK_NAV_ITEMS: QuickNavItem[] = [
     id: 'projects',
     command: 'projects',
     label: 'Jump to Projects',
-    description: 'VERDE thesis, RO water controller, Index 0, Solaris Nexus, ChorusGlyph',
+    description: 'VERDE thesis, RO water controller, Index 0, Solaris Nexus, ChorusGlyph, Murmuration',
     targetId: 'projects',
   },
   {
