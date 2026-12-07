@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { ChevronRight, GraduationCap, Maximize2, ShieldCheck, Users } from 'lucide-react';
 import { portfolioData } from '../data/portfolio';
@@ -10,6 +11,7 @@ interface CredentialsProps {
 
 export function Credentials({ onOpenLightbox }: CredentialsProps) {
   const { education, certifications, involvement, supplementaryDesign } = portfolioData;
+  const [designOpen, setDesignOpen] = useState(true);
 
   const recognitionLightboxImages: LightboxImage[] = education.recognitions.map((rec) => ({
     src: rec.imageSrc,
@@ -231,39 +233,54 @@ export function Credentials({ onOpenLightbox }: CredentialsProps) {
         </div>
 
         {/* Supplementary Design Work */}
-        <details className="rounded-xl border border-line bg-surface p-5">
-          <summary className="cursor-pointer font-mono text-xs uppercase tracking-wider text-muted hover:text-ink">
-            Supplementary Design Work ({supplementaryDesign.items.length})
-          </summary>
-          <p className="mt-3 text-sm text-muted">{supplementaryDesign.note}</p>
-          <div className="mt-4 grid gap-4 sm:grid-cols-3">
-            {supplementaryDesign.items.map((item, idx) => (
-              <figure key={item.imageSrc} className="min-w-0">
-                <button
-                  type="button"
-                  onClick={() => onOpenLightbox(designLightboxImages, idx)}
-                  aria-label={`View ${item.title} full screen`}
-                  className="group relative block aspect-[3/4] w-full cursor-zoom-in overflow-hidden rounded-lg border border-line bg-canvas transition-colors hover:border-signal/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal"
-                >
-                  <SmoothImage
-                    src={item.imageSrc}
-                    alt={item.alt}
-                    loading="lazy"
-                    decoding="async"
-                    wrapperClassName="h-full w-full"
-                    className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-                  />
-                  <span className="pointer-events-none absolute right-2.5 top-2.5 inline-flex h-7 w-7 items-center justify-center rounded-md border border-line bg-canvas/85 text-signal opacity-0 backdrop-blur-sm transition-opacity group-hover:opacity-100">
-                    <Maximize2 className="h-3.5 w-3.5" />
-                  </span>
-                </button>
-                <figcaption className="mt-2 font-mono text-xs text-muted">
-                  {item.title}
-                </figcaption>
-              </figure>
-            ))}
-          </div>
-        </details>
+        <div className="rounded-xl border border-line bg-surface p-5">
+          <button
+            type="button"
+            onClick={() => setDesignOpen((prev) => !prev)}
+            aria-expanded={designOpen}
+            className="flex w-full items-center justify-between gap-2 text-left font-mono text-xs uppercase tracking-wider text-muted transition-colors hover:text-ink"
+          >
+            <span>Supplementary Design Work ({supplementaryDesign.items.length})</span>
+            <ChevronRight
+              className={`h-4 w-4 flex-none text-signal transition-transform ${
+                designOpen ? 'rotate-90' : ''
+              }`}
+            />
+          </button>
+
+          {designOpen && (
+            <>
+              <p className="mt-3 text-sm text-muted">{supplementaryDesign.note}</p>
+              <div className="mt-4 grid gap-4 sm:grid-cols-3">
+                {supplementaryDesign.items.map((item, idx) => (
+                  <figure key={item.imageSrc} className="min-w-0">
+                    <button
+                      type="button"
+                      onClick={() => onOpenLightbox(designLightboxImages, idx)}
+                      aria-label={`View ${item.title} full screen`}
+                      className="group relative block aspect-[3/4] w-full cursor-zoom-in overflow-hidden rounded-lg border border-line bg-canvas transition-colors hover:border-signal/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal"
+                    >
+                      <SmoothImage
+                        src={item.imageSrc}
+                        alt={item.alt}
+                        loading="lazy"
+                        decoding="async"
+                        wrapperClassName="h-full w-full"
+                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                      />
+                      <span className="pointer-events-none absolute right-2.5 top-2.5 inline-flex h-7 w-7 items-center justify-center rounded-md border border-line bg-canvas/85 text-signal opacity-0 backdrop-blur-sm transition-opacity group-hover:opacity-100">
+                        <Maximize2 className="h-3.5 w-3.5" />
+                      </span>
+                    </button>
+                    <figcaption className="mt-2 font-mono text-xs text-muted">
+                      {item.title}
+                    </figcaption>
+                  </figure>
+                ))}
+              </div>
+            </>
+          )}
+        </div>
       </div>
     </motion.section>
   );

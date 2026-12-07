@@ -97,7 +97,7 @@ export const portfolioData = {
     availabilityDetail: 'Open to internship opportunities and collaborative engineering projects.',
     portraitSrc: '/assets/images/brian-james-sager.png',
     portraitAlt: 'Portrait of Brian James S. Sager',
-    logoSrc: '/assets/portfolio-logo.png',
+    logoSrc: '/assets/favicon.svg',
     // TODO: Add a short phone number or city if you want them shown in the profile card
     links: {
       email: 'brianjames.sager@gmail.com',
@@ -171,67 +171,6 @@ export const portfolioData = {
         },
       ],
       // TODO: Add repoUrl or liveUrl/documentation link for VERDE if publicly available
-    },
-    {
-      id: 'synack',
-      code: 'PRJ-07',
-      title: 'SynAck',
-      subtitle: 'Interactive Network Protocol Simulator & Telemetry Console',
-      category: 'Software & Web',
-      summary:
-        'An interactive network telemetry console and packet-level protocol simulator featuring 39 internet protocols, cinematic SVG topology animations, Wireshark-style filtering, forensic outage debugging, and 50-language i18n with RTL support.',
-      stack: [
-        'React',
-        'TypeScript',
-        'Vite',
-        'Tailwind CSS',
-        'Framer Motion',
-        'SVG',
-        'Web Audio API',
-        'Networking',
-      ],
-      tags: ['React', 'TypeScript', 'Networking', 'SVG', 'Web Audio'],
-      skillDomains: ['programming', 'web', 'networking-cloud', 'db-tools'],
-      highlights: [
-        '39 Interactive Protocols (Modular Registry): Full L2/L3/L4/L7 simulations across Core (TCP, UDP, IP, IPv6, BGP, DHCP, DNS, ICMP, IGMP, Ethernet, PPPoE), Application (HTTP, WebSocket, WebRTC, QUIC, SIP, RTSP, RTMP, SMTP, IMAP, POP3, FTP, SMB, Proxies, Modbus), and Security/VPN (HTTPS/TLS 1.3, SSH, WireGuard, IPsec, OpenVPN, OAuth 2.0 PKCE, mTLS, WPA3, gRPC, MQTT).',
-        'Cinematic SVG Topology & Dual Parallel Lanes: Custom quadratic Bézier dual-lane directional cables (separate outbound/inbound marching-dash lanes with arrowheads), progressive node discovery, smooth auto-framing Cinematic Camera, plus Sequence Diagram and Race Comparison views.',
-        'Packet X-Ray & Wireshark Display Filter: Click any frame to inspect structured L2–L7 headers and Hex/ASCII dumps, and filter captures live using a custom zero-dependency recursive-descent parser (tcp && size>100, dns, error, src:, port:).',
-        '"Debug the Outage" Forensic Mode: 5 interactive incident scenarios (Expired TLS Cert, Firewall Drop on 443, DNS NXDOMAIN, TCP Reset Loop, BGP Route Leak) where users inspect failing packets to diagnose the root cause.',
-        'Live Network Conditions & Shareable Scenarios: Real-time Latency (0–500ms), Jitter (0–150ms), and Packet Loss (0–40%) sliders with presets (Fiber, 4G LTE, Flaky 3G, Satellite), reliable vs. unreliable drop/retransmit physics, and URL-hash deep-linking (also mirrored on GitHub Pages at https://briansager.github.io/SynAck/).',
-        '50-Language i18n + RTL & Telemetry Audio: 50 languages (English, Filipino, + top 48 global internet languages) with automatic RTL layout flipping (ar, he, ur, fa), OS-synced DAY/DARK/NIGHT themes, and a synthesized Web Audio telemetry engine.',
-      ],
-      liveUrl: 'https://syn-ack.vercel.app/',
-      repoUrl: 'https://github.com/briansager/SynAck',
-      // TODO: Add screenshot asset in public/assets/images/ for SynAck card preview if desired
-    },
-    {
-      id: 'murmuration',
-      code: 'PRJ-06',
-      title: 'Murmuration',
-      subtitle: 'Interactive Audiovisual Flow-Field & Web Audio Synthesizer',
-      category: 'Software & Web',
-      summary:
-        'A zero-backend, browser-based audiovisual instrument that pairs a 60fps particle physics engine with a native Web Audio polyphonic synthesizer and real-time music choreography.',
-      stack: [
-        'React',
-        'TypeScript',
-        'Vite',
-        'Tailwind CSS',
-        'Framer Motion',
-        'HTML5 Canvas 2D',
-        'Web Audio API',
-        'MediaRecorder API',
-      ],
-      tags: ['React', 'TypeScript', 'Canvas 2D', 'Web Audio', 'MediaRecorder'],
-      skillDomains: ['programming', 'web', 'db-tools'],
-      highlights: [
-        'High-Performance Canvas Engine: Runs 5 live-switchable physics modes (Murmuration, Vortex, Boids, Harmonic Grid, Gravity Wells) using a coarse 2D curl-noise flow grid, zero-allocation Int32Array spatial hashing, batched draw calls, and deltaTime-normalized HiDPI rendering.',
-        'Native Web Audio Synth & Music Choreography: Features a built-in polyphonic ambient synth (4 musical scales, 3 timbres, master compressor) alongside real-time reactivity for System/Tab audio, Microphone, and local Audio/MP4 video files—complete with a centered scrubbable player hub and beat/visualizer-spike synced radial waves.',
-        'Zero-Cost Sharing & Capture: Encodes full audiovisual patches into URL hashes (#patch=...) with zero backend, plus 5 curated presets, distraction-free Zen Mode, and 1-click client-side .webm video+audio recording via canvas.captureStream() and MediaRecorder.',
-      ],
-      liveUrl: 'https://briansager.github.io/Murmuration/',
-      repoUrl: 'https://github.com/briansager/Murmuration',
-      // TODO: Add screenshot asset in public/assets/images/ for Murmuration card preview if desired
     },
     {
       id: 'ro-water-control',
@@ -337,6 +276,67 @@ export const portfolioData = {
       statusNote:
         'Active development. Latest reported validation: 318 passing tests, successful TypeScript checks, and production and extension builds.',
       // TODO: Add liveUrl and repoUrl for ChorusGlyph once public
+    },
+    {
+      id: 'murmuration',
+      code: 'PRJ-06',
+      title: 'Murmuration',
+      subtitle: 'Interactive Audiovisual Flow-Field & Web Audio Synthesizer',
+      category: 'Software & Web',
+      summary:
+        'A zero-backend, browser-based audiovisual instrument that pairs a 60fps particle physics engine with a native Web Audio polyphonic synthesizer and real-time music choreography.',
+      stack: [
+        'React',
+        'TypeScript',
+        'Vite',
+        'Tailwind CSS',
+        'Framer Motion',
+        'HTML5 Canvas 2D',
+        'Web Audio API',
+        'MediaRecorder API',
+      ],
+      tags: ['React', 'TypeScript', 'Canvas 2D', 'Web Audio', 'MediaRecorder'],
+      skillDomains: ['programming', 'web', 'db-tools'],
+      highlights: [
+        'High-Performance Canvas Engine: Runs 5 live-switchable physics modes (Murmuration, Vortex, Boids, Harmonic Grid, Gravity Wells) using a coarse 2D curl-noise flow grid, zero-allocation Int32Array spatial hashing, batched draw calls, and deltaTime-normalized HiDPI rendering.',
+        'Native Web Audio Synth & Music Choreography: Features a built-in polyphonic ambient synth (4 musical scales, 3 timbres, master compressor) alongside real-time reactivity for System/Tab audio, Microphone, and local Audio/MP4 video files—complete with a centered scrubbable player hub and beat/visualizer-spike synced radial waves.',
+        'Zero-Cost Sharing & Capture: Encodes full audiovisual patches into URL hashes (#patch=...) with zero backend, plus 5 curated presets, distraction-free Zen Mode, and 1-click client-side .webm video+audio recording via canvas.captureStream() and MediaRecorder.',
+      ],
+      liveUrl: 'https://briansager.github.io/Murmuration/',
+      repoUrl: 'https://github.com/briansager/Murmuration',
+      // TODO: Add screenshot asset in public/assets/images/ for Murmuration card preview if desired
+    },
+    {
+      id: 'synack',
+      code: 'PRJ-07',
+      title: 'SynAck',
+      subtitle: 'Interactive Network Protocol Simulator & Telemetry Console',
+      category: 'Software & Web',
+      summary:
+        'An interactive network telemetry console and packet-level protocol simulator featuring 39 internet protocols, cinematic SVG topology animations, Wireshark-style filtering, forensic outage debugging, and 50-language i18n with RTL support.',
+      stack: [
+        'React',
+        'TypeScript',
+        'Vite',
+        'Tailwind CSS',
+        'Framer Motion',
+        'SVG',
+        'Web Audio API',
+        'Networking',
+      ],
+      tags: ['React', 'TypeScript', 'Networking', 'SVG', 'Web Audio'],
+      skillDomains: ['programming', 'web', 'networking-cloud', 'db-tools'],
+      highlights: [
+        '39 Interactive Protocols (Modular Registry): Full L2/L3/L4/L7 simulations across Core (TCP, UDP, IP, IPv6, BGP, DHCP, DNS, ICMP, IGMP, Ethernet, PPPoE), Application (HTTP, WebSocket, WebRTC, QUIC, SIP, RTSP, RTMP, SMTP, IMAP, POP3, FTP, SMB, Proxies, Modbus), and Security/VPN (HTTPS/TLS 1.3, SSH, WireGuard, IPsec, OpenVPN, OAuth 2.0 PKCE, mTLS, WPA3, gRPC, MQTT).',
+        'Cinematic SVG Topology & Dual Parallel Lanes: Custom quadratic Bézier dual-lane directional cables (separate outbound/inbound marching-dash lanes with arrowheads), progressive node discovery, smooth auto-framing Cinematic Camera, plus Sequence Diagram and Race Comparison views.',
+        'Packet X-Ray & Wireshark Display Filter: Click any frame to inspect structured L2–L7 headers and Hex/ASCII dumps, and filter captures live using a custom zero-dependency recursive-descent parser (tcp && size>100, dns, error, src:, port:).',
+        '"Debug the Outage" Forensic Mode: 5 interactive incident scenarios (Expired TLS Cert, Firewall Drop on 443, DNS NXDOMAIN, TCP Reset Loop, BGP Route Leak) where users inspect failing packets to diagnose the root cause.',
+        'Live Network Conditions & Shareable Scenarios: Real-time Latency (0–500ms), Jitter (0–150ms), and Packet Loss (0–40%) sliders with presets (Fiber, 4G LTE, Flaky 3G, Satellite), reliable vs. unreliable drop/retransmit physics, and URL-hash deep-linking (also mirrored on GitHub Pages at https://briansager.github.io/SynAck/).',
+        '50-Language i18n + RTL & Telemetry Audio: 50 languages (English, Filipino, + top 48 global internet languages) with automatic RTL layout flipping (ar, he, ur, fa), OS-synced DAY/DARK/NIGHT themes, and a synthesized Web Audio telemetry engine.',
+      ],
+      liveUrl: 'https://syn-ack.vercel.app/',
+      repoUrl: 'https://github.com/briansager/SynAck',
+      // TODO: Add screenshot asset in public/assets/images/ for SynAck card preview if desired
     },
   ] as Project[],
 
