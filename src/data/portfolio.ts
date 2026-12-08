@@ -338,6 +338,44 @@ export const portfolioData = {
       repoUrl: 'https://github.com/briansager/SynAck',
       // TODO: Add screenshot asset in public/assets/images/ for SynAck card preview if desired
     },
+    {
+      id: 'inkblade',
+      code: 'PRJ-08',
+      title: 'InkBlade',
+      subtitle:
+        '3D Murim Open-World Action RPG — Solo Design, Engine Architecture, Procedural Rigging, Combat AI & Shaders',
+      category: 'Software & Web',
+      summary:
+        'A browser-playable 3D Wuxia/Murim open-world action RPG inspired by Sekiro, Shadow Fight 2, and Phantom Blade Zero—built 100% client-side across 25 milestones with a 10,000 × 10,000 open world, posture-driven melee combat, and zero backend.',
+      stack: [
+        'Three.js',
+        'GLSL',
+        'Vanilla JS',
+        'Game Engine',
+        'Procedural 3D',
+        'Web Audio API',
+        'HTML5 Canvas 2D',
+        'Vite',
+      ],
+      tags: ['Three.js', 'GLSL', 'Game Engine', 'Procedural 3D', 'Web Audio'],
+      skillDomains: ['programming', 'web', 'db-tools'],
+      metrics: [
+        { value: '10,000 × 10,000', label: 'Open World' },
+        { value: '10', label: 'Bosses' },
+        { value: '50', label: 'Enemy Archetypes' },
+        { value: '300+', label: 'GPU-Instanced Disciples' },
+        { value: '25', label: 'Milestones' },
+      ],
+      highlights: [
+        'Procedural 3D Character Rigs & PBR Material Pipeline: Articulated skeletal rigs with spring-physics cloth chains, two-handed weapon grip tracking, real-time player color customization, and an offscreen-canvas procedural PBR texture generator (3×3 Sobel tangent-space normal and roughness maps).',
+        'Posture-Based Martial Arts Combat & Tactical AI: 4-hit light combos, charged heavies, directional deflects/guards, 4-stage kicks, 5-tier Secret Martial Arts ultimates, ledge-mantle climbing, swimming, Smart Soft-Lock, plus 10 towering bosses (up to 2.15× scale) and 152 roaming encounters across 50 enemy archetypes with active guard/deflect counters and pack flanking.',
+        '10,000 × 10,000 Adaptive Open World & GPU-Instanced Citadels: Adaptive 840m × 840m terrain patch with shader-clipped horizon mesh and 280m LOD culling for 60 FPS traversal across 4 mounts; includes 2 walled villages (48 buildings, 30 routine NPCs), 36 POIs, 42 sculpted chests, and 3 colossal Faction Citadels with Qi-barrier gauntlets and ~300 GPU-instanced (THREE.InstancedMesh) sect disciples.',
+        'Minimalist Diamond HUD, Progression & Binary ID3 Audio: Phantom Blade Zero-inspired rotated-diamond HUD (◇), centralized SVG icon grids, meridian skill tree, 5-tier weapons, 5-Act Regressor Quest Log, 3-slot localStorage saves, a custom binary ID3v2/ID3v1 MP3 metadata parser for a live "Now Playing" pill, spatial Web Audio foley, and a Sumi-e Photo Mode with PNG export.',
+      ],
+      liveUrl: 'https://briansager.github.io/InkBlade/',
+      repoUrl: 'https://github.com/briansager/InkBlade',
+      // TODO: Add screenshot asset in public/assets/images/ for InkBlade card preview if desired
+    },
   ] as Project[],
 
   skills: [
