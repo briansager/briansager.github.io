@@ -21,7 +21,7 @@ import {
 import { portfolioData, type Project, type ProjectImage } from '../data/portfolio';
 import { useScrollLock } from '../hooks/useScrollLock';
 import type { LightboxImage } from './ImageLightbox';
-import { SmoothImage } from './SmoothImage';
+import { MissingImagePlaceholder, SmoothImage } from './SmoothImage';
 
 interface ProjectGridProps {
   activeDomain: string | null;
@@ -292,6 +292,29 @@ function isEditableTarget(target: EventTarget | null): boolean {
 function isInteractiveTarget(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false;
   return Boolean(target.closest('button, a, input, textarea, select, [role="button"]'));
+}
+
+function StageImage({ src, alt }: { src: string; alt: string }) {
+  const [failed, setFailed] = useState(false);
+
+  if (failed) {
+    return (
+      <MissingImagePlaceholder
+        src={src}
+        className="max-h-full rounded-md border border-dashed border-line"
+      />
+    );
+  }
+
+  return (
+    <img
+      src={src}
+      alt={alt}
+      decoding="async"
+      onError={() => setFailed(true)}
+      className="max-h-full max-w-full rounded-md object-contain"
+    />
+  );
 }
 
 function ProjectDetailModal({
@@ -606,12 +629,7 @@ function ProjectDetailModal({
                       className="flex h-full w-full cursor-zoom-in items-center justify-center p-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-signal sm:p-4"
                       aria-label={`View ${activeImage.caption} full screen`}
                     >
-                      <img
-                        src={activeImage.src}
-                        alt={activeImage.alt}
-                        decoding="async"
-                        className="max-h-full max-w-full rounded-md object-contain"
-                      />
+                      <StageImage key={activeImage.src} src={activeImage.src} alt={activeImage.alt} />
                     </button>
                   </div>
 

@@ -255,7 +255,16 @@ export const portfolioData = {
       ],
       liveUrl: 'https://wuthering-waves-build-tracker.vercel.app/',
       repoUrl: 'https://github.com/briansager/SolarisNexus',
-      // TODO: Add screenshot asset for Solaris Nexus if you want a card preview image
+      galleries: [
+        {
+          title: 'Interface & features',
+          images: [
+            { src: '/assets/images/solaris-nexus-1.png', alt: 'Solaris Nexus five-Echo build scorer and stat weight dashboard', caption: 'Five-Echo build scorer and stat weight dashboard' },
+            { src: '/assets/images/solaris-nexus-2.png', alt: 'Solaris Nexus on-device Tesseract.js OCR screenshot reader', caption: 'On-device Tesseract.js OCR screenshot reader' },
+            { src: '/assets/images/solaris-nexus-3.png', alt: 'Solaris Nexus Sonata set bonus detection and S-D grade breakdown', caption: 'Sonata set bonus detection and S–D grade breakdown' },
+          ],
+        },
+      ],
     },
     {
       id: 'chorusglyph',
@@ -272,6 +281,16 @@ export const portfolioData = {
         'An optional Chrome/Edge extension synchronizes timed lyrics with YouTube playback, including pause, seek, and song-change handling.',
         'Added manual timing offsets, provider comparison, editable readings, and local IndexedDB caching, with language-aware formatting that improves romanized lyric spacing while preserving provider output and user corrections.',
         'The workspace is being refined to bring lyrics into view sooner and make everyday controls easier to access.',
+      ],
+      galleries: [
+        {
+          title: 'Interface & features',
+          images: [
+            { src: '/assets/images/chorusglyph-1.png', alt: 'ChorusGlyph synchronized lyrics view with romanized readings', caption: 'Synchronized lyrics view with romanized readings' },
+            { src: '/assets/images/chorusglyph-2.png', alt: 'ChorusGlyph LRCLIB search and YouTube Chrome/Edge extension sync', caption: 'LRCLIB search and YouTube Chrome/Edge extension sync' },
+            { src: '/assets/images/chorusglyph-3.png', alt: 'ChorusGlyph timing offset controls and editable reading panel', caption: 'Timing offset controls and editable reading panel' },
+          ],
+        },
       ],
       statusNote:
         'Active development. Latest reported validation: 318 passing tests, successful TypeScript checks, and production and extension builds.',
@@ -304,7 +323,16 @@ export const portfolioData = {
       ],
       liveUrl: 'https://briansager.github.io/Murmuration/',
       repoUrl: 'https://github.com/briansager/Murmuration',
-      // TODO: Add screenshot asset in public/assets/images/ for Murmuration card preview if desired
+      galleries: [
+        {
+          title: 'Interface & features',
+          images: [
+            { src: '/assets/images/murmuration-1.png', alt: 'Murmuration real-time 60fps curl-noise particle flow field', caption: 'Real-time 60fps curl-noise particle flow field' },
+            { src: '/assets/images/murmuration-2.png', alt: 'Murmuration embedded VisualizerHub player with beat-synced radial waves', caption: 'Embedded VisualizerHub player with beat-synced radial waves' },
+            { src: '/assets/images/murmuration-3.png', alt: 'Murmuration ControlDock with Web Audio synth and multi-mode physics controls', caption: 'ControlDock with Web Audio synth and multi-mode physics controls' },
+          ],
+        },
+      ],
     },
     {
       id: 'synack',
@@ -336,7 +364,16 @@ export const portfolioData = {
       ],
       liveUrl: 'https://syn-ack.vercel.app/',
       repoUrl: 'https://github.com/briansager/SynAck',
-      // TODO: Add screenshot asset in public/assets/images/ for SynAck card preview if desired
+      galleries: [
+        {
+          title: 'Interface & features',
+          images: [
+            { src: '/assets/images/synack-1.png', alt: 'SynAck dual-lane SVG network topology simulating live packet flow', caption: 'Dual-lane SVG network topology simulating live packet flow' },
+            { src: '/assets/images/synack-2.png', alt: 'SynAck Packet X-Ray L2-L7 inspector and Wireshark display filter', caption: 'Packet X-Ray L2–L7 inspector and Wireshark display filter' },
+            { src: '/assets/images/synack-3.png', alt: 'SynAck Debug the Outage forensic incident mode and sequence view', caption: 'Debug the Outage forensic incident mode and sequence view' },
+          ],
+        },
+      ],
     },
     {
       id: 'inkblade',
@@ -374,7 +411,16 @@ export const portfolioData = {
       ],
       liveUrl: 'https://briansager.github.io/InkBlade/',
       repoUrl: 'https://github.com/briansager/InkBlade',
-      // TODO: Add screenshot asset in public/assets/images/ for InkBlade card preview if desired
+      galleries: [
+        {
+          title: 'Gameplay & systems',
+          images: [
+            { src: '/assets/images/inkblade-1.png', alt: 'InkBlade 10,000 x 10,000 3D Murim open world and Faction Citadel vista', caption: '10,000 × 10,000 3D Murim open world and Faction Citadel vista' },
+            { src: '/assets/images/inkblade-2.png', alt: 'InkBlade posture-based melee boss combat with minimalist Diamond HUD', caption: 'Posture-based melee boss combat with minimalist Diamond HUD' },
+            { src: '/assets/images/inkblade-3.png', alt: 'InkBlade meridian skill tree, inventory, and Sumi-e Photo Mode showcase', caption: 'Meridian skill tree, inventory, and Sumi-e Photo Mode showcase' },
+          ],
+        },
+      ],
     },
   ] as Project[],
 
