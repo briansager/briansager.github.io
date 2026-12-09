@@ -37,14 +37,7 @@ export function Credentials({ onOpenLightbox }: CredentialsProps) {
   ] as const;
 
   return (
-    <motion.section
-      id="credentials"
-      initial={{ opacity: 0, y: 18 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.15 }}
-      transition={{ duration: 0.45, ease: 'easeOut' }}
-      className="border-b border-line py-16 sm:py-20"
-    >
+    <section id="credentials" className="border-b border-line py-16 sm:py-20">
       <div className="mx-auto max-w-6xl space-y-14 px-4 sm:px-6 lg:px-8 2xl:max-w-7xl">
         {/* Education & Academic Recognition */}
         <div>
@@ -65,7 +58,7 @@ export function Credentials({ onOpenLightbox }: CredentialsProps) {
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.15 }}
+            viewport={{ once: true, amount: 'some' }}
             transition={{ duration: 0.45, ease: 'easeOut' }}
             className="mt-8 grid gap-8 rounded-xl border border-line bg-surface p-6 sm:p-8 lg:grid-cols-12 lg:items-center"
           >
@@ -122,7 +115,7 @@ export function Credentials({ onOpenLightbox }: CredentialsProps) {
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.15 }}
+          viewport={{ once: true, amount: 'some' }}
           transition={{ duration: 0.45, ease: 'easeOut' }}
         >
           <div className="mb-5 flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-signal">
@@ -207,7 +200,7 @@ export function Credentials({ onOpenLightbox }: CredentialsProps) {
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.15 }}
+          viewport={{ once: true, amount: 'some' }}
           transition={{ duration: 0.45, ease: 'easeOut' }}
         >
           <div className="mb-5 flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-signal">
@@ -252,7 +245,7 @@ export function Credentials({ onOpenLightbox }: CredentialsProps) {
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.15 }}
+          viewport={{ once: true, amount: 'some' }}
           transition={{ duration: 0.45, ease: 'easeOut' }}
           className="rounded-xl border border-line bg-surface p-5"
         >
@@ -304,6 +297,6 @@ export function Credentials({ onOpenLightbox }: CredentialsProps) {
           )}
         </motion.div>
       </div>
-    </motion.section>
+    </section>
   );
 }

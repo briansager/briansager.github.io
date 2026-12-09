@@ -280,14 +280,7 @@ export function CircuitSkills({
   };
 
   return (
-    <motion.section
-      id="skills"
-      initial={{ opacity: 0, y: 22 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.15 }}
-      transition={{ duration: 0.5, ease: 'easeOut' }}
-      className="border-b border-line py-14 sm:py-20"
-    >
+    <section id="skills" className="border-b border-line py-14 sm:py-20">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 2xl:max-w-7xl">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
@@ -318,10 +311,10 @@ export function CircuitSkills({
 
         {/* PCB Workbench Container */}
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.15 }}
-          transition={{ duration: 0.5, delay: 0.08, ease: 'easeOut' }}
+          viewport={{ once: true, amount: 'some' }}
+          transition={{ duration: 0.45, ease: 'easeOut' }}
           className="mt-8 w-full min-w-0 overflow-hidden rounded-xl border border-line bg-surface"
         >
           {/* Board Header + Quick Skill Search */}
@@ -698,6 +691,6 @@ export function CircuitSkills({
           </div>
         </motion.div>
       </div>
-    </motion.section>
+    </section>
   );
 }

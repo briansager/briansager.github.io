@@ -888,7 +888,7 @@ function HorizontalProjectCard({
   );
 }
 
-function PinnedHorizontalProjects({
+function DesktopHorizontalProjects({
   filteredProjects,
   activeDomain,
   filterPills,
@@ -1107,6 +1107,127 @@ function PinnedHorizontalProjects({
   );
 }
 
+function MobileProjectGrid({
+  filteredProjects,
+  featured,
+  secondary,
+  activeDomain,
+  filterPills,
+  onSelectDomain,
+  onOpenProject,
+  onPlayTick,
+}: {
+  filteredProjects: Project[];
+  featured: Project | undefined;
+  secondary: Project[];
+  activeDomain: string | null;
+  filterPills: { id: string | null; label: string }[];
+  onSelectDomain: (domainId: string | null) => void;
+  onOpenProject: (project: Project) => void;
+  onPlayTick: () => void;
+}) {
+  return (
+    <section id="projects" className="border-b border-line py-14 sm:py-20">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 2xl:max-w-7xl">
+        <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
+          <div>
+            <p className="font-mono text-xs uppercase tracking-widest text-signal">
+              02 // Selected Work
+            </p>
+            <h2 className="mt-1 text-2xl font-bold tracking-tight text-ink sm:text-3xl">
+              Engineering Projects
+            </h2>
+          </div>
+          <p className="font-mono text-xs text-muted">
+            Click any project card to inspect full specifications.
+          </p>
+        </div>
+
+        {/* Synced Domain Filter Pills */}
+        <div
+          className="mt-6 flex flex-wrap items-center gap-2"
+          role="tablist"
+          aria-label="Filter projects by skill domain"
+        >
+          {filterPills.map((pill) => {
+            const isActive = activeDomain === pill.id;
+            return (
+              <button
+                key={pill.id ?? 'all'}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                onClick={() => {
+                  onPlayTick();
+                  onSelectDomain(pill.id);
+                }}
+                className={`relative rounded-md border px-3 py-1.5 font-mono text-xs transition-colors ${
+                  isActive
+                    ? 'border-signal text-slate-950'
+                    : 'border-line bg-surface text-muted hover:border-signal/60 hover:text-ink'
+                }`}
+              >
+                {isActive && (
+                  <motion.span
+                    layoutId="projectFilterPill"
+                    transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                    className="absolute inset-0 rounded-[5px] bg-signal"
+                  />
+                )}
+                <span className="relative z-10 font-medium">{pill.label}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="mt-8 space-y-8">
+          <AnimatePresence mode="popLayout">
+            {featured && (
+              <FeaturedProjectCard
+                key={featured.id}
+                project={featured}
+                onSelect={onOpenProject}
+              />
+            )}
+          </AnimatePresence>
+
+          {secondary.length > 0 && (
+            <div className="grid gap-6 md:grid-cols-2">
+              <AnimatePresence mode="popLayout">
+                {secondary.map((project) => (
+                  <ProjectCard
+                    key={project.id}
+                    project={project}
+                    onSelect={onOpenProject}
+                  />
+                ))}
+              </AnimatePresence>
+            </div>
+          )}
+
+          {filteredProjects.length === 0 && (
+            <div className="rounded-xl border border-line bg-surface p-8 text-center">
+              <p className="font-mono text-sm text-muted">
+                No projects match this domain filter yet.
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  onPlayTick();
+                  onSelectDomain(null);
+                }}
+                className="mt-4 rounded-md border border-signal bg-signal/10 px-3.5 py-2 font-mono text-xs font-medium text-signal hover:bg-signal hover:text-slate-950"
+              >
+                Show All Projects
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export function ProjectGrid({
   activeDomain,
   onSelectDomain,
@@ -1117,7 +1238,9 @@ export function ProjectGrid({
   onOpenLightbox,
 }: ProjectGridProps) {
   const shouldReduceMotion = useReducedMotion();
-  const [isDesktop, setIsDesktop] = useState(false);
+  const [isDesktop, setIsDesktop] = useState(() =>
+    typeof window !== 'undefined' ? window.matchMedia('(min-width: 1024px)').matches : false,
+  );
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -1153,7 +1276,7 @@ export function ProjectGrid({
   return (
     <>
       {usePinnedHorizontal ? (
-        <PinnedHorizontalProjects
+        <DesktopHorizontalProjects
           filteredProjects={filteredProjects}
           activeDomain={activeDomain}
           filterPills={filterPills}
@@ -1162,111 +1285,16 @@ export function ProjectGrid({
           onPlayTick={onPlayTick}
         />
       ) : (
-        <motion.section
-          id="projects"
-          initial={{ opacity: 0, y: 18 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.15 }}
-          transition={{ duration: 0.45, ease: 'easeOut' }}
-          className="border-b border-line py-14 sm:py-20"
-        >
-          <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 2xl:max-w-7xl">
-            <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
-              <div>
-                <p className="font-mono text-xs uppercase tracking-widest text-signal">
-                  02 // Selected Work
-                </p>
-                <h2 className="mt-1 text-2xl font-bold tracking-tight text-ink sm:text-3xl">
-                  Engineering Projects
-                </h2>
-              </div>
-              <p className="font-mono text-xs text-muted">
-                Click any project card to inspect full specifications.
-              </p>
-            </div>
-
-            {/* Synced Domain Filter Pills */}
-            <div
-              className="mt-6 flex flex-wrap items-center gap-2"
-              role="tablist"
-              aria-label="Filter projects by skill domain"
-            >
-              {filterPills.map((pill) => {
-                const isActive = activeDomain === pill.id;
-                return (
-                  <button
-                    key={pill.id ?? 'all'}
-                    type="button"
-                    role="tab"
-                    aria-selected={isActive}
-                    onClick={() => {
-                      onPlayTick();
-                      onSelectDomain(pill.id);
-                    }}
-                    className={`relative rounded-md border px-3 py-1.5 font-mono text-xs transition-colors ${
-                      isActive
-                        ? 'border-signal text-slate-950'
-                        : 'border-line bg-surface text-muted hover:border-signal/60 hover:text-ink'
-                    }`}
-                  >
-                    {isActive && (
-                      <motion.span
-                        layoutId="projectFilterPill"
-                        transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                        className="absolute inset-0 rounded-[5px] bg-signal"
-                      />
-                    )}
-                    <span className="relative z-10 font-medium">{pill.label}</span>
-                  </button>
-                );
-              })}
-            </div>
-
-            <motion.div layout className="mt-8 space-y-8">
-              <AnimatePresence mode="popLayout">
-                {featured && (
-                  <FeaturedProjectCard
-                    key={featured.id}
-                    project={featured}
-                    onSelect={handleOpenProject}
-                  />
-                )}
-              </AnimatePresence>
-
-              {secondary.length > 0 && (
-                <motion.div layout className="grid gap-6 md:grid-cols-2">
-                  <AnimatePresence mode="popLayout">
-                    {secondary.map((project) => (
-                      <ProjectCard
-                        key={project.id}
-                        project={project}
-                        onSelect={handleOpenProject}
-                      />
-                    ))}
-                  </AnimatePresence>
-                </motion.div>
-              )}
-
-              {filteredProjects.length === 0 && (
-                <div className="rounded-xl border border-line bg-surface p-8 text-center">
-                  <p className="font-mono text-sm text-muted">
-                    No projects match this domain filter yet.
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onPlayTick();
-                      onSelectDomain(null);
-                    }}
-                    className="mt-4 rounded-md border border-signal bg-signal/10 px-3.5 py-2 font-mono text-xs font-medium text-signal hover:bg-signal hover:text-slate-950"
-                  >
-                    Show All Projects
-                  </button>
-                </div>
-              )}
-            </motion.div>
-          </div>
-        </motion.section>
+        <MobileProjectGrid
+          filteredProjects={filteredProjects}
+          featured={featured}
+          secondary={secondary}
+          activeDomain={activeDomain}
+          filterPills={filterPills}
+          onSelectDomain={onSelectDomain}
+          onOpenProject={handleOpenProject}
+          onPlayTick={onPlayTick}
+        />
       )}
 
       <ProjectDetailModal
