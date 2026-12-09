@@ -4,6 +4,7 @@ import { BackToTop } from './components/BackToTop';
 import { CircuitSkills } from './components/CircuitSkills';
 import { CommandPalette } from './components/CommandPalette';
 import { Credentials } from './components/Credentials';
+import { CustomCursor } from './components/CustomCursor';
 import { Footer } from './components/Footer';
 import { Hero } from './components/Hero';
 import { ImageLightbox, type LightboxImage } from './components/ImageLightbox';
@@ -97,6 +98,10 @@ export function App() {
         <BackToTop
           hidden={commandOpen || Boolean(selectedProject) || Boolean(lightbox)}
           onPlayTick={playTick}
+        />
+
+        <CustomCursor
+          disabled={commandOpen || Boolean(selectedProject) || Boolean(lightbox)}
         />
 
         <CommandPalette

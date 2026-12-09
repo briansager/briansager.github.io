@@ -7,8 +7,17 @@ import {
   type MouseEvent,
   type TouchEvent,
 } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
 import {
+  AnimatePresence,
+  motion,
+  useMotionValueEvent,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+  useTransform,
+} from 'framer-motion';
+import {
+  ArrowRight,
   ArrowUpRight,
   ChevronLeft,
   ChevronRight,
@@ -67,6 +76,7 @@ function FeaturedProjectCard({
       onKeyDown={(e) => handleCardKeyDown(e, () => onSelect(project))}
       role="button"
       tabIndex={0}
+      data-cursor="inspect"
       aria-label={`Inspect ${project.title}`}
       className="spotlight-card group cursor-pointer overflow-hidden rounded-xl border border-line bg-surface transition-colors hover:border-signal/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal"
     >
@@ -183,6 +193,7 @@ function ProjectCard({
       onKeyDown={(e) => handleCardKeyDown(e, () => onSelect(project))}
       role="button"
       tabIndex={0}
+      data-cursor="inspect"
       aria-label={`Inspect ${project.title}`}
       className="spotlight-card group flex h-full cursor-pointer flex-col rounded-xl border border-line bg-surface p-6 transition-colors hover:border-signal/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal"
     >
@@ -735,6 +746,367 @@ function ProjectDetailModal({
   );
 }
 
+function HorizontalProjectCard({
+  project,
+  onSelect,
+}: {
+  project: Project;
+  onSelect: (project: Project) => void;
+}) {
+  const previewImages = (project.galleries?.[0]?.images ?? []).slice(0, 3);
+  const topMetrics = (project.metrics ?? []).slice(0, 4);
+
+  return (
+    <article
+      onMouseMove={handleSpotlightMove}
+      onClick={() => onSelect(project)}
+      onKeyDown={(e) => handleCardKeyDown(e, () => onSelect(project))}
+      role="button"
+      tabIndex={0}
+      data-cursor="inspect"
+      aria-label={`Inspect ${project.title}`}
+      className={`spotlight-card group flex shrink-0 cursor-pointer flex-col overflow-hidden rounded-2xl border border-line bg-surface/95 p-6 shadow-sm backdrop-blur-sm transition-colors hover:border-signal/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal ${
+        project.featured
+          ? 'w-[540px] xl:w-[600px]'
+          : 'w-[450px] xl:w-[500px]'
+      }`}
+    >
+      <div className="relative z-10 flex h-full flex-col">
+        <div className="flex items-center justify-between gap-2 font-mono text-xs text-muted">
+          <div className="flex items-center gap-2">
+            <span className="font-semibold text-signal">{project.code}</span>
+            <span className="text-line">/</span>
+            <span>{project.featured ? project.subtitle ?? project.category : project.category}</span>
+          </div>
+          <div className="flex items-center gap-2">
+            {project.period && (
+              <span className="rounded border border-line bg-canvas px-2 py-0.5 text-[10px]">
+                {project.period}
+              </span>
+            )}
+            <span className="inline-flex items-center gap-1 rounded border border-signal/30 bg-signal/10 px-2 py-0.5 text-[10px] font-medium text-signal transition-colors group-hover:bg-signal group-hover:text-slate-950">
+              Inspect
+              <ArrowUpRight className="h-3 w-3" />
+            </span>
+          </div>
+        </div>
+
+        <h3 className="mt-3 line-clamp-2 text-xl font-bold tracking-tight text-ink transition-colors group-hover:text-signal xl:text-2xl">
+          {project.title}
+        </h3>
+
+        <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-muted">
+          {project.summary}
+        </p>
+
+        {topMetrics.length > 0 && (
+          <div className="mt-4 grid grid-cols-4 divide-x divide-line overflow-hidden rounded-lg border border-line bg-canvas/70">
+            {topMetrics.map((metric) => (
+              <div key={metric.label} className="px-2.5 py-2">
+                <div className="truncate font-mono text-sm font-bold text-signal">
+                  {metric.value}
+                </div>
+                <div className="truncate font-mono text-[9px] uppercase tracking-wider text-muted">
+                  {metric.label}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {previewImages.length > 0 && (
+          <div className="mt-4 grid grid-cols-3 gap-2">
+            {previewImages.map((image) => (
+              <div
+                key={image.src}
+                className="aspect-[16/10] overflow-hidden rounded-lg border border-line bg-canvas"
+              >
+                <SmoothImage
+                  src={image.src}
+                  alt={image.alt}
+                  loading="lazy"
+                  decoding="async"
+                  wrapperClassName="h-full w-full"
+                  className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.04]"
+                />
+              </div>
+            ))}
+          </div>
+        )}
+
+        <div className="mt-auto pt-4">
+          <div className="flex flex-wrap gap-1.5">
+            {project.tags.slice(0, 5).map((tag) => (
+              <span
+                key={tag}
+                className="rounded border border-line bg-canvas px-2 py-0.5 font-mono text-[11px] text-muted"
+              >
+                {tag}
+              </span>
+            ))}
+          </div>
+
+          <div className="mt-3.5 flex items-center justify-between gap-3 border-t border-line pt-3">
+            <div className="flex items-center gap-3">
+              {project.liveUrl && (
+                <a
+                  href={project.liveUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={(e) => e.stopPropagation()}
+                  className="inline-flex items-center gap-1 font-mono text-xs font-medium text-signal hover:underline"
+                >
+                  Live Demo
+                  <ExternalLink className="h-3.5 w-3.5" />
+                </a>
+              )}
+              {project.repoUrl && (
+                <a
+                  href={project.repoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={(e) => e.stopPropagation()}
+                  className="inline-flex items-center gap-1 font-mono text-xs font-medium text-muted hover:text-ink hover:underline"
+                >
+                  <Github className="h-3.5 w-3.5" />
+                  Source
+                </a>
+              )}
+              {!project.liveUrl && !project.repoUrl && (
+                <span className="font-mono text-[11px] text-muted">
+                  Click card for full spec
+                </span>
+              )}
+            </div>
+            <span className="font-mono text-[11px] text-muted">
+              {project.stack.length} techs
+            </span>
+          </div>
+        </div>
+      </div>
+    </article>
+  );
+}
+
+function PinnedHorizontalProjects({
+  filteredProjects,
+  activeDomain,
+  filterPills,
+  onSelectDomain,
+  onOpenProject,
+  onPlayTick,
+}: {
+  filteredProjects: Project[];
+  activeDomain: string | null;
+  filterPills: { id: string | null; label: string }[];
+  onSelectDomain: (domainId: string | null) => void;
+  onOpenProject: (project: Project) => void;
+  onPlayTick: () => void;
+}) {
+  const containerRef = useRef<HTMLElement>(null);
+  const viewportRef = useRef<HTMLDivElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const [maxScrollX, setMaxScrollX] = useState(0);
+  const [activeIndex, setActiveIndex] = useState(0);
+
+  const { scrollYProgress } = useScroll({
+    target: containerRef,
+    offset: ['start start', 'end end'],
+  });
+
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 120,
+    damping: 24,
+    mass: 0.4,
+  });
+
+  const trackX = useTransform(smoothProgress, [0, 1], [0, -maxScrollX]);
+  const watermarkX = useTransform(smoothProgress, [0, 1], ['4%', '-22%']);
+
+  useEffect(() => {
+    const measure = () => {
+      if (!viewportRef.current || !trackRef.current) return;
+      const overflow = trackRef.current.scrollWidth - viewportRef.current.clientWidth;
+      setMaxScrollX(Math.max(0, overflow));
+    };
+
+    measure();
+    const ro = new ResizeObserver(measure);
+    if (viewportRef.current) ro.observe(viewportRef.current);
+    if (trackRef.current) ro.observe(trackRef.current);
+    window.addEventListener('resize', measure);
+
+    return () => {
+      ro.disconnect();
+      window.removeEventListener('resize', measure);
+    };
+  }, [filteredProjects.length, activeDomain]);
+
+  useEffect(() => {
+    setActiveIndex(0);
+  }, [activeDomain, filteredProjects.length]);
+
+  useMotionValueEvent(smoothProgress, 'change', (latest) => {
+    if (filteredProjects.length <= 1) {
+      setActiveIndex(0);
+      return;
+    }
+    const idx = Math.min(
+      filteredProjects.length - 1,
+      Math.max(0, Math.round(latest * (filteredProjects.length - 1))),
+    );
+    setActiveIndex(idx);
+  });
+
+  const activeProject = filteredProjects[activeIndex] ?? filteredProjects[0];
+  const paddedCurrent = String(activeIndex + 1).padStart(2, '0');
+  const paddedTotal = String(filteredProjects.length).padStart(2, '0');
+
+  const handleFilterClick = (pillId: string | null) => {
+    onPlayTick();
+    onSelectDomain(pillId);
+    if (containerRef.current) {
+      const rect = containerRef.current.getBoundingClientRect();
+      if (rect.top < 0) {
+        containerRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+  };
+
+  return (
+    <section
+      id="projects"
+      ref={containerRef}
+      style={{ height: `${Math.max(220, filteredProjects.length * 65)}vh` }}
+      className="relative border-b border-line"
+    >
+      <div className="sticky top-0 flex h-screen flex-col justify-between overflow-hidden pb-7 pt-20">
+        {/* Giant Ultra-Subtle Parallax Background Watermark */}
+        <motion.div
+          aria-hidden="true"
+          style={{ x: watermarkX }}
+          className="pointer-events-none absolute inset-x-0 top-1/2 -z-0 -translate-y-1/2 select-none whitespace-nowrap font-sans text-[12vw] font-extrabold uppercase tracking-tighter text-ink/[0.03] dark:text-ink/[0.04]"
+        >
+          ENGINEERING WORK · SELECTED SYSTEMS
+        </motion.div>
+
+        {/* Top Filter Bar */}
+        <div className="relative z-10 mx-auto w-full max-w-6xl px-6 lg:px-8 2xl:max-w-7xl">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div
+              className="flex flex-wrap items-center gap-2"
+              role="tablist"
+              aria-label="Filter projects by skill domain"
+            >
+              {filterPills.map((pill) => {
+                const isActive = activeDomain === pill.id;
+                return (
+                  <button
+                    key={pill.id ?? 'all'}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    onClick={() => handleFilterClick(pill.id)}
+                    className={`relative rounded-md border px-3 py-1.5 font-mono text-xs transition-colors ${
+                      isActive
+                        ? 'border-signal text-slate-950'
+                        : 'border-line bg-surface/90 text-muted backdrop-blur-sm hover:border-signal/60 hover:text-ink'
+                    }`}
+                  >
+                    {isActive && (
+                      <motion.span
+                        layoutId="projectFilterPill"
+                        transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                        className="absolute inset-0 rounded-[5px] bg-signal"
+                      />
+                    )}
+                    <span className="relative z-10 font-medium">{pill.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <span className="font-mono text-xs text-muted">
+              Scroll to glide · Click any card to inspect
+            </span>
+          </div>
+        </div>
+
+        {/* Horizontal Scroll-Scrubbed Track */}
+        <div ref={viewportRef} className="relative z-10 flex w-full flex-1 items-center overflow-hidden">
+          <motion.div
+            ref={trackRef}
+            style={{ x: trackX }}
+            className="flex items-stretch gap-6 pl-[max(1.5rem,calc((100vw-72rem)/2+2rem))] pr-[12vw] 2xl:pl-[max(2rem,calc((100vw-80rem)/2+2rem))]"
+          >
+            {/* Intro Editorial Block */}
+            <div className="flex w-[320px] shrink-0 flex-col justify-between rounded-2xl border border-line bg-surface/80 p-7 backdrop-blur-sm xl:w-[360px]">
+              <div>
+                <p className="font-mono text-xs uppercase tracking-widest text-signal">
+                  02 // Selected Engineering Work
+                </p>
+                <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-ink xl:text-4xl">
+                  Built from circuit to browser.
+                </h2>
+                <p className="mt-4 text-sm leading-relaxed text-muted">
+                  Embedded hydroponics, closed-loop hardware controls, network protocol telemetry,
+                  audiovisual synthesis, and a 3D Murim RPG.
+                </p>
+              </div>
+
+              <div className="mt-8 border-t border-line pt-4">
+                <div className="flex items-center justify-between font-mono text-xs text-muted">
+                  <span>ACTIVE TRACK</span>
+                  <span className="text-signal">{filteredProjects.length} PROJECTS</span>
+                </div>
+                <div className="mt-3 inline-flex items-center gap-2 font-mono text-xs font-medium text-ink">
+                  <span>Scroll vertically to glide</span>
+                  <ArrowRight className="h-3.5 w-3.5 text-signal" />
+                </div>
+              </div>
+            </div>
+
+            {/* Project Cards (PRJ-01 -> PRJ-08) */}
+            {filteredProjects.map((project) => (
+              <HorizontalProjectCard
+                key={project.id}
+                project={project}
+                onSelect={onOpenProject}
+              />
+            ))}
+          </motion.div>
+        </div>
+
+        {/* Bottom Progress Bar & Active Card Counter */}
+        <div className="relative z-10 mx-auto w-full max-w-6xl px-6 lg:px-8 2xl:max-w-7xl">
+          <div className="flex items-center justify-between gap-4 font-mono text-xs">
+            <div className="flex min-w-0 items-center gap-3">
+              <span className="rounded border border-signal/40 bg-signal/10 px-2.5 py-0.5 font-semibold text-signal">
+                {paddedCurrent} / {paddedTotal}
+              </span>
+              {activeProject && (
+                <span className="truncate text-muted">
+                  <strong className="text-ink">{activeProject.code}</strong> · {activeProject.title}
+                </span>
+              )}
+            </div>
+            <span className="flex-none text-[11px] uppercase tracking-wider text-muted">
+              Track Progress
+            </span>
+          </div>
+
+          <div className="mt-2.5 h-1 w-full overflow-hidden rounded-full bg-line/70">
+            <motion.div
+              style={{ scaleX: smoothProgress }}
+              className="h-full origin-left rounded-full bg-signal"
+            />
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export function ProjectGrid({
   activeDomain,
   onSelectDomain,
@@ -744,6 +1116,18 @@ export function ProjectGrid({
   onPlayTick,
   onOpenLightbox,
 }: ProjectGridProps) {
+  const shouldReduceMotion = useReducedMotion();
+  const [isDesktop, setIsDesktop] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const mq = window.matchMedia('(min-width: 1024px)');
+    const update = () => setIsDesktop(mq.matches);
+    update();
+    mq.addEventListener('change', update);
+    return () => mq.removeEventListener('change', update);
+  }, []);
+
   const filteredProjects = useMemo(() => {
     if (!activeDomain) return portfolioData.projects;
     return portfolioData.projects.filter((project) =>
@@ -764,111 +1148,126 @@ export function ProjectGrid({
     onSelectProject(project);
   };
 
+  const usePinnedHorizontal = isDesktop && !shouldReduceMotion && filteredProjects.length > 0;
+
   return (
-    <motion.section
-      id="projects"
-      initial={{ opacity: 0, y: 18 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.15 }}
-      transition={{ duration: 0.45, ease: 'easeOut' }}
-      className="border-b border-line py-14 sm:py-20"
-    >
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 2xl:max-w-7xl">
-        <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
-          <div>
-            <p className="font-mono text-xs uppercase tracking-widest text-signal">
-              02 // Selected Work
-            </p>
-            <h2 className="mt-1 text-2xl font-bold tracking-tight text-ink sm:text-3xl">
-              Engineering Projects
-            </h2>
-          </div>
-          <p className="font-mono text-xs text-muted">
-            Click any project card to inspect full specifications.
-          </p>
-        </div>
-
-        {/* Synced Domain Filter Pills */}
-        <div
-          className="mt-6 flex flex-wrap items-center gap-2"
-          role="tablist"
-          aria-label="Filter projects by skill domain"
+    <>
+      {usePinnedHorizontal ? (
+        <PinnedHorizontalProjects
+          filteredProjects={filteredProjects}
+          activeDomain={activeDomain}
+          filterPills={filterPills}
+          onSelectDomain={onSelectDomain}
+          onOpenProject={handleOpenProject}
+          onPlayTick={onPlayTick}
+        />
+      ) : (
+        <motion.section
+          id="projects"
+          initial={{ opacity: 0, y: 18 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.15 }}
+          transition={{ duration: 0.45, ease: 'easeOut' }}
+          className="border-b border-line py-14 sm:py-20"
         >
-          {filterPills.map((pill) => {
-            const isActive = activeDomain === pill.id;
-            return (
-              <button
-                key={pill.id ?? 'all'}
-                type="button"
-                role="tab"
-                aria-selected={isActive}
-                onClick={() => {
-                  onPlayTick();
-                  onSelectDomain(pill.id);
-                }}
-                className={`relative rounded-md border px-3 py-1.5 font-mono text-xs transition-colors ${
-                  isActive
-                    ? 'border-signal text-slate-950'
-                    : 'border-line bg-surface text-muted hover:border-signal/60 hover:text-ink'
-                }`}
-              >
-                {isActive && (
-                  <motion.span
-                    layoutId="projectFilterPill"
-                    transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                    className="absolute inset-0 rounded-[5px] bg-signal"
-                  />
-                )}
-                <span className="relative z-10 font-medium">{pill.label}</span>
-              </button>
-            );
-          })}
-        </div>
+          <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 2xl:max-w-7xl">
+            <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
+              <div>
+                <p className="font-mono text-xs uppercase tracking-widest text-signal">
+                  02 // Selected Work
+                </p>
+                <h2 className="mt-1 text-2xl font-bold tracking-tight text-ink sm:text-3xl">
+                  Engineering Projects
+                </h2>
+              </div>
+              <p className="font-mono text-xs text-muted">
+                Click any project card to inspect full specifications.
+              </p>
+            </div>
 
-        <motion.div layout className="mt-8 space-y-8">
-          <AnimatePresence mode="popLayout">
-            {featured && (
-              <FeaturedProjectCard
-                key={featured.id}
-                project={featured}
-                onSelect={handleOpenProject}
-              />
-            )}
-          </AnimatePresence>
+            {/* Synced Domain Filter Pills */}
+            <div
+              className="mt-6 flex flex-wrap items-center gap-2"
+              role="tablist"
+              aria-label="Filter projects by skill domain"
+            >
+              {filterPills.map((pill) => {
+                const isActive = activeDomain === pill.id;
+                return (
+                  <button
+                    key={pill.id ?? 'all'}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    onClick={() => {
+                      onPlayTick();
+                      onSelectDomain(pill.id);
+                    }}
+                    className={`relative rounded-md border px-3 py-1.5 font-mono text-xs transition-colors ${
+                      isActive
+                        ? 'border-signal text-slate-950'
+                        : 'border-line bg-surface text-muted hover:border-signal/60 hover:text-ink'
+                    }`}
+                  >
+                    {isActive && (
+                      <motion.span
+                        layoutId="projectFilterPill"
+                        transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                        className="absolute inset-0 rounded-[5px] bg-signal"
+                      />
+                    )}
+                    <span className="relative z-10 font-medium">{pill.label}</span>
+                  </button>
+                );
+              })}
+            </div>
 
-          {secondary.length > 0 && (
-            <motion.div layout className="grid gap-6 md:grid-cols-2">
+            <motion.div layout className="mt-8 space-y-8">
               <AnimatePresence mode="popLayout">
-                {secondary.map((project) => (
-                  <ProjectCard
-                    key={project.id}
-                    project={project}
+                {featured && (
+                  <FeaturedProjectCard
+                    key={featured.id}
+                    project={featured}
                     onSelect={handleOpenProject}
                   />
-                ))}
+                )}
               </AnimatePresence>
-            </motion.div>
-          )}
 
-          {filteredProjects.length === 0 && (
-            <div className="rounded-xl border border-line bg-surface p-8 text-center">
-              <p className="font-mono text-sm text-muted">
-                No projects match this domain filter yet.
-              </p>
-              <button
-                type="button"
-                onClick={() => {
-                  onPlayTick();
-                  onSelectDomain(null);
-                }}
-                className="mt-4 rounded-md border border-signal bg-signal/10 px-3.5 py-2 font-mono text-xs font-medium text-signal hover:bg-signal hover:text-slate-950"
-              >
-                Show All Projects
-              </button>
-            </div>
-          )}
-        </motion.div>
-      </div>
+              {secondary.length > 0 && (
+                <motion.div layout className="grid gap-6 md:grid-cols-2">
+                  <AnimatePresence mode="popLayout">
+                    {secondary.map((project) => (
+                      <ProjectCard
+                        key={project.id}
+                        project={project}
+                        onSelect={handleOpenProject}
+                      />
+                    ))}
+                  </AnimatePresence>
+                </motion.div>
+              )}
+
+              {filteredProjects.length === 0 && (
+                <div className="rounded-xl border border-line bg-surface p-8 text-center">
+                  <p className="font-mono text-sm text-muted">
+                    No projects match this domain filter yet.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onPlayTick();
+                      onSelectDomain(null);
+                    }}
+                    className="mt-4 rounded-md border border-signal bg-signal/10 px-3.5 py-2 font-mono text-xs font-medium text-signal hover:bg-signal hover:text-slate-950"
+                  >
+                    Show All Projects
+                  </button>
+                </div>
+              )}
+            </motion.div>
+          </div>
+        </motion.section>
+      )}
 
       <ProjectDetailModal
         project={selectedProject}
@@ -879,6 +1278,6 @@ export function ProjectGrid({
         onPlayTick={onPlayTick}
         onOpenLightbox={onOpenLightbox}
       />
-    </motion.section>
+    </>
   );
 }

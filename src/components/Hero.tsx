@@ -1,4 +1,5 @@
-import { motion } from 'framer-motion';
+import { useRef } from 'react';
+import { motion, useReducedMotion, useScroll, useSpring, useTransform } from 'framer-motion';
 import {
   ArrowDownRight,
   Award,
@@ -14,15 +15,55 @@ import { SmoothImage } from './SmoothImage';
 
 export function Hero() {
   const { profile, stats } = portfolioData;
+  const heroRef = useRef<HTMLElement>(null);
+  const shouldReduceMotion = useReducedMotion();
+
+  const { scrollYProgress } = useScroll({
+    target: heroRef,
+    offset: ['start start', 'end start'],
+  });
+
+  const smoothScroll = useSpring(scrollYProgress, {
+    stiffness: 140,
+    damping: 26,
+    mass: 0.35,
+  });
+
+  const bgY = useTransform(smoothScroll, [0, 1], [0, 56]);
+  const textY = useTransform(smoothScroll, [0, 1], [0, -26]);
+  const textOpacity = useTransform(smoothScroll, [0, 0.9], [1, 0.4]);
+  const cardY = useTransform(smoothScroll, [0, 1], [0, 30]);
+  const statsY = useTransform(smoothScroll, [0, 1], [0, -12]);
 
   return (
-    <section id="top" className="border-b border-line py-14 sm:py-20">
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 2xl:max-w-7xl">
+    <section
+      id="top"
+      ref={heroRef}
+      className="relative overflow-hidden border-b border-line py-14 sm:py-20"
+    >
+      {/* Subtle scroll-linked parallax dot-grid & radial accent layer */}
+      <motion.div
+        aria-hidden="true"
+        style={{ y: shouldReduceMotion ? 0 : bgY }}
+        className="pointer-events-none absolute -inset-x-8 -inset-y-16 -z-0 bg-dot-grid opacity-70 [mask-image:radial-gradient(ellipse_at_center,black_35%,transparent_80%)]"
+      />
+      <motion.div
+        aria-hidden="true"
+        style={{ y: shouldReduceMotion ? 0 : bgY }}
+        className="pointer-events-none absolute left-1/4 top-0 -z-0 h-72 w-72 -translate-x-1/2 rounded-full bg-signal/10 blur-3xl"
+      />
+
+      <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 2xl:max-w-7xl">
         <div className="grid items-center gap-10 lg:grid-cols-12">
           <motion.div
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4 }}
+            transition={{ duration: 0.45 }}
+            style={
+              shouldReduceMotion
+                ? undefined
+                : { y: textY, opacity: textOpacity }
+            }
             className="lg:col-span-8"
           >
             <div className="mb-5 flex flex-wrap items-center gap-3">
@@ -107,7 +148,8 @@ export function Hero() {
           <motion.aside
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, delay: 0.08 }}
+            transition={{ duration: 0.45, delay: 0.08 }}
+            style={shouldReduceMotion ? undefined : { y: cardY }}
             className="lg:col-span-4"
           >
             <div className="rounded-xl border border-line bg-surface p-6">
@@ -169,7 +211,10 @@ export function Hero() {
           </motion.aside>
         </div>
 
-        <div className="mt-12 grid grid-cols-2 divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface sm:grid-cols-4 sm:divide-x sm:divide-y-0">
+        <motion.div
+          style={shouldReduceMotion ? undefined : { y: statsY }}
+          className="mt-12 grid grid-cols-2 divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface sm:grid-cols-4 sm:divide-x sm:divide-y-0"
+        >
           {stats.map((stat) => (
             <div key={stat.label} className="p-4 sm:p-5">
               <div className="font-mono text-xl font-bold tracking-tight text-ink sm:text-3xl">
@@ -180,7 +225,7 @@ export function Hero() {
               </div>
             </div>
           ))}
-        </div>
+        </motion.div>
       </div>
     </section>
   );

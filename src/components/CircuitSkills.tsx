@@ -282,10 +282,10 @@ export function CircuitSkills({
   return (
     <motion.section
       id="skills"
-      initial={{ opacity: 0, y: 18 }}
+      initial={{ opacity: 0, y: 22 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.12 }}
-      transition={{ duration: 0.45, ease: 'easeOut' }}
+      viewport={{ once: true, amount: 0.15 }}
+      transition={{ duration: 0.5, ease: 'easeOut' }}
       className="border-b border-line py-14 sm:py-20"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 2xl:max-w-7xl">
@@ -317,7 +317,13 @@ export function CircuitSkills({
         </div>
 
         {/* PCB Workbench Container */}
-        <div className="mt-8 w-full min-w-0 overflow-hidden rounded-xl border border-line bg-surface">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.15 }}
+          transition={{ duration: 0.5, delay: 0.08, ease: 'easeOut' }}
+          className="mt-8 w-full min-w-0 overflow-hidden rounded-xl border border-line bg-surface"
+        >
           {/* Board Header + Quick Skill Search */}
           <div className="flex w-full min-w-0 flex-col gap-3 border-b border-line bg-canvas/60 px-3.5 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-4">
             <div className="flex min-w-0 flex-wrap items-center gap-2 font-mono text-[11px] text-muted">
@@ -690,7 +696,7 @@ export function CircuitSkills({
               </motion.div>
             </AnimatePresence>
           </div>
-        </div>
+        </motion.div>
       </div>
     </motion.section>
   );

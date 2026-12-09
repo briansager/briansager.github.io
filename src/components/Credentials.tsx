@@ -62,7 +62,13 @@ export function Credentials({ onOpenLightbox }: CredentialsProps) {
             </p>
           </div>
 
-          <div className="mt-8 grid gap-8 rounded-xl border border-line bg-surface p-6 sm:p-8 lg:grid-cols-12 lg:items-center">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.15 }}
+            transition={{ duration: 0.45, ease: 'easeOut' }}
+            className="mt-8 grid gap-8 rounded-xl border border-line bg-surface p-6 sm:p-8 lg:grid-cols-12 lg:items-center"
+          >
             <div className="lg:col-span-6">
               <div className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-signal">
                 <GraduationCap className="h-4 w-4" />
@@ -109,11 +115,16 @@ export function Credentials({ onOpenLightbox }: CredentialsProps) {
                 </figure>
               ))}
             </div>
-          </div>
+          </motion.div>
         </div>
 
         {/* Certifications */}
-        <div>
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.15 }}
+          transition={{ duration: 0.45, ease: 'easeOut' }}
+        >
           <div className="mb-5 flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-signal">
             <ShieldCheck className="h-4 w-4" />
             Certifications &amp; Courses ({certifications.length})
@@ -190,10 +201,15 @@ export function Credentials({ onOpenLightbox }: CredentialsProps) {
               );
             })}
           </div>
-        </div>
+        </motion.div>
 
         {/* Leadership & Involvement */}
-        <div>
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.15 }}
+          transition={{ duration: 0.45, ease: 'easeOut' }}
+        >
           <div className="mb-5 flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-signal">
             <Users className="h-4 w-4" />
             Leadership &amp; Involvement
@@ -230,10 +246,16 @@ export function Credentials({ onOpenLightbox }: CredentialsProps) {
               </div>
             ))}
           </div>
-        </div>
+        </motion.div>
 
         {/* Supplementary Design Work */}
-        <div className="rounded-xl border border-line bg-surface p-5">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.15 }}
+          transition={{ duration: 0.45, ease: 'easeOut' }}
+          className="rounded-xl border border-line bg-surface p-5"
+        >
           <button
             type="button"
             onClick={() => setDesignOpen((prev) => !prev)}
@@ -280,7 +302,7 @@ export function Credentials({ onOpenLightbox }: CredentialsProps) {
               </div>
             </>
           )}
-        </div>
+        </motion.div>
       </div>
     </motion.section>
   );
