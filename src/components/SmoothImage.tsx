@@ -45,6 +45,7 @@ export function SmoothImage({
   alt,
   loading = 'lazy',
   decoding = 'async',
+  fetchPriority,
   onLoad,
   onError,
   ...rest
@@ -71,6 +72,10 @@ export function SmoothImage({
     );
   }
 
+  const fetchPriorityAttr = fetchPriority
+    ? ({ fetchpriority: fetchPriority } as ImgHTMLAttributes<HTMLImageElement>)
+    : undefined;
+
   return (
     <span className={`relative block overflow-hidden ${wrapperClassName}`}>
       {showShimmer && !loaded && (
@@ -96,6 +101,7 @@ export function SmoothImage({
         className={`${className} transition-opacity duration-300 motion-reduce:transition-none ${
           loaded ? 'opacity-100' : 'opacity-0'
         }`}
+        {...fetchPriorityAttr}
         {...rest}
       />
     </span>

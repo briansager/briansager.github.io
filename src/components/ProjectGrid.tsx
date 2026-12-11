@@ -1,4 +1,5 @@
 import {
+  forwardRef,
   useEffect,
   useMemo,
   useRef,
@@ -55,15 +56,16 @@ function handleCardKeyDown(e: KeyboardEvent<HTMLElement>, onOpen: () => void) {
   }
 }
 
-function FeaturedProjectCard({
-  project,
-  onSelect,
-}: {
-  project: Project;
-  onSelect: (project: Project) => void;
-}) {
+const FeaturedProjectCard = forwardRef<
+  HTMLElement,
+  {
+    project: Project;
+    onSelect: (project: Project) => void;
+  }
+>(function FeaturedProjectCard({ project, onSelect }, ref) {
   return (
     <motion.article
+      ref={ref}
       layout
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
@@ -168,19 +170,20 @@ function FeaturedProjectCard({
       </div>
     </motion.article>
   );
-}
+});
 
-function ProjectCard({
-  project,
-  onSelect,
-}: {
-  project: Project;
-  onSelect: (project: Project) => void;
-}) {
+const ProjectCard = forwardRef<
+  HTMLElement,
+  {
+    project: Project;
+    onSelect: (project: Project) => void;
+  }
+>(function ProjectCard({ project, onSelect }, ref) {
   const previewImages = project.galleries?.[0]?.images ?? [];
 
   return (
     <motion.article
+      ref={ref}
       layout
       initial={{ opacity: 0, y: 14 }}
       animate={{ opacity: 1, y: 0 }}
@@ -290,7 +293,7 @@ function ProjectCard({
       </div>
     </motion.article>
   );
-}
+});
 
 function isEditableTarget(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false;
