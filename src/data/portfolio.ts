@@ -523,7 +523,9 @@ export const portfolioData = {
       date: 'Nov 2026',
       credentialId: 'briansager',
       category: 'Cloud & AI',
-      // TODO: Add badgeSrc, certificateSrc (in public/assets/images/), and verificationUrl if desired
+      badgeSrc: '/assets/images/cert-13.jpg',
+      certificateSrc: '/assets/images/certificate-13.png',
+      lightBadgeBg: true,
     },
     {
       id: 'cert-01',
@@ -611,7 +613,9 @@ export const portfolioData = {
       issuer: 'MathWorks',
       date: 'Nov 28, 2026',
       category: 'Software & Computing',
-      // TODO: Add badgeSrc, certificateSrc (in public/assets/images/), and verificationUrl if desired
+      badgeSrc: '/assets/images/cert-14.jpg',
+      certificateSrc: '/assets/images/certificate-14.png',
+      lightBadgeBg: true,
     },
     {
       id: 'cert-15',
@@ -619,7 +623,9 @@ export const portfolioData = {
       issuer: 'MathWorks',
       date: 'Nov 28, 2026',
       category: 'Software & Computing',
-      // TODO: Add badgeSrc, certificateSrc (in public/assets/images/), and verificationUrl if desired
+      badgeSrc: '/assets/images/cert-15.jpg',
+      certificateSrc: '/assets/images/certificate-15.png',
+      lightBadgeBg: true,
     },
 
     // Cybersecurity
