@@ -3,13 +3,20 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
   ArrowDown,
   ArrowUpRight,
+  Code2,
   Cpu,
+  Database,
+  Eye,
+  Globe,
+  Network,
   RotateCcw,
   Search,
-  Sparkles,
   X,
+  type LucideIcon,
 } from 'lucide-react';
 import { portfolioData, type Project, type SkillGroup } from '../data/portfolio';
+import { getProjectTheme } from '../data/projectThemes';
+import { SmoothImage } from './SmoothImage';
 
 interface CircuitSkillsProps {
   activeDomain: string | null;
@@ -17,50 +24,117 @@ interface CircuitSkillsProps {
   onOpenProject: (project: Project) => void;
 }
 
+interface DomainVisualConfig {
+  icon: LucideIcon;
+  accent: string;
+  softBg: string;
+  chipCode: string;
+}
+
+const DOMAIN_VISUALS: Record<string, DomainVisualConfig> = {
+  programming: {
+    icon: Code2,
+    accent: '#6366F1',
+    softBg: 'rgba(99, 102, 241, 0.12)',
+    chipCode: 'CORE-ALU',
+  },
+  embedded: {
+    icon: Cpu,
+    accent: '#10B981',
+    softBg: 'rgba(16, 185, 129, 0.12)',
+    chipCode: 'GPIO-MCU',
+  },
+  'ai-cv': {
+    icon: Eye,
+    accent: '#8B5CF6',
+    softBg: 'rgba(139, 92, 246, 0.12)',
+    chipCode: 'NPU-EDGE',
+  },
+  web: {
+    icon: Globe,
+    accent: '#0EA5E9',
+    softBg: 'rgba(14, 165, 233, 0.12)',
+    chipCode: 'UI-BUS',
+  },
+  'db-tools': {
+    icon: Database,
+    accent: '#F59E0B',
+    softBg: 'rgba(245, 158, 11, 0.12)',
+    chipCode: 'NVME-CAD',
+  },
+  'networking-cloud': {
+    icon: Network,
+    accent: '#06B6D4',
+    softBg: 'rgba(6, 182, 212, 0.12)',
+    chipCode: 'NIC-PHY',
+  },
+};
+
 interface NodeTraceConfig {
   id: string;
   side: 'left' | 'right';
-  path: string;
+  mainPath: string;
+  railTop: string;
+  railBottom: string;
   via: { x: number; y: number };
+  pad: { x: number; y: number };
 }
 
-// Orthogonal + 45-degree chamfered PCB traces from center hub (500, 160) to 6 domain ports
+// Multi-lane parallel PCB copper buses from central QFN CPU socket (500, 175) to 6 peripheral IC sockets
 const TRACE_CONFIGS: NodeTraceConfig[] = [
   {
     id: 'programming',
     side: 'left',
-    path: 'M 420 144 L 365 144 L 315 56 L 235 56',
-    via: { x: 315, y: 56 },
+    mainPath: 'M 412 145 L 358 145 L 308 58 L 246 58',
+    railTop: 'M 412 137 L 363 137 L 313 50 L 246 50',
+    railBottom: 'M 412 153 L 353 153 L 303 66 L 246 66',
+    via: { x: 308, y: 58 },
+    pad: { x: 246, y: 58 },
   },
   {
     id: 'embedded',
     side: 'left',
-    path: 'M 420 160 L 235 160',
-    via: { x: 325, y: 160 },
+    mainPath: 'M 412 175 L 246 175',
+    railTop: 'M 412 167 L 246 167',
+    railBottom: 'M 412 183 L 246 183',
+    via: { x: 328, y: 175 },
+    pad: { x: 246, y: 175 },
   },
   {
     id: 'ai-cv',
     side: 'left',
-    path: 'M 420 176 L 365 176 L 315 264 L 235 264',
-    via: { x: 315, y: 264 },
+    mainPath: 'M 412 205 L 358 205 L 308 292 L 246 292',
+    railTop: 'M 412 197 L 353 197 L 303 284 L 246 284',
+    railBottom: 'M 412 213 L 363 213 L 313 300 L 246 300',
+    via: { x: 308, y: 292 },
+    pad: { x: 246, y: 292 },
   },
   {
     id: 'web',
     side: 'right',
-    path: 'M 580 144 L 635 144 L 685 56 L 765 56',
-    via: { x: 685, y: 56 },
+    mainPath: 'M 588 145 L 642 145 L 692 58 L 754 58',
+    railTop: 'M 588 137 L 637 137 L 687 50 L 754 50',
+    railBottom: 'M 588 153 L 647 153 L 697 66 L 754 66',
+    via: { x: 692, y: 58 },
+    pad: { x: 754, y: 58 },
   },
   {
     id: 'db-tools',
     side: 'right',
-    path: 'M 580 160 L 765 160',
-    via: { x: 675, y: 160 },
+    mainPath: 'M 588 175 L 754 175',
+    railTop: 'M 588 167 L 754 167',
+    railBottom: 'M 588 183 L 754 183',
+    via: { x: 672, y: 175 },
+    pad: { x: 754, y: 175 },
   },
   {
     id: 'networking-cloud',
     side: 'right',
-    path: 'M 580 176 L 635 176 L 685 264 L 765 264',
-    via: { x: 685, y: 264 },
+    mainPath: 'M 588 205 L 642 205 L 692 292 L 754 292',
+    railTop: 'M 588 197 L 647 197 L 697 284 L 754 284',
+    railBottom: 'M 588 213 L 637 213 L 687 300 L 754 300',
+    via: { x: 692, y: 292 },
+    pad: { x: 754, y: 292 },
   },
 ];
 
@@ -86,11 +160,18 @@ function projectMatchesTerm(project: Project, rawTerm: string): boolean {
 
   if (haystack.includes(term)) return true;
 
-  // Practical aliases so recruiters searching "ESP32", "CV", "Pi", "SQL" find real matches
-  if (term === 'esp32' || term === 'esp') return haystack.includes('arduino') || haystack.includes('embedded');
-  if (term.includes('computer vision') || term === 'cv' || term === 'opencv') return haystack.includes('yolo') || haystack.includes('vision');
-  if (term.includes('circuit')) return haystack.includes('solder') || haystack.includes('relay') || haystack.includes('sensor');
-  if (term === 'sql') return haystack.includes('postgresql') || haystack.includes('sql');
+  if (term === 'esp32' || term === 'esp') {
+    return haystack.includes('arduino') || haystack.includes('embedded');
+  }
+  if (term.includes('computer vision') || term === 'cv' || term === 'opencv') {
+    return haystack.includes('yolo') || haystack.includes('vision');
+  }
+  if (term.includes('circuit')) {
+    return haystack.includes('solder') || haystack.includes('relay') || haystack.includes('sensor');
+  }
+  if (term === 'sql') {
+    return haystack.includes('postgresql') || haystack.includes('sql');
+  }
 
   return false;
 }
@@ -105,13 +186,12 @@ export function CircuitSkills({
 
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedSkill, setSelectedSkill] = useState<string | null>(null);
+  const [hoveredDomain, setHoveredDomain] = useState<string | null>(null);
 
   const leftSkills = skills.slice(0, 3);
   const rightSkills = skills.slice(3, 6);
-
   const trimmedQuery = normalizeTerm(searchQuery);
 
-  // Domains that match the current search query (if searching)
   const searchMatchedDomainIds = useMemo(() => {
     if (!trimmedQuery) return new Set<string>();
     const ids = new Set<string>();
@@ -133,28 +213,23 @@ export function CircuitSkills({
   const selectedGroup: SkillGroup | null =
     skills.find((s) => s.id === activeDomain) ?? null;
 
-  // Determine which skills to display in the Signal Inspector
-  const inspectorSkills = useMemo(() => {
-    const sourceGroups = selectedGroup ? [selectedGroup] : skills;
-    const flat = sourceGroups.flatMap((group) =>
-      group.items.map((item) => ({
-        name: item,
-        domainId: group.id,
-        domainTitle: group.title,
-        pin: group.pin,
-      })),
-    );
+  const visibleSkillGroups = useMemo(() => {
+    const groups = selectedGroup ? [selectedGroup] : skills;
+    if (!trimmedQuery) return groups;
 
-    if (!trimmedQuery) return flat;
-    return flat.filter(
-      (entry) =>
-        entry.name.toLowerCase().includes(trimmedQuery) ||
-        entry.domainTitle.toLowerCase().includes(trimmedQuery) ||
-        (trimmedQuery === 'esp32' && entry.name.toLowerCase() === 'esp'),
-    );
+    return groups
+      .map((group) => ({
+        ...group,
+        items: group.items.filter(
+          (item) =>
+            item.toLowerCase().includes(trimmedQuery) ||
+            group.title.toLowerCase().includes(trimmedQuery) ||
+            (trimmedQuery === 'esp32' && item.toLowerCase() === 'esp'),
+        ),
+      }))
+      .filter((group) => group.items.length > 0);
   }, [selectedGroup, skills, trimmedQuery]);
 
-  // Determine matching projects for the Inspector panel
   const inspectorProjects = useMemo(() => {
     let list = projects;
 
@@ -168,7 +243,6 @@ export function CircuitSkills({
       if (termMatches.length > 0) {
         return termMatches;
       }
-      // If searching across all domains and a domain matched by skill name, surface that domain's projects
       if (!activeDomain && searchMatchedDomainIds.size > 0) {
         return projects.filter((p) =>
           p.skillDomains.some((d) => searchMatchedDomainIds.has(d)),
@@ -208,13 +282,27 @@ export function CircuitSkills({
 
   const isNodeHighlighted = (domainId: string) => {
     if (activeDomain === domainId) return true;
+    if (hoveredDomain === domainId) return true;
     if (trimmedQuery && searchMatchedDomainIds.has(domainId)) return true;
     return false;
   };
 
   const hasAnyFilter = Boolean(activeDomain || selectedSkill || trimmedQuery);
+  const totalSkillCount = skills.reduce((sum, s) => sum + s.items.length, 0);
 
-  const renderDesktopNodeButton = (group: SkillGroup, align: 'left' | 'right') => {
+  const activeVisual = activeDomain
+    ? DOMAIN_VISUALS[activeDomain]
+    : hoveredDomain
+      ? DOMAIN_VISUALS[hoveredDomain]
+      : null;
+
+  const renderDesktopIcSocket = (
+    group: SkillGroup,
+    align: 'left' | 'right',
+    indexLabel: string,
+  ) => {
+    const visual = DOMAIN_VISUALS[group.id] ?? DOMAIN_VISUALS.programming;
+    const Icon = visual.icon;
     const isActive = activeDomain === group.id;
     const isSearchHit = Boolean(trimmedQuery && searchMatchedDomainIds.has(group.id));
     const count = projects.filter((p) => p.skillDomains.includes(group.id)).length;
@@ -224,51 +312,81 @@ export function CircuitSkills({
         key={group.id}
         type="button"
         onClick={() => handleSelectDomain(group.id)}
+        onMouseEnter={() => setHoveredDomain(group.id)}
+        onMouseLeave={() => setHoveredDomain(null)}
         aria-pressed={isActive}
-        className={`group relative flex w-full items-center justify-between gap-3 rounded-lg border px-3.5 py-3 text-left transition-all ${
+        style={
           isActive
-            ? 'border-signal bg-signal/10 shadow-[0_0_22px_-6px_var(--accent-primary)]'
+            ? {
+                borderColor: visual.accent,
+                boxShadow: `0 0 26px -8px ${visual.accent}`,
+              }
+            : undefined
+        }
+        className={`group relative flex w-full items-center gap-3 overflow-hidden rounded-xl border px-3.5 py-3 text-left transition-all duration-200 hover:-translate-y-0.5 ${
+          isActive
+            ? 'bg-surface'
             : isSearchHit
-              ? 'border-status bg-status/10 shadow-[0_0_18px_-6px_var(--accent-secondary)]'
-              : 'border-line bg-canvas/90 hover:border-signal/60 hover:bg-surface-elevated'
+              ? 'border-status bg-status/10'
+              : 'border-line bg-surface/95 hover:border-ink/35 hover:shadow-md'
         }`}
       >
+        {/* Metallic Edge Pin Connector Strip facing the CPU */}
         <span
-          className={`hidden h-2.5 w-2.5 flex-none rounded-full border-2 transition-colors md:block ${
-            align === 'left' ? 'order-2' : 'order-1'
-          } ${
-            isActive || isSearchHit
-              ? 'border-status bg-status shadow-[0_0_8px_var(--accent-secondary)]'
-              : activeDomain === null && !trimmedQuery
-                ? 'border-signal/60 bg-canvas group-hover:border-signal'
-                : 'border-line bg-canvas group-hover:border-signal/60'
+          aria-hidden="true"
+          className={`pointer-events-none absolute inset-y-2.5 flex w-1.5 flex-col justify-between ${
+            align === 'left' ? 'right-1' : 'left-1'
           }`}
-        />
+        >
+          {[0, 1, 2, 3].map((pin) => (
+            <span
+              key={pin}
+              className="h-1.5 w-full rounded-[1px] transition-colors"
+              style={{
+                backgroundColor:
+                  isActive || isSearchHit ? visual.accent : 'rgb(var(--border-line-rgb))',
+              }}
+            />
+          ))}
+        </span>
 
-        <div className={`min-w-0 flex-1 ${align === 'left' ? 'order-1' : 'order-2'}`}>
+        {/* Low-opacity Editorial Index Number */}
+        <span
+          aria-hidden="true"
+          className={`pointer-events-none absolute -bottom-1 z-0 select-none font-sans text-4xl font-extrabold leading-none tracking-tighter text-ink/[0.06] dark:text-ink/[0.09] ${
+            align === 'left' ? 'right-4' : 'left-4'
+          }`}
+        >
+          {indexLabel}
+        </span>
+
+        {/* Silicon Module Icon Pad */}
+        <span
+          className={`relative z-10 flex h-9 w-9 flex-none items-center justify-center rounded-lg border transition-transform duration-200 group-hover:scale-105 ${
+            align === 'right' ? 'ml-2' : ''
+          }`}
+          style={{
+            backgroundColor: visual.softBg,
+            borderColor: isActive ? visual.accent : 'transparent',
+            color: visual.accent,
+          }}
+        >
+          <Icon className="h-4 w-4" />
+        </span>
+
+        <div className={`relative z-10 min-w-0 flex-1 ${align === 'left' ? 'pr-2.5' : ''}`}>
           <div className="flex items-center justify-between gap-2">
             <span
-              className={`font-mono text-[10px] uppercase tracking-widest ${
-                isActive || isSearchHit ? 'text-status' : 'text-muted'
-              }`}
+              className="font-mono text-[10px] font-bold uppercase tracking-wider"
+              style={{ color: isActive ? visual.accent : undefined }}
             >
-              {group.pin}
+              {group.pin} · {visual.chipCode}
             </span>
-            <span className="font-mono text-[10px] text-muted">
-              {count} {count === 1 ? 'proj' : 'projs'}
+            <span className="font-mono text-[10px] tabular-nums text-muted">
+              {count} {count === 1 ? 'build' : 'builds'}
             </span>
           </div>
-          <p
-            className={`mt-0.5 truncate text-sm font-semibold transition-colors ${
-              isActive
-                ? 'text-signal'
-                : isSearchHit
-                  ? 'text-status'
-                  : 'text-ink group-hover:text-signal'
-            }`}
-          >
-            {group.title}
-          </p>
+          <p className="mt-0.5 truncate text-sm font-bold text-ink">{group.title}</p>
         </div>
       </button>
     );
@@ -276,57 +394,70 @@ export function CircuitSkills({
 
   return (
     <section id="skills" className="border-b border-line py-14 sm:py-20">
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 2xl:max-w-7xl">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
-            <p className="font-mono text-xs uppercase tracking-widest text-signal">
-              01 // Interactive Skill Bus
+            <p className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-[0.18em] text-signal">
+              <span>01</span>
+              <span className="kda-diamond" aria-hidden="true" />
+              <span>Hardware &amp; Software Architecture</span>
             </p>
-            <h2 className="mt-1 text-2xl font-bold tracking-tight text-ink sm:text-3xl">
-              Technical Skills Matrix
+            <h2 className="mt-2 font-sans text-3xl font-extrabold uppercase tracking-tight text-ink sm:text-4xl lg:text-[2.6rem]">
+              System-on-Board{' '}
+              <span className="text-stroke-ink">Matrix</span>
             </h2>
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
             <p className="font-mono text-xs text-muted">
-              Click a domain node, tap a skill chip, or search tools below.
+              Select an IC bus or click any silicon pin to trace matching builds.
             </p>
             {hasAnyFilter && (
               <button
                 type="button"
                 onClick={handleResetAll}
-                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-md border border-line bg-surface px-3 py-1.5 font-mono text-xs text-muted transition-colors hover:border-signal/60 hover:text-ink"
+                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-line bg-surface px-3.5 py-1.5 font-mono text-xs font-medium text-ink transition-colors hover:border-signal/60 hover:text-signal"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
-                Reset
+                Reset Bus
               </button>
             )}
           </div>
         </div>
 
-        {/* PCB Workbench Container */}
+        {/* Motherboard Chassis Container */}
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 'some' }}
           transition={{ duration: 0.45, ease: 'easeOut' }}
-          className="mt-8 w-full min-w-0 overflow-hidden rounded-xl border border-line bg-surface"
+          className="relative mt-8 w-full min-w-0 overflow-hidden rounded-2xl border border-line bg-surface shadow-lg"
         >
-          {/* Board Header + Quick Skill Search */}
-          <div className="flex w-full min-w-0 flex-col gap-3 border-b border-line bg-canvas/60 px-3.5 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-4">
-            <div className="flex min-w-0 flex-wrap items-center gap-2 font-mono text-[11px] text-muted">
-              <span className="h-2 w-2 flex-none rounded-full bg-status" />
-              <span className="truncate">PCB://SKILL_ROUTING_MATRIX</span>
-              <span className="hidden text-line sm:inline">|</span>
-              <span className="hidden sm:inline">
-                BUS:{' '}
-                <strong className="text-ink">
-                  {selectedGroup ? selectedGroup.pin : 'ALL_PORTS'}
+          <div
+            aria-hidden="true"
+            className="kda-prism-line pointer-events-none absolute inset-x-0 top-0 z-10 h-[2px] opacity-85"
+          />
+          {/* Motherboard Top Silkscreen Toolbar */}
+          <div className="flex w-full min-w-0 flex-col gap-3 border-b border-line bg-canvas/80 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+            <div className="flex min-w-0 flex-wrap items-center gap-2.5 font-mono text-[11px] text-muted">
+              <span className="font-bold text-ink">BOARD REV 2.7</span>
+              <span className="text-line">|</span>
+              <span>
+                ACTIVE BUS:{' '}
+                <strong
+                  style={{ color: activeVisual?.accent }}
+                  className={activeVisual ? '' : 'text-signal'}
+                >
+                  {selectedGroup ? `${selectedGroup.pin} (${selectedGroup.title})` : 'ALL 6 BUSES'}
                 </strong>
+              </span>
+              <span className="hidden text-line md:inline">|</span>
+              <span className="hidden tabular-nums md:inline">
+                {totalSkillCount} IC PINS · {projects.length} CARTRIDGES
               </span>
             </div>
 
-            {/* Quick Skill Filter Input */}
+            {/* Quick Skill Search Input */}
             <div className="relative w-full min-w-0 sm:max-w-xs">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted" />
               <input
@@ -336,18 +467,16 @@ export function CircuitSkills({
                   setSearchQuery(e.target.value);
                   setSelectedSkill(null);
                 }}
-                placeholder="Search skills (Python, ESP32, React)..."
+                placeholder="Probe pin (Python, YOLOv8, ESP32)..."
                 aria-label="Search skills or tools"
-                className="h-10 w-full min-w-0 rounded-md border border-line bg-surface pl-8 pr-8 font-mono text-xs text-ink placeholder:text-muted focus:border-signal focus:outline-none focus:ring-1 focus:ring-signal sm:h-9"
+                className="h-10 w-full min-w-0 rounded-full border border-line bg-surface pl-9 pr-8 font-mono text-xs text-ink placeholder:text-muted focus:border-signal focus:outline-none focus:ring-1 focus:ring-signal sm:h-9"
               />
               {searchQuery && (
                 <button
                   type="button"
-                  onClick={() => {
-                    setSearchQuery('');
-                  }}
+                  onClick={() => setSearchQuery('')}
                   aria-label="Clear skill search"
-                  className="absolute right-2 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded text-muted hover:text-ink"
+                  className="absolute right-2.5 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full text-muted hover:text-ink"
                 >
                   <X className="h-3.5 w-3.5" />
                 </button>
@@ -355,170 +484,328 @@ export function CircuitSkills({
             </div>
           </div>
 
-          {/* Desktop / Tablet Interactive SVG Circuit Board (md+) */}
-          <div className="relative hidden h-[320px] md:block">
+          {/* DESKTOP INTERACTIVE MOTHERBOARD & SILICON CPU DIE (md+) */}
+          <div className="relative hidden h-[350px] overflow-hidden bg-canvas/55 md:block">
+            {/* Subtle Etched PCB Grid & Solder-Mask Depth */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 opacity-60"
+              style={{
+                backgroundImage:
+                  'linear-gradient(to right, rgb(var(--border-line-rgb) / 0.35) 1px, transparent 1px), linear-gradient(to bottom, rgb(var(--border-line-rgb) / 0.35) 1px, transparent 1px)',
+                backgroundSize: '28px 28px',
+              }}
+            />
+
+            {/* Full Motherboard SVG Layer: Mounting Holes, Multi-Lane Copper Traces, Gold Vias & Animated Signal Packets */}
             <svg
-              viewBox="0 0 1000 320"
+              viewBox="0 0 1000 350"
               preserveAspectRatio="none"
               className="pointer-events-none absolute inset-0 h-full w-full"
               aria-hidden="true"
             >
+              {/* 4 Corner Brass/Copper Mounting Holes */}
+              {[
+                { cx: 22, cy: 22 },
+                { cx: 978, cy: 22 },
+                { cx: 22, cy: 328 },
+                { cx: 978, cy: 328 },
+              ].map((hole, idx) => (
+                <g key={idx}>
+                  <circle
+                    cx={hole.cx}
+                    cy={hole.cy}
+                    r="8"
+                    fill="none"
+                    stroke="#D97706"
+                    strokeOpacity="0.45"
+                    strokeWidth="2.5"
+                  />
+                  <circle
+                    cx={hole.cx}
+                    cy={hole.cy}
+                    r="3.5"
+                    fill="var(--bg-canvas)"
+                    stroke="var(--border-line)"
+                    strokeWidth="1"
+                  />
+                </g>
+              ))}
+
+              {/* Subtle Silkscreen Bus Rails */}
               <line
-                x1="235"
-                y1="20"
-                x2="765"
-                y2="20"
+                x1="255"
+                y1="22"
+                x2="745"
+                y2="22"
                 stroke="var(--border-line)"
                 strokeWidth="1"
                 strokeDasharray="4 6"
-                opacity="0.5"
+                opacity="0.65"
               />
               <line
-                x1="235"
-                y1="300"
-                x2="765"
-                y2="300"
+                x1="255"
+                y1="328"
+                x2="745"
+                y2="328"
                 stroke="var(--border-line)"
                 strokeWidth="1"
                 strokeDasharray="4 6"
-                opacity="0.5"
+                opacity="0.65"
               />
 
+              {/* Decorative Vertical Power/Ground Bus Traces behind CPU */}
+              <path
+                d="M 480 22 L 480 96 M 500 22 L 500 96 M 520 22 L 520 96"
+                stroke="var(--border-line)"
+                strokeWidth="1.5"
+                opacity="0.7"
+              />
+              <path
+                d="M 480 254 L 480 328 M 500 254 L 500 328 M 520 254 L 520 328"
+                stroke="var(--border-line)"
+                strokeWidth="1.5"
+                opacity="0.7"
+              />
+
+              {/* 6 Multi-Lane Copper Bus Bundles */}
               {TRACE_CONFIGS.map((trace) => {
+                const visual = DOMAIN_VISUALS[trace.id] ?? DOMAIN_VISUALS.programming;
                 const isSelected = isNodeHighlighted(trace.id);
                 const isAll = activeDomain === null && !trimmedQuery;
-                const isLit = isSelected || isAll;
 
                 return (
                   <g key={trace.id}>
+                    {/* Parallel Outer Copper Bus Rails */}
                     <path
-                      d={trace.path}
+                      d={trace.railTop}
                       fill="none"
-                      stroke="var(--border-line)"
-                      strokeWidth="2.5"
+                      stroke={isSelected ? visual.accent : 'var(--border-line)'}
+                      strokeOpacity={isSelected ? 0.55 : 0.7}
+                      strokeWidth="1.25"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                    <path
+                      d={trace.railBottom}
+                      fill="none"
+                      stroke={isSelected ? visual.accent : 'var(--border-line)'}
+                      strokeOpacity={isSelected ? 0.55 : 0.7}
+                      strokeWidth="1.25"
                       strokeLinecap="round"
                       strokeLinejoin="round"
                     />
 
+                    {/* Main Center Copper Trace */}
+                    <path
+                      d={trace.mainPath}
+                      fill="none"
+                      stroke="var(--border-line)"
+                      strokeWidth="2.8"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+
+                    {/* Lit Copper Signal Overlay */}
                     <motion.path
-                      d={trace.path}
+                      d={trace.mainPath}
                       pathLength={1}
                       fill="none"
-                      stroke={isSelected ? 'var(--accent-primary)' : 'var(--accent-secondary)'}
-                      strokeWidth={isSelected ? 3 : 2}
+                      stroke={visual.accent}
+                      strokeWidth={isSelected ? 3.2 : 2}
                       strokeLinecap="round"
                       strokeLinejoin="round"
                       strokeDasharray="1"
                       initial={false}
                       animate={{
-                        strokeDashoffset: isLit ? 0 : 1,
-                        opacity: isSelected ? 1 : isAll ? 0.45 : 0,
+                        strokeDashoffset: isSelected || isAll ? 0 : 1,
+                        opacity: isSelected ? 1 : isAll ? 0.42 : 0.08,
                       }}
-                      transition={{ duration: 0.45, ease: 'easeInOut' }}
+                      transition={{ duration: 0.4, ease: 'easeInOut' }}
                     />
 
-                    {isSelected && !shouldReduceMotion && (
+                    {/* High-Speed Signal Pulse along Active Bus */}
+                    {(isSelected || (isAll && !shouldReduceMotion)) && !shouldReduceMotion && (
                       <motion.path
-                        d={trace.path}
+                        d={trace.mainPath}
                         fill="none"
-                        stroke="var(--accent-secondary)"
-                        strokeWidth="3.5"
+                        stroke={isSelected ? '#FFFFFF' : visual.accent}
+                        strokeOpacity={isSelected ? 0.9 : 0.65}
+                        strokeWidth={isSelected ? 3.2 : 2.2}
                         strokeLinecap="round"
-                        strokeDasharray="10 34"
+                        strokeDasharray={isSelected ? '12 36' : '6 64'}
                         initial={{ strokeDashoffset: 0 }}
-                        animate={{ strokeDashoffset: -88 }}
+                        animate={{ strokeDashoffset: trace.side === 'left' ? -96 : 96 }}
                         transition={{
                           repeat: Infinity,
-                          duration: 1.6,
+                          duration: isSelected ? 1.2 : 2.8,
                           ease: 'linear',
                         }}
                       />
                     )}
 
+                    {/* Gold Through-Hole Via */}
                     <circle
                       cx={trace.via.x}
                       cy={trace.via.y}
-                      r={isSelected ? 5 : 3.5}
+                      r={isSelected ? 5.5 : 4}
                       fill="var(--bg-surface)"
-                      stroke={
-                        isSelected
-                          ? 'var(--accent-primary)'
-                          : isAll
-                            ? 'var(--accent-secondary)'
-                            : 'var(--border-line)'
-                      }
+                      stroke={isSelected ? visual.accent : '#D97706'}
+                      strokeOpacity={isSelected ? 1 : 0.65}
                       strokeWidth="2"
+                    />
+
+                    {/* IC Solder Pad */}
+                    <circle
+                      cx={trace.pad.x}
+                      cy={trace.pad.y}
+                      r="3"
+                      fill={isSelected ? visual.accent : 'var(--border-line)'}
                     />
                   </g>
                 );
               })}
             </svg>
 
-            <div className="absolute inset-y-0 left-0 flex w-[25%] flex-col justify-between py-6 pl-5">
-              {leftSkills.map((group) => renderDesktopNodeButton(group, 'left'))}
+            {/* Left 3 IC Domain Sockets */}
+            <div className="absolute inset-y-0 left-0 flex w-[25.5%] flex-col justify-between py-6 pl-6">
+              {leftSkills.map((group, idx) =>
+                renderDesktopIcSocket(group, 'left', String(idx + 1).padStart(2, '0')),
+              )}
             </div>
 
+            {/* CENTRAL SILICON CPU SOCKET (QFN-48 Metallic Package) */}
             <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
-              <button
-                type="button"
-                onClick={handleResetAll}
-                aria-pressed={activeDomain === null && !trimmedQuery}
-                className={`group flex w-40 flex-col items-center justify-center rounded-xl border-2 px-4 py-4 text-center transition-all ${
-                  activeDomain === null && !trimmedQuery
-                    ? 'border-status bg-canvas shadow-[0_0_26px_-8px_var(--accent-secondary)]'
-                    : 'border-line bg-canvas hover:border-signal'
-                }`}
-              >
-                <span
-                  className={`flex h-9 w-9 items-center justify-center rounded-lg border transition-colors ${
-                    activeDomain === null && !trimmedQuery
-                      ? 'border-status/50 bg-status/15 text-status'
-                      : 'border-line bg-surface text-muted group-hover:border-signal/60 group-hover:text-signal'
-                  }`}
+              <div className="relative p-3">
+                {/* Top & Bottom Gull-Wing Metallic Pins */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-7 top-0 flex justify-between"
                 >
-                  <Cpu className="h-4 w-4" />
-                </span>
-                <span className="mt-2 font-mono text-xs font-bold uppercase tracking-wider text-ink">
-                  All Domains
-                </span>
-                <span className="mt-0.5 font-mono text-[10px] text-muted">
-                  {activeDomain === null && !trimmedQuery ? 'ACTIVE · ALL' : 'CLICK TO RESET'}
-                </span>
-              </button>
+                  {Array.from({ length: 10 }).map((_, i) => (
+                    <span
+                      key={i}
+                      className="h-3 w-1.5 rounded-t-[2px] bg-gradient-to-b from-amber-500/80 to-amber-600/40 dark:from-amber-400/80 dark:to-amber-500/30"
+                    />
+                  ))}
+                </div>
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-7 bottom-0 flex justify-between"
+                >
+                  {Array.from({ length: 10 }).map((_, i) => (
+                    <span
+                      key={i}
+                      className="h-3 w-1.5 rounded-b-[2px] bg-gradient-to-t from-amber-500/80 to-amber-600/40 dark:from-amber-400/80 dark:to-amber-500/30"
+                    />
+                  ))}
+                </div>
+                {/* Left & Right Gull-Wing Metallic Pins */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-y-7 left-0 flex flex-col justify-between"
+                >
+                  {Array.from({ length: 8 }).map((_, i) => (
+                    <span
+                      key={i}
+                      className="h-1.5 w-3 rounded-l-[2px] bg-gradient-to-r from-amber-500/80 to-amber-600/40 dark:from-amber-400/80 dark:to-amber-500/30"
+                    />
+                  ))}
+                </div>
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-y-7 right-0 flex flex-col justify-between"
+                >
+                  {Array.from({ length: 8 }).map((_, i) => (
+                    <span
+                      key={i}
+                      className="h-1.5 w-3 rounded-r-[2px] bg-gradient-to-l from-amber-500/80 to-amber-600/40 dark:from-amber-400/80 dark:to-amber-500/30"
+                    />
+                  ))}
+                </div>
+
+                {/* CPU Silicon Substrate + Machined IHS Die Button */}
+                <button
+                  type="button"
+                  onClick={handleResetAll}
+                  aria-pressed={activeDomain === null && !trimmedQuery}
+                  className="group relative flex h-[154px] w-[166px] flex-col items-center justify-center rounded-2xl border-2 border-slate-700/80 bg-gradient-to-br from-slate-800 via-slate-900 to-slate-950 p-3 text-center shadow-2xl transition-transform duration-200 hover:scale-[1.03] active:scale-[0.98] dark:border-slate-600/80"
+                >
+                  {/* Gold Pin-1 Orientation Triangle */}
+                  <span
+                    aria-hidden="true"
+                    className="absolute left-2.5 top-2.5 h-0 w-0 border-r-[8px] border-t-[8px] border-r-transparent border-t-amber-400"
+                  />
+
+                  {/* Machined Inner Integrated Heat Spreader (IHS) */}
+                  <div
+                    className="relative flex h-full w-full flex-col items-center justify-center rounded-xl border border-slate-600/70 bg-gradient-to-br from-slate-700/70 via-slate-800/90 to-slate-900/95 px-3 py-2 shadow-inner"
+                    style={
+                      activeVisual
+                        ? {
+                            borderColor: activeVisual.accent,
+                            boxShadow: `inset 0 0 24px -10px ${activeVisual.accent}`,
+                          }
+                        : undefined
+                    }
+                  >
+                    <Cpu
+                      className="h-5 w-5 transition-colors"
+                      style={{ color: activeVisual?.accent ?? '#38BDF8' }}
+                    />
+                    <span className="mt-1.5 font-mono text-[10px] font-bold tracking-[0.2em] text-slate-300">
+                      BJS-CPE27
+                    </span>
+                    <span className="mt-0.5 text-xs font-extrabold tracking-tight text-white">
+                      {selectedGroup ? selectedGroup.pin : 'ALL DOMAINS'}
+                    </span>
+                    <span className="mt-1.5 rounded-full bg-white/10 px-2 py-0.5 font-mono text-[9px] font-semibold uppercase tracking-wider text-slate-200">
+                      {activeDomain === null && !trimmedQuery ? '6 BUSES LIVE' : 'CLICK RESET'}
+                    </span>
+                  </div>
+                </button>
+              </div>
             </div>
 
-            <div className="absolute inset-y-0 right-0 flex w-[25%] flex-col justify-between py-6 pr-5">
-              {rightSkills.map((group) => renderDesktopNodeButton(group, 'right'))}
+            {/* Right 3 IC Domain Sockets */}
+            <div className="absolute inset-y-0 right-0 flex w-[25.5%] flex-col justify-between py-6 pr-6">
+              {rightSkills.map((group, idx) =>
+                renderDesktopIcSocket(group, 'right', String(idx + 4).padStart(2, '0')),
+              )}
             </div>
           </div>
 
-          {/* Mobile Compact 2-Column Schematic Chip Grid (< md) */}
-          <div className="w-full min-w-0 space-y-2 p-3.5 md:hidden">
-            {/* Slim Full-Width All Domains Pill */}
+          {/* MOBILE MOTHERBOARD CHIP HEADER + 2x3 IC DOMAIN GRID (< md) */}
+          <div className="w-full min-w-0 space-y-3 bg-canvas/55 p-3.5 md:hidden">
             <button
               type="button"
               onClick={handleResetAll}
               aria-pressed={activeDomain === null && !trimmedQuery}
-              className={`flex min-h-[40px] w-full min-w-0 items-center justify-between gap-2 rounded-lg border px-3 py-2 font-mono text-xs transition-all ${
-                activeDomain === null && !trimmedQuery
-                  ? 'border-status bg-status/10 text-status'
-                  : 'border-line bg-canvas text-muted hover:border-signal/60 hover:text-ink'
-              }`}
+              className="flex min-h-[54px] w-full items-center justify-between gap-3 rounded-xl border border-slate-700 bg-gradient-to-r from-slate-900 to-slate-800 px-4 py-3 text-left text-white shadow-md"
             >
-              <span className="inline-flex min-w-0 items-center gap-2 font-bold uppercase tracking-wider">
-                <Cpu className="h-3.5 w-3.5 flex-none" />
-                <span className="truncate">ALL DOMAINS</span>
-              </span>
-              <span className="flex-none rounded border border-current/25 px-1.5 py-0.5 text-[10px]">
-                {projects.length}
+              <div className="flex items-center gap-3">
+                <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-sky-500/20 text-sky-400">
+                  <Cpu className="h-4 w-4" />
+                </span>
+                <div>
+                  <p className="font-mono text-[10px] uppercase tracking-widest text-slate-400">
+                    BJS-CPE27 · SYSTEM HUB
+                  </p>
+                  <p className="text-xs font-bold">
+                    {selectedGroup ? `${selectedGroup.pin} · ${selectedGroup.title}` : 'All 6 Engineering Domains'}
+                  </p>
+                </div>
+              </div>
+              <span className="rounded-full bg-white/10 px-2.5 py-1 font-mono text-[10px] font-semibold">
+                {activeDomain === null && !trimmedQuery ? `${projects.length} BUILDS` : 'RESET'}
               </span>
             </button>
 
-            {/* Compact 2-Column Schematic Domain Grid */}
-            <div className="grid w-full min-w-0 grid-cols-2 gap-2">
-              {skills.map((group) => {
+            <div className="grid w-full min-w-0 grid-cols-2 gap-2.5">
+              {skills.map((group, idx) => {
+                const visual = DOMAIN_VISUALS[group.id] ?? DOMAIN_VISUALS.programming;
+                const Icon = visual.icon;
                 const isActive = activeDomain === group.id;
-                const isSearchHit = Boolean(trimmedQuery && searchMatchedDomainIds.has(group.id));
                 const count = projects.filter((p) => p.skillDomains.includes(group.id)).length;
 
                 return (
@@ -527,27 +814,30 @@ export function CircuitSkills({
                     type="button"
                     onClick={() => handleSelectDomain(group.id)}
                     aria-pressed={isActive}
-                    className={`flex min-h-[58px] w-full min-w-0 flex-col justify-between gap-1 rounded-lg border px-3 py-2.5 text-left transition-all ${
-                      isActive
-                        ? 'border-signal bg-signal/10 text-signal'
-                        : isSearchHit
-                          ? 'border-status bg-status/10 text-status'
-                          : 'border-line bg-canvas text-ink hover:border-signal/60'
+                    style={isActive ? { borderColor: visual.accent } : undefined}
+                    className={`relative flex min-h-[76px] w-full min-w-0 flex-col justify-between gap-2 overflow-hidden rounded-xl border p-3 text-left transition-all ${
+                      isActive ? 'bg-surface shadow-sm' : 'border-line bg-surface/90'
                     }`}
                   >
-                    <div className="flex w-full min-w-0 items-center justify-between gap-1.5">
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute -bottom-1 right-2 z-0 select-none font-sans text-4xl font-extrabold leading-none tracking-tighter text-ink/[0.06] dark:text-ink/[0.09]"
+                    >
+                      {String(idx + 1).padStart(2, '0')}
+                    </span>
+
+                    <div className="relative z-10 flex items-center justify-between gap-2">
                       <span
-                        className={`font-mono text-[10px] uppercase tracking-wider ${
-                          isActive || isSearchHit ? 'text-status' : 'text-muted'
-                        }`}
+                        className="flex h-7 w-7 items-center justify-center rounded-md"
+                        style={{ backgroundColor: visual.softBg, color: visual.accent }}
                       >
-                        {group.pin}
+                        <Icon className="h-3.5 w-3.5" />
                       </span>
-                      <span className="flex-none rounded border border-line bg-surface px-1.5 py-0.5 font-mono text-[10px] leading-none text-muted">
+                      <span className="font-mono text-[10px] tabular-nums text-muted">
                         {count}
                       </span>
                     </div>
-                    <span className="break-words text-xs font-medium leading-tight">
+                    <span className="relative z-10 break-words text-xs font-bold leading-tight text-ink">
                       {group.title}
                     </span>
                   </button>
@@ -556,8 +846,8 @@ export function CircuitSkills({
             </div>
           </div>
 
-          {/* Signal Inspector / Readout Panel */}
-          <div className="w-full min-w-0 border-t border-line bg-canvas/55 p-3.5 sm:p-6">
+          {/* LOWER WORKBENCH: MODULAR IC SKILL CARTRIDGES (LEFT) + VISUAL PROJECT CARTRIDGE DECK (RIGHT) */}
+          <div className="w-full min-w-0 border-t border-line bg-canvas/45 p-4 sm:p-6">
             <AnimatePresence mode="wait">
               <motion.div
                 key={`${activeDomain ?? 'all'}-${trimmedQuery}`}
@@ -565,116 +855,198 @@ export function CircuitSkills({
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -6 }}
                 transition={{ duration: 0.18 }}
-                className="grid w-full min-w-0 gap-5 lg:grid-cols-12 lg:gap-6"
+                className="grid w-full min-w-0 gap-6 lg:grid-cols-12"
               >
-                {/* Left: Interactive Skill Chips */}
+                {/* LEFT (7 cols): Color-Coded Silicon IC Module Banks */}
                 <div className="w-full min-w-0 lg:col-span-7">
-                  <div className="flex w-full min-w-0 flex-wrap items-center justify-between gap-2">
-                    <div className="flex min-w-0 items-center gap-2">
-                      <Sparkles className="h-3.5 w-3.5 flex-none text-signal" />
-                      <h3 className="min-w-0 break-words font-mono text-xs font-semibold uppercase tracking-wider text-ink">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <span className="font-mono text-xs font-bold uppercase tracking-wider text-ink">
                         {selectedGroup
-                          ? `${selectedGroup.pin} // ${selectedGroup.title}`
+                          ? `${selectedGroup.pin} · ${selectedGroup.title} Pinout`
                           : trimmedQuery
-                            ? `Matching Skills for "${searchQuery}"`
-                            : 'All Engineering Skills'}
-                      </h3>
+                            ? `Pinout Matches for "${searchQuery}"`
+                            : 'Silicon Module Pinout (6 IC Banks)'}
+                      </span>
                     </div>
                     {selectedSkill && (
                       <button
                         type="button"
-                        onClick={() => {
-                          setSelectedSkill(null);
-                        }}
-                        className="font-mono text-[11px] text-signal hover:underline"
+                        onClick={() => setSelectedSkill(null)}
+                        className="font-mono text-xs font-medium text-signal hover:underline"
                       >
                         Clear &ldquo;{selectedSkill}&rdquo;
                       </button>
                     )}
                   </div>
 
-                  {inspectorSkills.length > 0 ? (
-                    <div className="mt-3 flex w-full min-w-0 flex-wrap gap-2">
-                      {inspectorSkills.map((entry) => {
-                        const isChipSelected = selectedSkill === entry.name;
+                  {visibleSkillGroups.length > 0 ? (
+                    <div
+                      className={`mt-3.5 grid gap-3 ${
+                        visibleSkillGroups.length === 1 ? 'grid-cols-1' : 'sm:grid-cols-2'
+                      }`}
+                    >
+                      {visibleSkillGroups.map((group) => {
+                        const visual = DOMAIN_VISUALS[group.id] ?? DOMAIN_VISUALS.programming;
+                        const Icon = visual.icon;
+
                         return (
-                          <button
-                            key={`${entry.domainId}-${entry.name}`}
-                            type="button"
-                            onClick={() => handleSelectSkillChip(entry.name, entry.domainId)}
-                            aria-pressed={isChipSelected}
-                            className={`inline-flex max-w-full min-h-[34px] items-center gap-1.5 whitespace-normal break-words rounded-md border px-2.5 py-1.5 text-left font-mono text-xs leading-snug transition-all sm:min-h-[36px] sm:px-3 ${
-                              isChipSelected
-                                ? 'border-signal bg-signal font-semibold text-slate-950 shadow-sm'
-                                : 'border-line bg-surface text-ink hover:border-signal/60 hover:text-signal'
-                            }`}
+                          <div
+                            key={group.id}
+                            className="relative overflow-hidden rounded-xl border border-line bg-surface p-3.5 shadow-sm"
                           >
-                            <span className="break-words">{entry.name}</span>
-                            {!selectedGroup && (
-                              <span
-                                className={`hidden flex-none text-[10px] sm:inline ${
-                                  isChipSelected ? 'text-slate-900/75' : 'text-muted'
-                                }`}
+                            {/* Subtle Color Bus Header inside Each IC Bank */}
+                            <div className="flex items-center justify-between gap-2 border-b border-line/80 pb-2.5">
+                              <button
+                                type="button"
+                                onClick={() => handleSelectDomain(group.id)}
+                                className="flex min-w-0 items-center gap-2 text-left transition-opacity hover:opacity-80"
                               >
-                                {entry.pin}
+                                <span
+                                  className="flex h-6 w-6 flex-none items-center justify-center rounded-md"
+                                  style={{ backgroundColor: visual.softBg, color: visual.accent }}
+                                >
+                                  <Icon className="h-3.5 w-3.5" />
+                                </span>
+                                <span className="truncate text-xs font-bold text-ink">
+                                  {group.title}
+                                </span>
+                              </button>
+                              <span
+                                className="flex-none font-mono text-[10px] font-bold uppercase tracking-wider"
+                                style={{ color: visual.accent }}
+                              >
+                                {group.pin}
                               </span>
-                            )}
-                          </button>
+                            </div>
+
+                            {/* Tactile Silicon Pin Chips */}
+                            <div className="mt-3 flex flex-wrap gap-1.5">
+                              {group.items.map((skillName) => {
+                                const isChipSelected = selectedSkill === skillName;
+                                return (
+                                  <button
+                                    key={`${group.id}-${skillName}`}
+                                    type="button"
+                                    onClick={() => handleSelectSkillChip(skillName, group.id)}
+                                    aria-pressed={isChipSelected}
+                                    style={
+                                      isChipSelected
+                                        ? {
+                                            backgroundColor: visual.accent,
+                                            borderColor: visual.accent,
+                                          }
+                                        : undefined
+                                    }
+                                    className={`inline-flex min-h-[32px] items-center gap-1.5 rounded-lg border px-2.5 py-1 font-mono text-[11px] font-medium transition-all hover:-translate-y-0.5 ${
+                                      isChipSelected
+                                        ? 'text-white shadow-sm'
+                                        : 'border-line bg-canvas/90 text-ink hover:border-ink/35'
+                                    }`}
+                                  >
+                                    <span
+                                      aria-hidden="true"
+                                      className="h-1.5 w-1.5 rounded-[1px]"
+                                      style={{
+                                        backgroundColor: isChipSelected ? '#FFFFFF' : visual.accent,
+                                      }}
+                                    />
+                                    <span>{skillName}</span>
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          </div>
                         );
                       })}
                     </div>
                   ) : (
-                    <p className="mt-3 rounded-lg border border-line bg-surface px-3.5 py-3 font-mono text-xs text-muted">
-                      No skill chips matched &ldquo;{searchQuery}&rdquo;. Try Python, React, YOLOv8,
+                    <p className="mt-3.5 rounded-xl border border-line bg-surface px-4 py-4 font-mono text-xs text-muted">
+                      No pins matched &ldquo;{searchQuery}&rdquo;. Try Python, React, YOLOv8,
                       Arduino, PostgreSQL, or AWS.
                     </p>
                   )}
                 </div>
 
-                {/* Right: Live Matching Projects Quick-Action Drawer */}
+                {/* RIGHT (5 cols): Visual Project Cartridge Deck with Thumbnails & Key Specs */}
                 <div className="w-full min-w-0 border-t border-line pt-5 lg:col-span-5 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0">
-                  <div className="flex w-full min-w-0 items-center justify-between gap-2">
-                    <h3 className="font-mono text-xs font-semibold uppercase tracking-wider text-signal">
-                      Matching Projects ({inspectorProjects.length})
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="font-mono text-xs font-bold uppercase tracking-wider text-signal">
+                      Connected Builds ({inspectorProjects.length})
                     </h3>
                     <a
                       href="#projects"
                       className="inline-flex flex-none items-center gap-1 font-mono text-[11px] text-muted transition-colors hover:text-signal"
                     >
-                      View grid
+                      All projects
                       <ArrowDown className="h-3 w-3" />
                     </a>
                   </div>
 
                   {inspectorProjects.length > 0 ? (
-                    <div className="mt-3 w-full min-w-0 space-y-2">
-                      {inspectorProjects.map((project) => (
-                        <button
-                          key={project.id}
-                          type="button"
-                          onClick={() => onOpenProject(project)}
-                          className="group flex min-h-[48px] w-full min-w-0 items-center justify-between gap-3 rounded-lg border border-line bg-surface px-3 py-2.5 text-left transition-colors hover:border-signal/60 hover:bg-surface-elevated sm:px-3.5"
-                        >
-                          <div className="min-w-0 flex-1">
-                            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 font-mono text-[10px] text-muted">
-                              <span className="flex-none text-signal">{project.code}</span>
-                              <span>·</span>
-                              <span className="break-words">{project.category}</span>
+                    <div className="mt-3.5 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+                      {inspectorProjects.map((project) => {
+                        const thumb = project.galleries?.[0]?.images?.[0];
+                        const pVisual = getProjectTheme(project);
+
+                        return (
+                          <button
+                            key={project.id}
+                            type="button"
+                            onClick={() => onOpenProject(project)}
+                            className="group relative flex flex-col overflow-hidden rounded-xl border border-line bg-surface text-left shadow-sm transition-all duration-200 hover:-translate-y-1 hover:border-signal/60 hover:shadow-md"
+                          >
+                            {/* Visual Thumbnail Header */}
+                            <div className="relative aspect-[16/9] w-full overflow-hidden bg-canvas">
+                              {thumb ? (
+                                <SmoothImage
+                                  src={thumb.src}
+                                  alt={thumb.alt}
+                                  loading="lazy"
+                                  decoding="async"
+                                  wrapperClassName="h-full w-full"
+                                  className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                                />
+                              ) : (
+                                <div className="flex h-full w-full items-center justify-center font-mono text-xs text-muted">
+                                  {project.code}
+                                </div>
+                              )}
+                              <div
+                                aria-hidden="true"
+                                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/20 to-transparent"
+                              />
+                              <div className="absolute inset-x-2.5 bottom-2 flex items-end justify-between gap-2">
+                                <span className="font-mono text-[10px] font-bold tracking-wider text-white/90">
+                                  {project.code}
+                                </span>
+                                <span className="truncate rounded-full bg-slate-950/75 px-2 py-0.5 font-mono text-[10px] font-semibold tabular-nums text-white backdrop-blur-sm">
+                                  {pVisual.headlineMetric.value}
+                                </span>
+                              </div>
                             </div>
-                            <p className="mt-0.5 whitespace-normal break-words text-xs font-semibold leading-snug text-ink group-hover:text-signal">
-                              {project.title}
-                            </p>
-                          </div>
-                          <span className="inline-flex flex-none items-center gap-1 font-mono text-[11px] text-muted transition-colors group-hover:text-signal">
-                            <span className="hidden sm:inline">Inspect</span>
-                            <ArrowUpRight className="h-3.5 w-3.5" />
-                          </span>
-                        </button>
-                      ))}
+
+                            {/* Compact Cartridge Footer */}
+                            <div className="flex flex-1 items-center justify-between gap-2 px-3 py-2.5">
+                              <div className="min-w-0">
+                                <p className="truncate text-xs font-bold text-ink group-hover:text-signal">
+                                  {pVisual.shortTitle}
+                                </p>
+                                <p className="truncate font-mono text-[10px] text-muted">
+                                  {project.category}
+                                </p>
+                              </div>
+                              <span className="inline-flex h-7 w-7 flex-none items-center justify-center rounded-full border border-line bg-canvas text-ink transition-colors group-hover:border-signal group-hover:bg-signal group-hover:text-white dark:group-hover:text-slate-950">
+                                <ArrowUpRight className="h-3.5 w-3.5" />
+                              </span>
+                            </div>
+                          </button>
+                        );
+                      })}
                     </div>
                   ) : (
-                    <p className="mt-3 rounded-lg border border-line bg-surface px-3.5 py-3 font-mono text-xs text-muted">
-                      No direct project entries tagged for this specific term yet.
+                    <p className="mt-3.5 rounded-xl border border-line bg-surface px-4 py-4 font-mono text-xs text-muted">
+                      No direct builds tagged for this pin yet.
                     </p>
                   )}
                 </div>

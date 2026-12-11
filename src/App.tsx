@@ -5,6 +5,7 @@ import { CircuitSkills } from './components/CircuitSkills';
 import { CommandPalette } from './components/CommandPalette';
 import { Credentials } from './components/Credentials';
 import { CustomCursor } from './components/CustomCursor';
+import { EngineeringManifesto, TechMarquee } from './components/EditorialBands';
 import { Footer } from './components/Footer';
 import { Hero } from './components/Hero';
 import { ImageLightbox, type LightboxImage } from './components/ImageLightbox';
@@ -29,7 +30,7 @@ export function App() {
     setLightbox({ images, index: startIndex });
   }, []);
 
-  const handleOpenProjectFromSkills = useCallback((project: Project) => {
+  const handleOpenProject = useCallback((project: Project) => {
     setSelectedProject(project);
   }, []);
 
@@ -60,11 +61,12 @@ export function App() {
         />
 
         <main id="main-content">
-          <Hero />
+          <Hero theme={theme} onOpenProject={handleOpenProject} />
+          <TechMarquee />
           <CircuitSkills
             activeDomain={activeDomain}
             onSelectDomain={setActiveDomain}
-            onOpenProject={handleOpenProjectFromSkills}
+            onOpenProject={handleOpenProject}
           />
           <ProjectGrid
             activeDomain={activeDomain}
@@ -73,10 +75,11 @@ export function App() {
             onSelectProject={setSelectedProject}
             onOpenLightbox={handleOpenLightbox}
           />
+          <EngineeringManifesto />
           <Credentials onOpenLightbox={handleOpenLightbox} />
         </main>
 
-        <Footer />
+        <Footer onOpenProject={handleOpenProject} />
 
         <BackToTop hidden={commandOpen || Boolean(selectedProject) || Boolean(lightbox)} />
 

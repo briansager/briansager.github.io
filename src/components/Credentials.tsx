@@ -64,11 +64,14 @@ export function Credentials({ onOpenLightbox }: CredentialsProps) {
         <div>
           <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
             <div>
-              <p className="font-mono text-xs uppercase tracking-widest text-signal">
-                03 // Academic &amp; Professional Record
+              <p className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-[0.18em] text-signal">
+                <span>03</span>
+                <span className="kda-diamond" aria-hidden="true" />
+                <span>Academic &amp; Professional Record</span>
               </p>
-              <h2 className="mt-1 text-2xl font-bold tracking-tight text-ink sm:text-3xl">
-                Education &amp; Credentials
+              <h2 className="mt-2 font-sans text-3xl font-extrabold uppercase tracking-tight text-ink sm:text-4xl lg:text-[2.6rem]">
+                Education &amp;{' '}
+                <span className="text-stroke-ink">Credentials</span>
               </h2>
             </div>
             <p className="font-mono text-xs text-muted">
@@ -81,21 +84,27 @@ export function Credentials({ onOpenLightbox }: CredentialsProps) {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 'some' }}
             transition={{ duration: 0.45, ease: 'easeOut' }}
-            className="mt-8 grid gap-8 rounded-xl border border-line bg-surface p-6 sm:p-8 lg:grid-cols-12 lg:items-center"
+            className="relative mt-8 grid gap-8 overflow-hidden rounded-2xl border border-line bg-surface p-6 sm:p-8 lg:grid-cols-12 lg:items-center"
           >
+            <div
+              aria-hidden="true"
+              className="kda-prism-line pointer-events-none absolute inset-x-0 top-0 h-[2px] opacity-85"
+            />
             <div className="lg:col-span-6">
-              <div className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-signal">
+              <div className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-signal">
                 <GraduationCap className="h-4 w-4" />
                 Education
               </div>
-              <h3 className="mt-2 text-2xl font-bold text-ink">{education.degree}</h3>
-              <p className="mt-1 text-sm text-ink">{education.institution}</p>
+              <h3 className="mt-2 font-sans text-2xl font-extrabold uppercase tracking-tight text-ink">
+                {education.degree}
+              </h3>
+              <p className="mt-1 text-sm font-medium text-ink">{education.institution}</p>
               <p className="mt-0.5 font-mono text-xs text-muted">{education.expectedGraduation}</p>
 
               <ul className="mt-5 space-y-2.5 text-sm text-muted">
                 {education.highlights.map((item) => (
                   <li key={item} className="flex gap-2.5">
-                    <span className="mt-2 h-1.5 w-1.5 flex-none rounded-full bg-status" />
+                    <span className="mt-2 h-1.5 w-1.5 flex-none rotate-45 rounded-[1px] bg-status" />
                     <span>{item}</span>
                   </li>
                 ))}
@@ -164,9 +173,9 @@ export function Credentials({ onOpenLightbox }: CredentialsProps) {
                     role="tab"
                     aria-selected={isActive}
                     onClick={() => setActiveCertCategory(category)}
-                    className={`relative rounded-md border px-2.5 py-1 font-mono text-xs transition-colors ${
+                    className={`relative rounded-full border px-3 py-1 font-mono text-xs transition-colors ${
                       isActive
-                        ? 'border-signal text-slate-950'
+                        ? 'border-signal text-white dark:text-slate-950'
                         : 'border-line bg-surface text-muted hover:border-signal/60 hover:text-ink'
                     }`}
                   >
@@ -174,11 +183,11 @@ export function Credentials({ onOpenLightbox }: CredentialsProps) {
                       <motion.span
                         layoutId="certFilterPill"
                         transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                        className="absolute inset-0 rounded-[5px] bg-signal"
+                        className="absolute inset-0 rounded-full bg-signal"
                       />
                     )}
                     <span className="relative z-10 font-medium">
-                      {category} <span className="opacity-70">({count})</span>
+                      {category} <span className="opacity-75">({count})</span>
                     </span>
                   </button>
                 );
@@ -340,7 +349,7 @@ export function Credentials({ onOpenLightbox }: CredentialsProps) {
                     <ul className="mt-2 space-y-1.5 text-sm text-muted">
                       {item.subItems.map((sub) => (
                         <li key={sub} className="flex gap-2">
-                          <span className="mt-2 h-1.5 w-1.5 flex-none rounded-full bg-signal/70" />
+                          <span className="mt-2 h-1.5 w-1.5 flex-none rotate-45 rounded-[1px] bg-signal/80" />
                           <span>{sub}</span>
                         </li>
                       ))}

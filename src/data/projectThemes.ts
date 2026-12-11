@@ -1,0 +1,217 @@
+import type { Project, ProjectMetric } from './portfolio';
+
+export interface ProjectVisualTheme {
+  shortTitle: string;
+  punchySubtitle: string;
+  accentLight: string;
+  accentDark: string;
+  accentSoftLight: string;
+  accentSoftDark: string;
+  heroBgLight: string;
+  heroBgDark: string;
+  cardTintLight: string;
+  cardTintDark: string;
+  headlineMetric: ProjectMetric;
+  quickMetrics: ProjectMetric[];
+}
+
+export const PROJECT_THEMES: Record<string, ProjectVisualTheme> = {
+  verde: {
+    shortTitle: 'VERDE',
+    punchySubtitle: 'EDGE AI HYDROPONICS & SENSOR-VISION FUSION',
+    accentLight: '#059669',
+    accentDark: '#10B981',
+    accentSoftLight: 'rgba(5, 150, 105, 0.12)',
+    accentSoftDark: 'rgba(16, 185, 129, 0.16)',
+    heroBgLight:
+      'radial-gradient(ellipse 85% 75% at 50% 42%, rgba(16, 185, 129, 0.16) 0%, rgba(236, 253, 245, 0.72) 48%, rgba(248, 250, 252, 0.96) 100%)',
+    heroBgDark:
+      'radial-gradient(ellipse 85% 75% at 50% 42%, rgba(16, 185, 129, 0.22) 0%, rgba(6, 36, 28, 0.62) 48%, rgba(11, 15, 20, 0.98) 100%)',
+    cardTintLight: 'rgba(5, 150, 105, 0.06)',
+    cardTintDark: 'rgba(16, 185, 129, 0.08)',
+    headlineMetric: { value: '96.67%', label: 'YOLOv8 mAP@0.5' },
+    quickMetrics: [
+      { value: '96.67%', label: 'YOLOv8 mAP@0.5' },
+      { value: '4.9 sec', label: 'Max Response' },
+      { value: '20 / 20', label: 'Verified States' },
+      { value: '2,200', label: 'Training Images' },
+    ],
+  },
+  'ro-water-control': {
+    shortTitle: 'RO Water Control',
+    punchySubtitle: 'AUTONOMOUS CLOSED-LOOP pH & TDS CONTROLLER',
+    accentLight: '#0284C7',
+    accentDark: '#38BDF8',
+    accentSoftLight: 'rgba(2, 132, 199, 0.12)',
+    accentSoftDark: 'rgba(56, 189, 248, 0.16)',
+    heroBgLight:
+      'radial-gradient(ellipse 85% 75% at 50% 42%, rgba(2, 132, 199, 0.15) 0%, rgba(240, 249, 255, 0.78) 48%, rgba(248, 250, 252, 0.96) 100%)',
+    heroBgDark:
+      'radial-gradient(ellipse 85% 75% at 50% 42%, rgba(56, 189, 248, 0.2) 0%, rgba(12, 34, 52, 0.62) 48%, rgba(11, 15, 20, 0.98) 100%)',
+    cardTintLight: 'rgba(2, 132, 199, 0.06)',
+    cardTintDark: 'rgba(56, 189, 248, 0.08)',
+    headlineMetric: { value: '7 / 7', label: 'Control Objectives' },
+    quickMetrics: [
+      { value: 'pH + TDS', label: 'Dual-Loop Sense' },
+      { value: '7 / 7', label: 'Objectives Met' },
+      { value: 'Arduino', label: 'Closed-Loop MCU' },
+      { value: 'I2C LCD', label: 'Live Readout' },
+    ],
+  },
+  'index-0-map': {
+    shortTitle: 'Index 0 Map',
+    punchySubtitle: 'RELATIONAL CAMPUS SERVICES & LEAFLET GIS',
+    accentLight: '#B45309',
+    accentDark: '#F59E0B',
+    accentSoftLight: 'rgba(180, 83, 9, 0.12)',
+    accentSoftDark: 'rgba(245, 158, 11, 0.16)',
+    heroBgLight:
+      'radial-gradient(ellipse 85% 75% at 50% 42%, rgba(245, 158, 11, 0.16) 0%, rgba(255, 251, 235, 0.78) 48%, rgba(248, 250, 252, 0.96) 100%)',
+    heroBgDark:
+      'radial-gradient(ellipse 85% 75% at 50% 42%, rgba(245, 158, 11, 0.2) 0%, rgba(45, 30, 10, 0.58) 48%, rgba(11, 15, 20, 0.98) 100%)',
+    cardTintLight: 'rgba(217, 119, 6, 0.06)',
+    cardTintDark: 'rgba(245, 158, 11, 0.08)',
+    headlineMetric: { value: 'SQL + GIS', label: 'PostgreSQL · Leaflet' },
+    quickMetrics: [
+      { value: 'PostgreSQL', label: 'Relational Schema' },
+      { value: 'Leaflet', label: 'Interactive Map' },
+      { value: 'Flask', label: 'Python API' },
+      { value: 'Full QA', label: 'Validated Flows' },
+    ],
+  },
+  'solaris-nexus': {
+    shortTitle: 'Solaris Nexus',
+    punchySubtitle: 'ON-DEVICE OCR & WEIGHTED BUILD SCORER',
+    accentLight: '#7C3AED',
+    accentDark: '#A78BFA',
+    accentSoftLight: 'rgba(124, 58, 237, 0.12)',
+    accentSoftDark: 'rgba(167, 139, 250, 0.16)',
+    heroBgLight:
+      'radial-gradient(ellipse 85% 75% at 50% 42%, rgba(124, 58, 237, 0.14) 0%, rgba(245, 243, 255, 0.78) 48%, rgba(248, 250, 252, 0.96) 100%)',
+    heroBgDark:
+      'radial-gradient(ellipse 85% 75% at 50% 42%, rgba(139, 92, 246, 0.22) 0%, rgba(33, 20, 58, 0.6) 48%, rgba(11, 15, 20, 0.98) 100%)',
+    cardTintLight: 'rgba(124, 58, 237, 0.06)',
+    cardTintDark: 'rgba(167, 139, 250, 0.08)',
+    headlineMetric: { value: 'Client OCR', label: 'Zero Server Upload' },
+    quickMetrics: [
+      { value: 'S – D', label: 'Build Grading' },
+      { value: '5-Echo', label: 'Stat Weights' },
+      { value: 'Tesseract', label: 'In-Browser OCR' },
+      { value: '0 Server', label: 'Client-Side Parse' },
+    ],
+  },
+  chorusglyph: {
+    shortTitle: 'ChorusGlyph',
+    punchySubtitle: 'MULTILINGUAL LYRIC SYNC & CHROME EXTENSION',
+    accentLight: '#BE185D',
+    accentDark: '#F472B6',
+    accentSoftLight: 'rgba(190, 24, 93, 0.11)',
+    accentSoftDark: 'rgba(244, 114, 182, 0.16)',
+    heroBgLight:
+      'radial-gradient(ellipse 85% 75% at 50% 42%, rgba(236, 72, 153, 0.13) 0%, rgba(253, 242, 248, 0.78) 48%, rgba(248, 250, 252, 0.96) 100%)',
+    heroBgDark:
+      'radial-gradient(ellipse 85% 75% at 50% 42%, rgba(236, 72, 153, 0.2) 0%, rgba(50, 16, 36, 0.58) 48%, rgba(11, 15, 20, 0.98) 100%)',
+    cardTintLight: 'rgba(219, 39, 119, 0.06)',
+    cardTintDark: 'rgba(244, 114, 182, 0.08)',
+    headlineMetric: { value: '318 Tests', label: 'Passing Suite' },
+    quickMetrics: [
+      { value: '318', label: 'Passing Tests' },
+      { value: '4 Scripts', label: 'JP · ZH · KO · TH' },
+      { value: 'MV3 Ext', label: 'YouTube Sync' },
+      { value: 'IndexedDB', label: 'Offline Cache' },
+    ],
+  },
+  murmuration: {
+    shortTitle: 'Murmuration',
+    punchySubtitle: '60 FPS FLOW-FIELD & POLYPHONIC WEB AUDIO SYNTH',
+    accentLight: '#4F46E5',
+    accentDark: '#818CF8',
+    accentSoftLight: 'rgba(79, 70, 229, 0.12)',
+    accentSoftDark: 'rgba(129, 140, 248, 0.16)',
+    heroBgLight:
+      'radial-gradient(ellipse 85% 75% at 50% 42%, rgba(79, 70, 229, 0.15) 0%, rgba(238, 242, 255, 0.78) 48%, rgba(248, 250, 252, 0.96) 100%)',
+    heroBgDark:
+      'radial-gradient(ellipse 85% 75% at 50% 42%, rgba(99, 102, 241, 0.24) 0%, rgba(22, 24, 62, 0.62) 48%, rgba(11, 15, 20, 0.98) 100%)',
+    cardTintLight: 'rgba(79, 70, 229, 0.06)',
+    cardTintDark: 'rgba(129, 140, 248, 0.08)',
+    headlineMetric: { value: '60 FPS', label: 'Curl-Noise Engine' },
+    quickMetrics: [
+      { value: '60 FPS', label: 'Canvas Engine' },
+      { value: '5 Modes', label: 'Physics Fields' },
+      { value: 'Web Audio', label: 'Polyphonic Synth' },
+      { value: '.webm', label: '1-Click Capture' },
+    ],
+  },
+  synack: {
+    shortTitle: 'SynAck',
+    punchySubtitle: 'INTERACTIVE PACKET TELEMETRY & OUTAGE FORENSICS',
+    accentLight: '#0891B2',
+    accentDark: '#22D3EE',
+    accentSoftLight: 'rgba(8, 145, 178, 0.12)',
+    accentSoftDark: 'rgba(34, 211, 238, 0.16)',
+    heroBgLight:
+      'radial-gradient(ellipse 85% 75% at 50% 42%, rgba(6, 182, 212, 0.15) 0%, rgba(236, 254, 255, 0.78) 48%, rgba(248, 250, 252, 0.96) 100%)',
+    heroBgDark:
+      'radial-gradient(ellipse 85% 75% at 50% 42%, rgba(34, 211, 238, 0.22) 0%, rgba(8, 40, 52, 0.62) 48%, rgba(11, 15, 20, 0.98) 100%)',
+    cardTintLight: 'rgba(8, 145, 178, 0.06)',
+    cardTintDark: 'rgba(34, 211, 238, 0.08)',
+    headlineMetric: { value: '39 Protocols', label: 'L2 – L7 Simulated' },
+    quickMetrics: [
+      { value: '39', label: 'Protocols' },
+      { value: 'L2 – L7', label: 'Packet X-Ray' },
+      { value: '5 Cases', label: 'Outage Forensics' },
+      { value: '50 Langs', label: 'i18n + RTL' },
+    ],
+  },
+  inkblade: {
+    shortTitle: 'InkBlade',
+    punchySubtitle: '3D MURIM OPEN-WORLD ENGINE & POSTURE COMBAT AI',
+    accentLight: '#DC2626',
+    accentDark: '#F87171',
+    accentSoftLight: 'rgba(220, 38, 38, 0.11)',
+    accentSoftDark: 'rgba(248, 113, 113, 0.16)',
+    heroBgLight:
+      'radial-gradient(ellipse 85% 75% at 50% 42%, rgba(220, 38, 38, 0.13) 0%, rgba(254, 242, 242, 0.76) 48%, rgba(248, 250, 252, 0.96) 100%)',
+    heroBgDark:
+      'radial-gradient(ellipse 85% 75% at 50% 42%, rgba(239, 68, 68, 0.22) 0%, rgba(50, 14, 18, 0.6) 48%, rgba(11, 15, 20, 0.98) 100%)',
+    cardTintLight: 'rgba(220, 38, 38, 0.06)',
+    cardTintDark: 'rgba(248, 113, 113, 0.08)',
+    headlineMetric: { value: '10K × 10K', label: 'Open-World Engine' },
+    quickMetrics: [
+      { value: '10K × 10K', label: 'Open World' },
+      { value: '60 FPS', label: '280m LOD Cull' },
+      { value: '10 Bosses', label: '50 Archetypes' },
+      { value: '300+', label: 'GPU-Instanced' },
+    ],
+  },
+};
+
+export function getProjectTheme(project: Project): ProjectVisualTheme {
+  return (
+    PROJECT_THEMES[project.id] ?? {
+      shortTitle: project.title,
+      punchySubtitle: (project.subtitle ?? project.category).toUpperCase(),
+      accentLight: '#0284C7',
+      accentDark: '#38BDF8',
+      accentSoftLight: 'rgba(2, 132, 199, 0.12)',
+      accentSoftDark: 'rgba(56, 189, 248, 0.16)',
+      heroBgLight:
+        'radial-gradient(ellipse 85% 75% at 50% 42%, rgba(2, 132, 199, 0.14) 0%, rgba(248, 250, 252, 0.96) 100%)',
+      heroBgDark:
+        'radial-gradient(ellipse 85% 75% at 50% 42%, rgba(56, 189, 248, 0.18) 0%, rgba(11, 15, 20, 0.98) 100%)',
+      cardTintLight: 'rgba(2, 132, 199, 0.06)',
+      cardTintDark: 'rgba(56, 189, 248, 0.08)',
+      headlineMetric: project.metrics?.[0] ?? {
+        value: `${project.stack.length}`,
+        label: 'Core Technologies',
+      },
+      quickMetrics:
+        project.metrics?.slice(0, 4) ?? [
+          { value: project.code, label: 'Project ID' },
+          { value: `${project.stack.length}`, label: 'Technologies' },
+          { value: `${project.highlights.length}`, label: 'Key Deliverables' },
+          { value: project.category.split(' ')[0], label: 'Domain' },
+        ],
+    }
+  );
+}

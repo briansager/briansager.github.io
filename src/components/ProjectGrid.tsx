@@ -18,6 +18,7 @@ import {
   useTransform,
 } from 'framer-motion';
 import {
+  ArrowDown,
   ArrowRight,
   ArrowUpRight,
   ChevronLeft,
@@ -25,10 +26,14 @@ import {
   ExternalLink,
   Github,
   Layers,
+  LayoutGrid,
   Maximize2,
+  MoveHorizontal,
+  Plus,
   X,
 } from 'lucide-react';
 import { portfolioData, type Project, type ProjectImage } from '../data/portfolio';
+import { getProjectTheme } from '../data/projectThemes';
 import { useScrollLock } from '../hooks/useScrollLock';
 import type { LightboxImage } from './ImageLightbox';
 import { MissingImagePlaceholder, SmoothImage } from './SmoothImage';
@@ -60,9 +65,13 @@ const FeaturedProjectCard = forwardRef<
   HTMLElement,
   {
     project: Project;
+    indexLabel: string;
     onSelect: (project: Project) => void;
+    onQuickPreview: (project: Project) => void;
   }
->(function FeaturedProjectCard({ project, onSelect }, ref) {
+>(function FeaturedProjectCard({ project, indexLabel, onSelect, onQuickPreview }, ref) {
+  const visual = getProjectTheme(project);
+
   return (
     <motion.article
       ref={ref}
@@ -78,53 +87,48 @@ const FeaturedProjectCard = forwardRef<
       tabIndex={0}
       data-cursor="inspect"
       aria-label={`Inspect ${project.title}`}
-      className="spotlight-card group cursor-pointer overflow-hidden rounded-xl border border-line bg-surface transition-colors hover:border-signal/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal"
+      className="spotlight-card group relative cursor-pointer overflow-hidden rounded-2xl border border-line bg-surface shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:border-signal/50 hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal"
     >
+      {/* Bold Low-Opacity Editorial Background Index Number */}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute right-5 top-3 z-0 select-none font-sans text-7xl font-extrabold leading-none tracking-tighter text-ink/[0.06] transition-transform duration-300 group-hover:scale-105 dark:text-ink/[0.08] sm:right-7 sm:top-4 sm:text-9xl"
+      >
+        {indexLabel}
+      </span>
+
       <div className="relative z-10">
         <div className="border-b border-line p-6 sm:p-8">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2.5 font-mono text-xs uppercase tracking-wider text-signal">
-              <span>{project.code}</span>
+              <span className="font-bold">{project.code}</span>
               <span className="text-line">/</span>
               <span>{project.subtitle ?? project.category}</span>
             </div>
-            <div className="flex items-center gap-2">
-              {project.period && (
-                <span className="rounded border border-line bg-canvas px-2 py-0.5 font-mono text-xs text-muted">
-                  {project.period}
-                </span>
-              )}
-              <span className="inline-flex items-center gap-1 rounded border border-signal/30 bg-signal/10 px-2 py-0.5 font-mono text-[11px] font-medium text-signal transition-colors group-hover:bg-signal group-hover:text-slate-950">
-                Inspect Spec
-                <ArrowUpRight className="h-3 w-3" />
+            {project.period && (
+              <span className="font-mono text-xs tabular-nums text-muted">
+                {project.period}
               </span>
-            </div>
+            )}
           </div>
 
-          <h3 className="mt-3 text-2xl font-bold tracking-tight text-ink transition-colors group-hover:text-signal sm:text-3xl">
+          <h3 className="mt-3 max-w-2xl text-2xl font-extrabold tracking-tight text-ink transition-colors group-hover:text-signal sm:text-3xl">
             {project.title}
           </h3>
           <p className="mt-3 max-w-3xl text-sm leading-relaxed text-muted sm:text-base">
             {project.summary}
           </p>
 
-          <div className="mt-5 flex flex-wrap gap-2">
-            {project.tags.map((tag) => (
-              <span
-                key={tag}
-                className="rounded-md border border-line bg-canvas px-2.5 py-1 font-mono text-xs text-muted"
-              >
-                {tag}
-              </span>
-            ))}
-          </div>
+          <p className="mt-4 font-mono text-xs text-muted">
+            {project.tags.join(' · ')}
+          </p>
         </div>
 
         {project.metrics && project.metrics.length > 0 && (
           <div className="grid grid-cols-2 divide-y divide-line border-b border-line bg-canvas/40 sm:grid-cols-4 sm:divide-x sm:divide-y-0">
             {project.metrics.map((metric) => (
               <div key={metric.label} className="p-4 sm:p-5">
-                <div className="font-mono text-xl font-bold text-signal sm:text-2xl">
+                <div className="font-mono text-xl font-bold tabular-nums text-signal sm:text-2xl">
                   {metric.value}
                 </div>
                 <div className="mt-1 font-mono text-[11px] uppercase tracking-wider text-muted">
@@ -149,7 +153,7 @@ const FeaturedProjectCard = forwardRef<
             <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
               {project.galleries[0].images.map((image) => (
                 <figure key={image.src} className="min-w-0">
-                  <div className="aspect-[4/3] overflow-hidden rounded-lg border border-line bg-canvas">
+                  <div className="aspect-[4/3] overflow-hidden rounded-xl border border-line bg-canvas">
                     <SmoothImage
                       src={image.src}
                       alt={image.alt}
@@ -166,6 +170,38 @@ const FeaturedProjectCard = forwardRef<
               ))}
             </div>
           )}
+
+          {/* Tactile Pill Action Row (EXPLORE + +) */}
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-5">
+            <span className="font-mono text-xs text-muted">
+              {visual.punchySubtitle}
+            </span>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onSelect(project);
+                }}
+                className="inline-flex min-h-[38px] items-center gap-1.5 whitespace-nowrap rounded-full border border-line bg-canvas px-4 py-1.5 font-mono text-xs font-bold uppercase tracking-wider text-ink transition-colors hover:border-signal hover:bg-signal hover:text-white dark:hover:text-slate-950"
+              >
+                EXPLORE
+                <ArrowUpRight className="h-3.5 w-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onQuickPreview(project);
+                }}
+                aria-label={`Quick view ${project.title} gallery`}
+                title="Open photo gallery"
+                className="inline-flex h-[38px] w-[38px] items-center justify-center rounded-full bg-ink text-canvas transition-transform hover:scale-105 active:scale-95"
+              >
+                <Plus className="h-4 w-4" />
+              </button>
+            </div>
+          </div>
         </div>
       </div>
     </motion.article>
@@ -176,9 +212,11 @@ const ProjectCard = forwardRef<
   HTMLElement,
   {
     project: Project;
+    indexLabel: string;
     onSelect: (project: Project) => void;
+    onQuickPreview: (project: Project) => void;
   }
->(function ProjectCard({ project, onSelect }, ref) {
+>(function ProjectCard({ project, indexLabel, onSelect, onQuickPreview }, ref) {
   const previewImages = project.galleries?.[0]?.images ?? [];
 
   return (
@@ -196,32 +234,34 @@ const ProjectCard = forwardRef<
       tabIndex={0}
       data-cursor="inspect"
       aria-label={`Inspect ${project.title}`}
-      className="spotlight-card group flex h-full cursor-pointer flex-col rounded-xl border border-line bg-surface p-6 transition-colors hover:border-signal/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal"
+      className="spotlight-card group relative flex h-full cursor-pointer flex-col overflow-hidden rounded-2xl border border-line bg-surface p-6 shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:border-signal/50 hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal"
     >
+      {/* Bold Low-Opacity Background Index Number */}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute right-4 top-2 z-0 select-none font-sans text-7xl font-extrabold leading-none tracking-tighter text-ink/[0.06] transition-transform duration-300 group-hover:scale-105 dark:text-ink/[0.08]"
+      >
+        {indexLabel}
+      </span>
+
       <div className="relative z-10 flex h-full flex-col">
-        <div className="flex items-center justify-between gap-2 font-mono text-xs text-muted">
-          <div className="flex items-center gap-2">
-            <span className="text-signal">{project.code}</span>
-            <span className="text-line">/</span>
-            <span>{project.category}</span>
-          </div>
-          <span className="inline-flex items-center gap-1 font-mono text-[11px] text-muted transition-colors group-hover:text-signal">
-            Details
-            <ArrowUpRight className="h-3.5 w-3.5" />
-          </span>
+        <div className="flex items-center gap-2 font-mono text-xs text-muted">
+          <span className="font-bold text-signal">{project.code}</span>
+          <span className="text-line">/</span>
+          <span>{project.category}</span>
         </div>
 
-        <h3 className="mt-2.5 text-xl font-bold tracking-tight text-ink transition-colors group-hover:text-signal">
+        <h3 className="mt-2.5 pr-12 text-xl font-extrabold tracking-tight text-ink transition-colors group-hover:text-signal">
           {project.title}
         </h3>
         <p className="mt-2 font-mono text-xs leading-relaxed text-muted">
-          {project.stack.join(' · ')}
+          {project.stack.slice(0, 4).join(' · ')}
         </p>
 
         <p className="mt-3 text-sm leading-relaxed text-muted">{project.summary}</p>
 
         {project.statusNote && (
-          <p className="mt-4 rounded-lg border border-status/25 bg-status/5 px-3 py-2 font-mono text-xs text-muted">
+          <p className="mt-4 rounded-xl border border-status/25 bg-status/5 px-3 py-2 font-mono text-xs text-muted">
             <span className="font-semibold text-status">Status: </span>
             {project.statusNote}
           </p>
@@ -231,7 +271,7 @@ const ProjectCard = forwardRef<
           <div className="mt-5 grid grid-cols-3 gap-2">
             {previewImages.map((image) => (
               <figure key={image.src} className="min-w-0">
-                <div className="aspect-[4/3] overflow-hidden rounded-md border border-line bg-canvas">
+                <div className="aspect-[4/3] overflow-hidden rounded-lg border border-line bg-canvas">
                   <SmoothImage
                     src={image.src}
                     alt={image.alt}
@@ -250,29 +290,18 @@ const ProjectCard = forwardRef<
         )}
 
         <div className="mt-auto pt-5">
-          <div className="flex flex-wrap gap-1.5">
-            {project.tags.map((tag) => (
-              <span
-                key={tag}
-                className="rounded border border-line bg-canvas px-2 py-0.5 font-mono text-[11px] text-muted"
-              >
-                {tag}
-              </span>
-            ))}
-          </div>
-
-          {(project.liveUrl || project.repoUrl) && (
-            <div className="mt-4 flex flex-wrap gap-3 border-t border-line pt-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
+            <div className="flex items-center gap-3">
               {project.liveUrl && (
                 <a
                   href={project.liveUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={(e) => e.stopPropagation()}
-                  className="inline-flex items-center gap-1.5 font-mono text-xs font-medium text-signal hover:underline"
+                  className="inline-flex items-center gap-1 font-mono text-xs font-medium text-signal hover:underline"
                 >
-                  Live Demo
-                  <ExternalLink className="h-3.5 w-3.5" />
+                  Live
+                  <ExternalLink className="h-3 w-3" />
                 </a>
               )}
               {project.repoUrl && (
@@ -281,14 +310,41 @@ const ProjectCard = forwardRef<
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={(e) => e.stopPropagation()}
-                  className="inline-flex items-center gap-1.5 font-mono text-xs font-medium text-muted hover:text-ink hover:underline"
+                  className="inline-flex items-center gap-1 font-mono text-xs font-medium text-muted hover:text-ink hover:underline"
                 >
                   <Github className="h-3.5 w-3.5" />
-                  Source
+                  Code
                 </a>
               )}
             </div>
-          )}
+
+            {/* Crisp Pill Action Buttons (EXPLORE + +) */}
+            <div className="ml-auto flex items-center gap-2">
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onSelect(project);
+                }}
+                className="inline-flex min-h-[36px] items-center gap-1 whitespace-nowrap rounded-full border border-line bg-canvas px-3.5 py-1.5 font-mono text-[11px] font-bold uppercase tracking-wider text-ink transition-colors hover:border-signal hover:bg-signal hover:text-white dark:hover:text-slate-950"
+              >
+                EXPLORE
+                <ArrowUpRight className="h-3 w-3" />
+              </button>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onQuickPreview(project);
+                }}
+                aria-label={`Quick view ${project.title} gallery`}
+                title="Open photo gallery"
+                className="inline-flex h-[36px] w-[36px] items-center justify-center rounded-full bg-ink text-canvas transition-transform hover:scale-105 active:scale-95"
+              >
+                <Plus className="h-4 w-4" />
+              </button>
+            </div>
+          </div>
         </div>
       </div>
     </motion.article>
@@ -462,14 +518,18 @@ function ProjectDetailModal({
             exit={{ opacity: 0, scale: 0.96, y: 10 }}
             transition={{ type: 'spring', stiffness: 360, damping: 30 }}
             onClick={(e) => e.stopPropagation()}
-            className="flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-xl border border-line bg-surface shadow-2xl sm:max-h-[90vh]"
+            className="relative flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-xl border border-line bg-surface shadow-2xl sm:max-h-[90vh]"
           >
+            <div
+              aria-hidden="true"
+              className="kda-prism-line pointer-events-none absolute inset-x-0 top-0 z-10 h-[2px]"
+            />
             {/* Modal Header */}
             <div className="flex items-start justify-between gap-3 border-b border-line bg-canvas/60 px-4 py-3.5 sm:px-6 sm:py-4">
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2 font-mono text-xs uppercase tracking-wider text-signal">
                   <span>{project.code}</span>
-                  <span className="text-line">/</span>
+                  <span className="kda-diamond" aria-hidden="true" />
                   <span>{project.subtitle ?? project.category}</span>
                   {project.period && (
                     <>
@@ -480,7 +540,7 @@ function ProjectDetailModal({
                 </div>
                 <h3
                   id="project-modal-title"
-                  className="mt-1 text-xl font-bold tracking-tight text-ink sm:text-2xl"
+                  className="mt-1 font-sans text-xl font-extrabold uppercase tracking-tight text-ink sm:text-2xl"
                 >
                   {project.title}
                 </h3>
@@ -686,7 +746,7 @@ function ProjectDetailModal({
                     href={project.liveUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-md bg-signal px-3.5 py-2 font-mono text-xs font-semibold text-slate-950 transition-opacity hover:opacity-90"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-signal px-4 py-2 font-mono text-xs font-bold uppercase tracking-wider text-white transition-opacity hover:opacity-90 dark:text-slate-950"
                   >
                     Live Demo
                     <ExternalLink className="h-3.5 w-3.5" />
@@ -734,15 +794,25 @@ function ProjectDetailModal({
   );
 }
 
+function getProjectIndexLabel(project: Project): string {
+  const idx = portfolioData.projects.findIndex((p) => p.id === project.id);
+  return String((idx >= 0 ? idx : 0) + 1).padStart(2, '0');
+}
+
 function HorizontalProjectCard({
   project,
+  indexLabel,
   onSelect,
+  onQuickPreview,
 }: {
   project: Project;
+  indexLabel: string;
   onSelect: (project: Project) => void;
+  onQuickPreview: (project: Project) => void;
 }) {
   const previewImages = (project.galleries?.[0]?.images ?? []).slice(0, 3);
-  const topMetrics = (project.metrics ?? []).slice(0, 4);
+  const visual = getProjectTheme(project);
+  const topMetrics = (project.metrics ?? visual.quickMetrics).slice(0, 4);
 
   return (
     <article
@@ -753,33 +823,35 @@ function HorizontalProjectCard({
       tabIndex={0}
       data-cursor="inspect"
       aria-label={`Inspect ${project.title}`}
-      className={`spotlight-card group flex shrink-0 cursor-pointer flex-col overflow-hidden rounded-2xl border border-line bg-surface/95 p-6 shadow-sm backdrop-blur-sm transition-colors hover:border-signal/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal ${
+      className={`spotlight-card group relative flex shrink-0 cursor-pointer flex-col overflow-hidden rounded-2xl border border-line bg-surface/95 p-6 shadow-sm backdrop-blur-sm transition-all duration-300 hover:-translate-y-2 hover:border-signal/60 hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal ${
         project.featured
           ? 'w-[540px] xl:w-[600px]'
           : 'w-[450px] xl:w-[500px]'
       }`}
     >
+      {/* Bold Low-Opacity Background Index Number */}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute right-5 top-2 z-0 select-none font-sans text-8xl font-extrabold leading-none tracking-tighter text-ink/[0.06] transition-transform duration-300 group-hover:scale-105 dark:text-ink/[0.08]"
+      >
+        {indexLabel}
+      </span>
+
       <div className="relative z-10 flex h-full flex-col">
         <div className="flex items-center justify-between gap-2 font-mono text-xs text-muted">
           <div className="flex items-center gap-2">
-            <span className="font-semibold text-signal">{project.code}</span>
+            <span className="font-bold text-signal">{project.code}</span>
             <span className="text-line">/</span>
             <span>{project.featured ? project.subtitle ?? project.category : project.category}</span>
           </div>
-          <div className="flex items-center gap-2">
-            {project.period && (
-              <span className="rounded border border-line bg-canvas px-2 py-0.5 text-[10px]">
-                {project.period}
-              </span>
-            )}
-            <span className="inline-flex items-center gap-1 rounded border border-signal/30 bg-signal/10 px-2 py-0.5 text-[10px] font-medium text-signal transition-colors group-hover:bg-signal group-hover:text-slate-950">
-              Inspect
-              <ArrowUpRight className="h-3 w-3" />
+          {project.period && (
+            <span className="font-mono text-[11px] tabular-nums text-muted">
+              {project.period}
             </span>
-          </div>
+          )}
         </div>
 
-        <h3 className="mt-3 line-clamp-2 text-xl font-bold tracking-tight text-ink transition-colors group-hover:text-signal xl:text-2xl">
+        <h3 className="mt-3 line-clamp-2 pr-14 text-xl font-extrabold tracking-tight text-ink transition-colors group-hover:text-signal xl:text-2xl">
           {project.title}
         </h3>
 
@@ -788,10 +860,10 @@ function HorizontalProjectCard({
         </p>
 
         {topMetrics.length > 0 && (
-          <div className="mt-4 grid grid-cols-4 divide-x divide-line overflow-hidden rounded-lg border border-line bg-canvas/70">
+          <div className="mt-4 grid grid-cols-4 divide-x divide-line overflow-hidden rounded-xl border border-line bg-canvas/70">
             {topMetrics.map((metric) => (
               <div key={metric.label} className="px-2.5 py-2">
-                <div className="truncate font-mono text-sm font-bold text-signal">
+                <div className="truncate font-mono text-sm font-bold tabular-nums text-signal">
                   {metric.value}
                 </div>
                 <div className="truncate font-mono text-[9px] uppercase tracking-wider text-muted">
@@ -823,18 +895,11 @@ function HorizontalProjectCard({
         )}
 
         <div className="mt-auto pt-4">
-          <div className="flex flex-wrap gap-1.5">
-            {project.tags.slice(0, 5).map((tag) => (
-              <span
-                key={tag}
-                className="rounded border border-line bg-canvas px-2 py-0.5 font-mono text-[11px] text-muted"
-              >
-                {tag}
-              </span>
-            ))}
-          </div>
+          <p className="truncate font-mono text-[11px] text-muted">
+            {project.tags.slice(0, 5).join(' · ')}
+          </p>
 
-          <div className="mt-3.5 flex items-center justify-between gap-3 border-t border-line pt-3">
+          <div className="mt-3.5 flex items-center justify-between gap-3 border-t border-line pt-3.5">
             <div className="flex items-center gap-3">
               {project.liveUrl && (
                 <a
@@ -862,13 +927,37 @@ function HorizontalProjectCard({
               )}
               {!project.liveUrl && !project.repoUrl && (
                 <span className="font-mono text-[11px] text-muted">
-                  Click card for full spec
+                  {project.stack.length} core modules
                 </span>
               )}
             </div>
-            <span className="font-mono text-[11px] text-muted">
-              {project.stack.length} techs
-            </span>
+
+            {/* Tactile Pill Action Buttons (EXPLORE + +) */}
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onSelect(project);
+                }}
+                className="inline-flex min-h-[36px] items-center gap-1 whitespace-nowrap rounded-full border border-line bg-canvas px-4 py-1.5 font-mono text-[11px] font-bold uppercase tracking-wider text-ink transition-colors hover:border-signal hover:bg-signal hover:text-white dark:hover:text-slate-950"
+              >
+                EXPLORE
+                <ArrowUpRight className="h-3 w-3" />
+              </button>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onQuickPreview(project);
+                }}
+                aria-label={`Quick view ${project.title} gallery`}
+                title="Open photo gallery"
+                className="inline-flex h-[36px] w-[36px] items-center justify-center rounded-full bg-ink text-canvas transition-transform hover:scale-105 active:scale-95"
+              >
+                <Plus className="h-4 w-4" />
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -876,18 +965,22 @@ function HorizontalProjectCard({
   );
 }
 
-function DesktopHorizontalProjects({
+function DesktopGuidedProjects({
   filteredProjects,
   activeDomain,
   filterPills,
   onSelectDomain,
   onOpenProject,
+  onQuickPreview,
+  onSwitchToGrid,
 }: {
   filteredProjects: Project[];
   activeDomain: string | null;
   filterPills: { id: string | null; label: string }[];
   onSelectDomain: (domainId: string | null) => void;
   onOpenProject: (project: Project) => void;
+  onQuickPreview: (project: Project) => void;
+  onSwitchToGrid: () => void;
 }) {
   const containerRef = useRef<HTMLElement>(null);
   const viewportRef = useRef<HTMLDivElement>(null);
@@ -901,13 +994,12 @@ function DesktopHorizontalProjects({
   });
 
   const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 120,
-    damping: 24,
-    mass: 0.4,
+    stiffness: 160,
+    damping: 26,
+    mass: 0.32,
   });
 
   const trackX = useTransform(smoothProgress, [0, 1], [0, -maxScrollX]);
-  const watermarkX = useTransform(smoothProgress, [0, 1], ['4%', '-22%']);
 
   useEffect(() => {
     const measure = () => {
@@ -948,6 +1040,30 @@ function DesktopHorizontalProjects({
   const paddedCurrent = String(activeIndex + 1).padStart(2, '0');
   const paddedTotal = String(filteredProjects.length).padStart(2, '0');
 
+  const scrollToProjectIndex = (targetIdx: number) => {
+    if (!containerRef.current) return;
+    const clamped = Math.max(0, Math.min(filteredProjects.length - 1, targetIdx));
+    const sectionTop = containerRef.current.getBoundingClientRect().top + window.scrollY;
+    const travel = Math.max(0, containerRef.current.offsetHeight - window.innerHeight);
+    const ratio = filteredProjects.length <= 1 ? 0 : clamped / (filteredProjects.length - 1);
+    window.scrollTo({
+      top: sectionTop + travel * ratio,
+      behavior: 'smooth',
+    });
+  };
+
+  const handleSkipSection = () => {
+    if (!containerRef.current) return;
+    const sectionBottom =
+      containerRef.current.getBoundingClientRect().top +
+      window.scrollY +
+      containerRef.current.offsetHeight;
+    window.scrollTo({
+      top: sectionBottom - 64,
+      behavior: 'smooth',
+    });
+  };
+
   const handleFilterClick = (pillId: string | null) => {
     onSelectDomain(pillId);
     if (containerRef.current) {
@@ -958,26 +1074,20 @@ function DesktopHorizontalProjects({
     }
   };
 
+  // Compact, responsive vertical travel (no sluggish 520vh trap, cleanly finite 01 -> 08)
+  const sectionHeightVh = Math.max(165, 115 + filteredProjects.length * 26);
+
   return (
     <section
       id="projects"
       ref={containerRef}
-      style={{ height: `${Math.max(220, filteredProjects.length * 65)}vh` }}
+      style={{ height: `${sectionHeightVh}vh` }}
       className="relative border-b border-line"
     >
-      <div className="sticky top-0 flex h-screen flex-col justify-between overflow-hidden pb-7 pt-20">
-        {/* Giant Ultra-Subtle Parallax Background Watermark */}
-        <motion.div
-          aria-hidden="true"
-          style={{ x: watermarkX }}
-          className="pointer-events-none absolute inset-x-0 top-1/2 -z-0 -translate-y-1/2 select-none whitespace-nowrap font-sans text-[12vw] font-extrabold uppercase tracking-tighter text-ink/[0.03] dark:text-ink/[0.04]"
-        >
-          ENGINEERING WORK · SELECTED SYSTEMS
-        </motion.div>
-
-        {/* Top Filter Bar */}
+      <div className="sticky top-0 flex h-screen flex-col justify-between overflow-hidden pb-6 pt-20">
+        {/* Top Filter Bar + Guided/Grid Switch + Skip */}
         <div className="relative z-10 mx-auto w-full max-w-6xl px-6 lg:px-8 2xl:max-w-7xl">
-          <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <div
               className="flex flex-wrap items-center gap-2"
               role="tablist"
@@ -992,9 +1102,9 @@ function DesktopHorizontalProjects({
                     role="tab"
                     aria-selected={isActive}
                     onClick={() => handleFilterClick(pill.id)}
-                    className={`relative rounded-md border px-3 py-1.5 font-mono text-xs transition-colors ${
+                    className={`relative rounded-full border px-3.5 py-1.5 font-mono text-xs transition-colors ${
                       isActive
-                        ? 'border-signal text-slate-950'
+                        ? 'border-signal text-white dark:text-slate-950'
                         : 'border-line bg-surface/90 text-muted backdrop-blur-sm hover:border-signal/60 hover:text-ink'
                     }`}
                   >
@@ -1002,7 +1112,7 @@ function DesktopHorizontalProjects({
                       <motion.span
                         layoutId="projectFilterPill"
                         transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                        className="absolute inset-0 rounded-[5px] bg-signal"
+                        className="absolute inset-0 rounded-full bg-signal"
                       />
                     )}
                     <span className="relative z-10 font-medium">{pill.label}</span>
@@ -1011,27 +1121,63 @@ function DesktopHorizontalProjects({
               })}
             </div>
 
-            <span className="font-mono text-xs text-muted">
-              Scroll to glide · Click any card to inspect
-            </span>
+            <div className="flex items-center gap-2">
+              <div
+                role="group"
+                aria-label="Project layout mode"
+                className="inline-flex items-center gap-1 rounded-full border border-line bg-surface/90 p-1 backdrop-blur-sm"
+              >
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-signal px-3 py-1 font-mono text-[11px] font-semibold text-white dark:text-slate-950">
+                  <MoveHorizontal className="h-3.5 w-3.5" />
+                  Guided
+                </span>
+                <button
+                  type="button"
+                  onClick={onSwitchToGrid}
+                  className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-mono text-[11px] font-semibold text-muted transition-colors hover:text-ink"
+                >
+                  <LayoutGrid className="h-3.5 w-3.5" />
+                  Grid
+                </button>
+              </div>
+
+              <button
+                type="button"
+                onClick={handleSkipSection}
+                className="inline-flex h-8 items-center gap-1 rounded-full border border-line bg-surface/90 px-3 font-mono text-[11px] font-medium text-muted backdrop-blur-sm transition-colors hover:border-signal/60 hover:text-ink"
+              >
+                Skip
+                <ArrowDown className="h-3 w-3" />
+              </button>
+            </div>
           </div>
         </div>
 
-        {/* Horizontal Scroll-Scrubbed Track */}
-        <div ref={viewportRef} className="relative z-10 flex w-full flex-1 items-center overflow-hidden">
+        {/* Bounded Guided Horizontal Track (PRJ-01 -> PRJ-08) */}
+        <div
+          ref={viewportRef}
+          className="relative z-10 flex w-full flex-1 items-center overflow-hidden"
+        >
           <motion.div
             ref={trackRef}
             style={{ x: trackX }}
-            className="flex items-stretch gap-6 pl-[max(1.5rem,calc((100vw-72rem)/2+2rem))] pr-[12vw] 2xl:pl-[max(2rem,calc((100vw-80rem)/2+2rem))]"
+            className="flex items-stretch gap-6 pl-[max(1.5rem,calc((100vw-72rem)/2+2rem))] pr-[10vw] 2xl:pl-[max(2rem,calc((100vw-80rem)/2+2rem))]"
           >
             {/* Intro Editorial Block */}
-            <div className="flex w-[320px] shrink-0 flex-col justify-between rounded-2xl border border-line bg-surface/80 p-7 backdrop-blur-sm xl:w-[360px]">
+            <div className="relative flex w-[320px] shrink-0 flex-col justify-between overflow-hidden rounded-2xl border border-line bg-surface/95 p-7 backdrop-blur-sm xl:w-[360px]">
+              <div
+                aria-hidden="true"
+                className="kda-prism-line pointer-events-none absolute inset-x-0 top-0 h-[2px] opacity-85"
+              />
               <div>
-                <p className="font-mono text-xs uppercase tracking-widest text-signal">
-                  02 // Selected Engineering Work
+                <p className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-[0.18em] text-signal">
+                  <span>02</span>
+                  <span className="kda-diamond" aria-hidden="true" />
+                  <span>Selected Work</span>
                 </p>
-                <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-ink xl:text-4xl">
-                  Built from circuit to browser.
+                <h2 className="mt-3 font-sans text-3xl font-extrabold uppercase leading-[1.02] tracking-tight text-ink xl:text-4xl">
+                  Built From Circuit{' '}
+                  <span className="text-stroke-ink">To Browser.</span>
                 </h2>
                 <p className="mt-4 text-sm leading-relaxed text-muted">
                   Embedded hydroponics, closed-loop hardware controls, network protocol telemetry,
@@ -1041,32 +1187,36 @@ function DesktopHorizontalProjects({
 
               <div className="mt-8 border-t border-line pt-4">
                 <div className="flex items-center justify-between font-mono text-xs text-muted">
-                  <span>ACTIVE TRACK</span>
-                  <span className="text-signal">{filteredProjects.length} PROJECTS</span>
+                  <span>GUIDED TRACK</span>
+                  <span className="font-bold tabular-nums text-signal">
+                    {filteredProjects.length} PROJECTS
+                  </span>
                 </div>
                 <div className="mt-3 inline-flex items-center gap-2 font-mono text-xs font-medium text-ink">
-                  <span>Scroll vertically to glide</span>
+                  <span>Scroll or step through 01–{paddedTotal}</span>
                   <ArrowRight className="h-3.5 w-3.5 text-signal" />
                 </div>
               </div>
             </div>
 
-            {/* Project Cards (PRJ-01 -> PRJ-08) */}
+            {/* Project Cards (Finite PRJ-01 -> PRJ-08) */}
             {filteredProjects.map((project) => (
               <HorizontalProjectCard
                 key={project.id}
                 project={project}
+                indexLabel={getProjectIndexLabel(project)}
                 onSelect={onOpenProject}
+                onQuickPreview={onQuickPreview}
               />
             ))}
           </motion.div>
         </div>
 
-        {/* Bottom Progress Bar & Active Card Counter */}
+        {/* Bottom Guided Progress Bar, Step Dots & Prev/Next Controls */}
         <div className="relative z-10 mx-auto w-full max-w-6xl px-6 lg:px-8 2xl:max-w-7xl">
-          <div className="flex items-center justify-between gap-4 font-mono text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-4 font-mono text-xs">
             <div className="flex min-w-0 items-center gap-3">
-              <span className="rounded border border-signal/40 bg-signal/10 px-2.5 py-0.5 font-semibold text-signal">
+              <span className="rounded-full border border-signal/40 bg-signal/10 px-3 py-0.5 font-semibold tabular-nums text-signal">
                 {paddedCurrent} / {paddedTotal}
               </span>
               {activeProject && (
@@ -1075,15 +1225,52 @@ function DesktopHorizontalProjects({
                 </span>
               )}
             </div>
-            <span className="flex-none text-[11px] uppercase tracking-wider text-muted">
-              Track Progress
-            </span>
+
+            <div className="flex items-center gap-2">
+              {/* Clickable Guided Step Indicators */}
+              <div className="hidden items-center gap-1.5 sm:flex" aria-label="Jump to project">
+                {filteredProjects.map((proj, idx) => {
+                  const isCurrent = idx === activeIndex;
+                  return (
+                    <button
+                      key={proj.id}
+                      type="button"
+                      onClick={() => scrollToProjectIndex(idx)}
+                      aria-label={`Jump to ${proj.code}: ${proj.title}`}
+                      title={`${proj.code} · ${proj.title}`}
+                      className={`h-2 rounded-full transition-all ${
+                        isCurrent ? 'w-6 bg-signal' : 'w-2 bg-line hover:bg-muted'
+                      }`}
+                    />
+                  );
+                })}
+              </div>
+
+              <button
+                type="button"
+                onClick={() => scrollToProjectIndex(activeIndex - 1)}
+                disabled={activeIndex <= 0}
+                aria-label="Previous project"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-line bg-surface text-ink transition-colors hover:border-signal/60 hover:text-signal disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                <ChevronLeft className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => scrollToProjectIndex(activeIndex + 1)}
+                disabled={activeIndex >= filteredProjects.length - 1}
+                aria-label="Next project"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-line bg-surface text-ink transition-colors hover:border-signal/60 hover:text-signal disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                <ChevronRight className="h-4 w-4" />
+              </button>
+            </div>
           </div>
 
           <div className="mt-2.5 h-1 w-full overflow-hidden rounded-full bg-line/70">
             <motion.div
               style={{ scaleX: smoothProgress }}
-              className="h-full origin-left rounded-full bg-signal"
+              className="kda-prism-line h-full origin-left rounded-full"
             />
           </div>
         </div>
@@ -1092,7 +1279,7 @@ function DesktopHorizontalProjects({
   );
 }
 
-function MobileProjectGrid({
+function VerticalProjectGrid({
   filteredProjects,
   featured,
   secondary,
@@ -1100,6 +1287,9 @@ function MobileProjectGrid({
   filterPills,
   onSelectDomain,
   onOpenProject,
+  onQuickPreview,
+  canSwitchToGuided,
+  onSwitchToGuided,
 }: {
   filteredProjects: Project[];
   featured: Project | undefined;
@@ -1108,22 +1298,51 @@ function MobileProjectGrid({
   filterPills: { id: string | null; label: string }[];
   onSelectDomain: (domainId: string | null) => void;
   onOpenProject: (project: Project) => void;
+  onQuickPreview: (project: Project) => void;
+  canSwitchToGuided: boolean;
+  onSwitchToGuided: () => void;
 }) {
   return (
     <section id="projects" className="border-b border-line py-14 sm:py-20">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 2xl:max-w-7xl">
-        <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
+        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
-            <p className="font-mono text-xs uppercase tracking-widest text-signal">
-              02 // Selected Work
+            <p className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-[0.18em] text-signal">
+              <span>02</span>
+              <span className="kda-diamond" aria-hidden="true" />
+              <span>Selected Work</span>
             </p>
-            <h2 className="mt-1 text-2xl font-bold tracking-tight text-ink sm:text-3xl">
-              Engineering Projects
+            <h2 className="mt-2 font-sans text-3xl font-extrabold uppercase tracking-tight text-ink sm:text-4xl lg:text-[2.6rem]">
+              Engineering{' '}
+              <span className="text-stroke-ink">Projects</span>
             </h2>
           </div>
-          <p className="font-mono text-xs text-muted">
-            Click any project card to inspect full specifications.
-          </p>
+
+          <div className="flex flex-wrap items-center gap-3">
+            <p className="font-mono text-xs text-muted">
+              Click any project card to inspect full specifications.
+            </p>
+            {canSwitchToGuided && (
+              <div
+                role="group"
+                aria-label="Project layout mode"
+                className="inline-flex items-center gap-1 rounded-full border border-line bg-surface p-1"
+              >
+                <button
+                  type="button"
+                  onClick={onSwitchToGuided}
+                  className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-mono text-[11px] font-semibold text-muted transition-colors hover:text-ink"
+                >
+                  <MoveHorizontal className="h-3.5 w-3.5" />
+                  Guided
+                </button>
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-signal px-3 py-1 font-mono text-[11px] font-semibold text-white dark:text-slate-950">
+                  <LayoutGrid className="h-3.5 w-3.5" />
+                  Grid
+                </span>
+              </div>
+            )}
+          </div>
         </div>
 
         {/* Synced Domain Filter Pills */}
@@ -1143,9 +1362,9 @@ function MobileProjectGrid({
                 onClick={() => {
                   onSelectDomain(pill.id);
                 }}
-                className={`relative rounded-md border px-3 py-1.5 font-mono text-xs transition-colors ${
+                className={`relative rounded-full border px-3.5 py-1.5 font-mono text-xs transition-colors ${
                   isActive
-                    ? 'border-signal text-slate-950'
+                    ? 'border-signal text-white dark:text-slate-950'
                     : 'border-line bg-surface text-muted hover:border-signal/60 hover:text-ink'
                 }`}
               >
@@ -1153,7 +1372,7 @@ function MobileProjectGrid({
                   <motion.span
                     layoutId="projectFilterPill"
                     transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                    className="absolute inset-0 rounded-[5px] bg-signal"
+                    className="absolute inset-0 rounded-full bg-signal"
                   />
                 )}
                 <span className="relative z-10 font-medium">{pill.label}</span>
@@ -1168,7 +1387,9 @@ function MobileProjectGrid({
               <FeaturedProjectCard
                 key={featured.id}
                 project={featured}
+                indexLabel={getProjectIndexLabel(featured)}
                 onSelect={onOpenProject}
+                onQuickPreview={onQuickPreview}
               />
             )}
           </AnimatePresence>
@@ -1180,7 +1401,9 @@ function MobileProjectGrid({
                   <ProjectCard
                     key={project.id}
                     project={project}
+                    indexLabel={getProjectIndexLabel(project)}
                     onSelect={onOpenProject}
+                    onQuickPreview={onQuickPreview}
                   />
                 ))}
               </AnimatePresence>
@@ -1188,7 +1411,7 @@ function MobileProjectGrid({
           )}
 
           {filteredProjects.length === 0 && (
-            <div className="rounded-xl border border-line bg-surface p-8 text-center">
+            <div className="rounded-2xl border border-line bg-surface p-8 text-center">
               <p className="font-mono text-sm text-muted">
                 No projects match this domain filter yet.
               </p>
@@ -1197,7 +1420,7 @@ function MobileProjectGrid({
                 onClick={() => {
                   onSelectDomain(null);
                 }}
-                className="mt-4 rounded-md border border-signal bg-signal/10 px-3.5 py-2 font-mono text-xs font-medium text-signal hover:bg-signal hover:text-slate-950"
+                className="mt-4 rounded-full border border-signal bg-signal/10 px-4 py-2 font-mono text-xs font-medium text-signal hover:bg-signal hover:text-white dark:hover:text-slate-950"
               >
                 Show All Projects
               </button>
@@ -1220,6 +1443,7 @@ export function ProjectGrid({
   const [isDesktop, setIsDesktop] = useState(() =>
     typeof window !== 'undefined' ? window.matchMedia('(min-width: 1024px)').matches : false,
   );
+  const [viewMode, setViewMode] = useState<'guided' | 'grid'>('guided');
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -1249,20 +1473,32 @@ export function ProjectGrid({
     onSelectProject(project);
   };
 
-  const usePinnedHorizontal = isDesktop && !shouldReduceMotion && filteredProjects.length > 0;
+  const handleQuickPreview = (project: Project) => {
+    const galleryImages = project.galleries?.flatMap((g) => g.images) ?? [];
+    if (galleryImages.length > 0) {
+      onOpenLightbox(galleryImages, 0);
+    } else {
+      onSelectProject(project);
+    }
+  };
+
+  const canUseGuided = isDesktop && !shouldReduceMotion && filteredProjects.length > 0;
+  const useGuidedHorizontal = canUseGuided && viewMode === 'guided';
 
   return (
     <>
-      {usePinnedHorizontal ? (
-        <DesktopHorizontalProjects
+      {useGuidedHorizontal ? (
+        <DesktopGuidedProjects
           filteredProjects={filteredProjects}
           activeDomain={activeDomain}
           filterPills={filterPills}
           onSelectDomain={onSelectDomain}
           onOpenProject={handleOpenProject}
+          onQuickPreview={handleQuickPreview}
+          onSwitchToGrid={() => setViewMode('grid')}
         />
       ) : (
-        <MobileProjectGrid
+        <VerticalProjectGrid
           filteredProjects={filteredProjects}
           featured={featured}
           secondary={secondary}
@@ -1270,6 +1506,9 @@ export function ProjectGrid({
           filterPills={filterPills}
           onSelectDomain={onSelectDomain}
           onOpenProject={handleOpenProject}
+          onQuickPreview={handleQuickPreview}
+          canSwitchToGuided={canUseGuided}
+          onSwitchToGuided={() => setViewMode('guided')}
         />
       )}
 
