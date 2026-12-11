@@ -10,6 +10,7 @@ import { Footer } from './components/Footer';
 import { Hero } from './components/Hero';
 import { ImageLightbox, type LightboxImage } from './components/ImageLightbox';
 import { Navbar } from './components/Navbar';
+import { OrbitalProjectShowcase } from './components/OrbitalProjectStage';
 import { ProjectGrid } from './components/ProjectGrid';
 import type { Project } from './data/portfolio';
 import { useTheme } from './hooks/useTheme';
@@ -63,6 +64,7 @@ export function App() {
         <main id="main-content">
           <Hero theme={theme} onOpenProject={handleOpenProject} />
           <TechMarquee />
+          <OrbitalProjectShowcase theme={theme} onOpenProject={handleOpenProject} />
           <CircuitSkills
             activeDomain={activeDomain}
             onSelectDomain={setActiveDomain}

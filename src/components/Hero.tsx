@@ -317,7 +317,7 @@ export function Hero({ theme, onOpenProject }: HeroProps) {
             </AnimatePresence>
           </div>
 
-          {/* CENTER COLUMN: Elevated Showcase Card with Spring Motion & Drag-to-Explore */}
+          {/* CENTER COLUMN: Grounded Elevated Showcase Card with Spring Motion & Drag-to-Explore */}
           <motion.div
             style={shouldReduceMotion ? undefined : { y: stageFloatY }}
             className="order-1 lg:order-2 lg:col-span-4"

@@ -3,6 +3,8 @@ import type { Project, ProjectMetric } from './portfolio';
 export interface ProjectVisualTheme {
   shortTitle: string;
   punchySubtitle: string;
+  /** Optional custom 3:4 portrait collector plate (e.g. generated via Google Flow) for the 3D Hero Orbital Stage */
+  orbitalPlateSrc?: string;
   accentLight: string;
   accentDark: string;
   accentSoftLight: string;
