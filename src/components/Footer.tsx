@@ -3,16 +3,11 @@ import { motion } from 'framer-motion';
 import { Check, Copy, ExternalLink, Github, Linkedin, Mail } from 'lucide-react';
 import { portfolioData } from '../data/portfolio';
 
-interface FooterProps {
-  onPlayClick: () => void;
-}
-
-export function Footer({ onPlayClick }: FooterProps) {
+export function Footer() {
   const { profile } = portfolioData;
   const [copied, setCopied] = useState(false);
 
   const handleCopyEmail = async () => {
-    onPlayClick();
     try {
       await navigator.clipboard.writeText(profile.links.email);
       setCopied(true);

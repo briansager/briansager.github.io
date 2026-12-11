@@ -11,7 +11,6 @@ import { ImageLightbox, type LightboxImage } from './components/ImageLightbox';
 import { Navbar } from './components/Navbar';
 import { ProjectGrid } from './components/ProjectGrid';
 import type { Project } from './data/portfolio';
-import { useSound } from './hooks/useSound';
 import { useTheme } from './hooks/useTheme';
 
 interface LightboxState {
@@ -21,39 +20,29 @@ interface LightboxState {
 
 export function App() {
   const { theme, toggleTheme } = useTheme();
-  const { soundEnabled, toggleSound, playClick, playTick } = useSound();
   const [commandOpen, setCommandOpen] = useState(false);
   const [activeDomain, setActiveDomain] = useState<string | null>(null);
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [lightbox, setLightbox] = useState<LightboxState | null>(null);
 
-  const handleOpenLightbox = useCallback(
-    (images: LightboxImage[], startIndex: number) => {
-      playTick();
-      setLightbox({ images, index: startIndex });
-    },
-    [playTick],
-  );
+  const handleOpenLightbox = useCallback((images: LightboxImage[], startIndex: number) => {
+    setLightbox({ images, index: startIndex });
+  }, []);
 
-  const handleOpenProjectFromSkills = useCallback(
-    (project: Project) => {
-      playClick();
-      setSelectedProject(project);
-    },
-    [playClick],
-  );
+  const handleOpenProjectFromSkills = useCallback((project: Project) => {
+    setSelectedProject(project);
+  }, []);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
-        playClick();
         setCommandOpen((prev) => !prev);
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [playClick]);
+  }, []);
 
   return (
     <MotionConfig reducedMotion="user">
@@ -67,10 +56,7 @@ export function App() {
         <Navbar
           theme={theme}
           onToggleTheme={toggleTheme}
-          soundEnabled={soundEnabled}
-          onToggleSound={toggleSound}
           onOpenCommandPalette={() => setCommandOpen(true)}
-          onPlayClick={playClick}
         />
 
         <main id="main-content">
@@ -79,37 +65,28 @@ export function App() {
             activeDomain={activeDomain}
             onSelectDomain={setActiveDomain}
             onOpenProject={handleOpenProjectFromSkills}
-            onPlayTick={playTick}
           />
           <ProjectGrid
             activeDomain={activeDomain}
             onSelectDomain={setActiveDomain}
             selectedProject={selectedProject}
             onSelectProject={setSelectedProject}
-            onPlayClick={playClick}
-            onPlayTick={playTick}
             onOpenLightbox={handleOpenLightbox}
           />
           <Credentials onOpenLightbox={handleOpenLightbox} />
         </main>
 
-        <Footer onPlayClick={playClick} />
+        <Footer />
 
-        <BackToTop
-          hidden={commandOpen || Boolean(selectedProject) || Boolean(lightbox)}
-          onPlayTick={playTick}
-        />
+        <BackToTop hidden={commandOpen || Boolean(selectedProject) || Boolean(lightbox)} />
 
-        <CustomCursor
-          disabled={commandOpen || Boolean(selectedProject) || Boolean(lightbox)}
-        />
+        <CustomCursor disabled={commandOpen || Boolean(selectedProject) || Boolean(lightbox)} />
 
         <CommandPalette
           isOpen={commandOpen}
           onClose={() => setCommandOpen(false)}
           theme={theme}
           onToggleTheme={toggleTheme}
-          onPlayClick={playClick}
         />
 
         <ImageLightbox
@@ -119,7 +96,6 @@ export function App() {
           onNavigate={(nextIndex) =>
             setLightbox((prev) => (prev ? { ...prev, index: nextIndex } : null))
           }
-          onPlayTick={playTick}
         />
       </div>
     </MotionConfig>

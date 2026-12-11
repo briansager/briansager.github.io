@@ -14,7 +14,6 @@ interface ImageLightboxProps {
   currentIndex: number | null;
   onClose: () => void;
   onNavigate: (nextIndex: number) => void;
-  onPlayTick?: () => void;
 }
 
 function isEditableTarget(target: EventTarget | null): boolean {
@@ -28,7 +27,6 @@ export function ImageLightbox({
   currentIndex,
   onClose,
   onNavigate,
-  onPlayTick,
 }: ImageLightboxProps) {
   const [isZoomed, setIsZoomed] = useState(false);
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
@@ -59,41 +57,34 @@ export function ImageLightbox({
         e.preventDefault();
         e.stopImmediatePropagation();
         setIsZoomed(false);
-        onPlayTick?.();
         onClose();
       } else if ((key === 'ArrowLeft' || lower === 'a') && hasMultiple) {
         e.preventDefault();
         e.stopImmediatePropagation();
         setIsZoomed(false);
-        onPlayTick?.();
         onNavigate((currentIndex - 1 + images.length) % images.length);
       } else if ((key === 'ArrowRight' || lower === 'd') && hasMultiple) {
         e.preventDefault();
         e.stopImmediatePropagation();
         setIsZoomed(false);
-        onPlayTick?.();
         onNavigate((currentIndex + 1) % images.length);
       } else if (key === 'Home' && hasMultiple) {
         e.preventDefault();
         e.stopImmediatePropagation();
         setIsZoomed(false);
-        onPlayTick?.();
         onNavigate(0);
       } else if (key === 'End' && hasMultiple) {
         e.preventDefault();
         e.stopImmediatePropagation();
         setIsZoomed(false);
-        onPlayTick?.();
         onNavigate(images.length - 1);
       } else if (lower === 'z' || key === '+' || key === '=' || key === ' ') {
         e.preventDefault();
         e.stopImmediatePropagation();
-        onPlayTick?.();
         setIsZoomed((prev) => !prev);
       } else if (key === '-' || key === '0') {
         e.preventDefault();
         e.stopImmediatePropagation();
-        onPlayTick?.();
         setIsZoomed(false);
       } else if (lower === 'f' || key === 'Enter') {
         // Prevent modal underneath from reacting to F/Enter while lightbox is open
@@ -103,30 +94,26 @@ export function ImageLightbox({
 
     window.addEventListener('keydown', handleKeyDown, true);
     return () => window.removeEventListener('keydown', handleKeyDown, true);
-  }, [isOpen, currentIndex, hasMultiple, images.length, onClose, onNavigate, onPlayTick]);
+  }, [isOpen, currentIndex, hasMultiple, images.length, onClose, onNavigate]);
 
   const handlePrev = () => {
     if (currentIndex === null || !hasMultiple) return;
     setIsZoomed(false);
-    onPlayTick?.();
     onNavigate((currentIndex - 1 + images.length) % images.length);
   };
 
   const handleNext = () => {
     if (currentIndex === null || !hasMultiple) return;
     setIsZoomed(false);
-    onPlayTick?.();
     onNavigate((currentIndex + 1) % images.length);
   };
 
   const handleToggleZoom = () => {
-    onPlayTick?.();
     setIsZoomed((prev) => !prev);
   };
 
   const handleClose = () => {
     setIsZoomed(false);
-    onPlayTick?.();
     onClose();
   };
 

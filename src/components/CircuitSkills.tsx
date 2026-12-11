@@ -15,7 +15,6 @@ interface CircuitSkillsProps {
   activeDomain: string | null;
   onSelectDomain: (domainId: string | null) => void;
   onOpenProject: (project: Project) => void;
-  onPlayTick: () => void;
 }
 
 interface NodeTraceConfig {
@@ -100,7 +99,6 @@ export function CircuitSkills({
   activeDomain,
   onSelectDomain,
   onOpenProject,
-  onPlayTick,
 }: CircuitSkillsProps) {
   const { skills, projects } = portfolioData;
   const shouldReduceMotion = useReducedMotion();
@@ -183,7 +181,6 @@ export function CircuitSkills({
   }, [projects, activeDomain, selectedSkill, trimmedQuery, searchMatchedDomainIds]);
 
   const handleSelectDomain = (domainId: string | null) => {
-    onPlayTick();
     setSelectedSkill(null);
     if (domainId !== null && domainId === activeDomain) {
       onSelectDomain(null);
@@ -193,7 +190,6 @@ export function CircuitSkills({
   };
 
   const handleSelectSkillChip = (skillName: string, domainId: string) => {
-    onPlayTick();
     if (selectedSkill === skillName) {
       setSelectedSkill(null);
     } else {
@@ -205,7 +201,6 @@ export function CircuitSkills({
   };
 
   const handleResetAll = () => {
-    onPlayTick();
     setSearchQuery('');
     setSelectedSkill(null);
     onSelectDomain(null);
@@ -349,7 +344,6 @@ export function CircuitSkills({
                 <button
                   type="button"
                   onClick={() => {
-                    onPlayTick();
                     setSearchQuery('');
                   }}
                   aria-label="Clear skill search"
@@ -590,7 +584,6 @@ export function CircuitSkills({
                       <button
                         type="button"
                         onClick={() => {
-                          onPlayTick();
                           setSelectedSkill(null);
                         }}
                         className="font-mono text-[11px] text-signal hover:underline"
@@ -646,7 +639,6 @@ export function CircuitSkills({
                     </h3>
                     <a
                       href="#projects"
-                      onClick={onPlayTick}
                       className="inline-flex flex-none items-center gap-1 font-mono text-[11px] text-muted transition-colors hover:text-signal"
                     >
                       View grid

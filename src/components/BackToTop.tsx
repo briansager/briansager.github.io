@@ -4,10 +4,9 @@ import { ArrowUp } from 'lucide-react';
 
 interface BackToTopProps {
   hidden?: boolean;
-  onPlayTick: () => void;
 }
 
-export function BackToTop({ hidden = false, onPlayTick }: BackToTopProps) {
+export function BackToTop({ hidden = false }: BackToTopProps) {
   const [visible, setVisible] = useState(false);
   const shouldReduceMotion = useReducedMotion();
 
@@ -23,7 +22,6 @@ export function BackToTop({ hidden = false, onPlayTick }: BackToTopProps) {
   const showButton = visible && !hidden;
 
   const handleClick = () => {
-    onPlayTick();
     window.scrollTo({
       top: 0,
       behavior: shouldReduceMotion ? 'auto' : 'smooth',

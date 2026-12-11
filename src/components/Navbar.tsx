@@ -1,16 +1,13 @@
 import { useState } from 'react';
 import { motion, useReducedMotion, useScroll, useSpring } from 'framer-motion';
-import { Command, Menu, Moon, Sun, Terminal, Volume2, VolumeX, X } from 'lucide-react';
+import { Command, Menu, Moon, Sun, Terminal, X } from 'lucide-react';
 import { portfolioData } from '../data/portfolio';
 import type { Theme } from '../hooks/useTheme';
 
 interface NavbarProps {
   theme: Theme;
   onToggleTheme: () => void;
-  soundEnabled: boolean;
-  onToggleSound: () => void;
   onOpenCommandPalette: () => void;
-  onPlayClick: () => void;
 }
 
 const navItems = [
@@ -20,14 +17,7 @@ const navItems = [
   { label: 'Contact', href: '#contact' },
 ];
 
-export function Navbar({
-  theme,
-  onToggleTheme,
-  soundEnabled,
-  onToggleSound,
-  onOpenCommandPalette,
-  onPlayClick,
-}: NavbarProps) {
+export function Navbar({ theme, onToggleTheme, onOpenCommandPalette }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const shouldReduceMotion = useReducedMotion();
   const { scrollYProgress } = useScroll();
@@ -47,7 +37,6 @@ export function Navbar({
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8 2xl:max-w-7xl">
         <a
           href="#top"
-          onClick={onPlayClick}
           className="group inline-flex items-center gap-2.5 font-mono text-sm font-semibold tracking-tight text-ink"
         >
           <span className="flex h-8 w-8 items-center justify-center rounded-md border border-line bg-surface transition-colors group-hover:border-signal/60">
@@ -62,7 +51,6 @@ export function Navbar({
             <a
               key={item.href}
               href={item.href}
-              onClick={onPlayClick}
               className="rounded-md px-3 py-2 font-mono text-xs uppercase tracking-wider text-muted transition-colors hover:bg-surface hover:text-ink"
             >
               {item.label}
@@ -73,10 +61,7 @@ export function Navbar({
         <div className="flex items-center gap-1.5 sm:gap-2">
           <button
             type="button"
-            onClick={() => {
-              onPlayClick();
-              onOpenCommandPalette();
-            }}
+            onClick={onOpenCommandPalette}
             className="inline-flex h-11 min-w-[44px] items-center justify-center gap-2 rounded-md border border-line bg-surface px-2.5 font-mono text-xs text-muted transition-colors hover:border-signal/60 hover:text-ink sm:h-9 sm:min-w-0"
             aria-label="Open command palette"
           >
@@ -89,25 +74,7 @@ export function Navbar({
 
           <button
             type="button"
-            onClick={onToggleSound}
-            className={`inline-flex h-11 w-11 items-center justify-center rounded-md border transition-colors sm:h-9 sm:w-9 ${
-              soundEnabled
-                ? 'border-status/50 bg-status/10 text-status hover:border-status'
-                : 'border-line bg-surface text-muted hover:border-signal/60 hover:text-ink'
-            }`}
-            aria-label={soundEnabled ? 'Mute UI sounds' : 'Enable subtle UI sounds'}
-            aria-pressed={soundEnabled}
-            title={soundEnabled ? 'UI audio: On (click to mute)' : 'UI audio: Muted (click to enable)'}
-          >
-            {soundEnabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              onPlayClick();
-              onToggleTheme();
-            }}
+            onClick={onToggleTheme}
             className="inline-flex h-11 w-11 items-center justify-center rounded-md border border-line bg-surface text-muted transition-colors hover:border-signal/60 hover:text-ink sm:h-9 sm:w-9"
             aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
             title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
@@ -117,10 +84,7 @@ export function Navbar({
 
           <button
             type="button"
-            onClick={() => {
-              onPlayClick();
-              setMobileOpen((prev) => !prev);
-            }}
+            onClick={() => setMobileOpen((prev) => !prev)}
             className="inline-flex h-11 w-11 items-center justify-center rounded-md border border-line bg-surface text-muted transition-colors hover:border-signal/60 hover:text-ink md:hidden"
             aria-label="Toggle navigation menu"
             aria-expanded={mobileOpen}
@@ -140,10 +104,7 @@ export function Navbar({
               <a
                 key={item.href}
                 href={item.href}
-                onClick={() => {
-                  onPlayClick();
-                  setMobileOpen(false);
-                }}
+                onClick={() => setMobileOpen(false)}
                 className="rounded-md px-3 py-2 font-mono text-xs uppercase tracking-wider text-muted transition-colors hover:bg-canvas hover:text-ink"
               >
                 {item.label}

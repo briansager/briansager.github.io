@@ -37,8 +37,6 @@ interface ProjectGridProps {
   onSelectDomain: (domainId: string | null) => void;
   selectedProject: Project | null;
   onSelectProject: (project: Project | null) => void;
-  onPlayClick: () => void;
-  onPlayTick: () => void;
   onOpenLightbox: (images: LightboxImage[], startIndex: number) => void;
 }
 
@@ -331,12 +329,10 @@ function StageImage({ src, alt }: { src: string; alt: string }) {
 function ProjectDetailModal({
   project,
   onClose,
-  onPlayTick,
   onOpenLightbox,
 }: {
   project: Project | null;
   onClose: () => void;
-  onPlayTick: () => void;
   onOpenLightbox: (images: LightboxImage[], startIndex: number) => void;
 }) {
   const allImages = useMemo<ProjectImage[]>(() => {
@@ -379,23 +375,18 @@ function ProjectDetailModal({
         onClose();
       } else if ((key === 'ArrowRight' || lower === 'd') && allImages.length > 1) {
         e.preventDefault();
-        onPlayTick();
         setSelectedImageIdx((prev) => (prev + 1) % allImages.length);
       } else if ((key === 'ArrowLeft' || lower === 'a') && allImages.length > 1) {
         e.preventDefault();
-        onPlayTick();
         setSelectedImageIdx((prev) => (prev - 1 + allImages.length) % allImages.length);
       } else if (key === 'Home' && allImages.length > 1) {
         e.preventDefault();
-        onPlayTick();
         setSelectedImageIdx(0);
       } else if (key === 'End' && allImages.length > 1) {
         e.preventDefault();
-        onPlayTick();
         setSelectedImageIdx(allImages.length - 1);
       } else if (lower === 'f' && allImages.length > 0) {
         e.preventDefault();
-        onPlayTick();
         onOpenLightbox(allImages, selectedImageIdx);
       } else if (
         (key === 'Enter' || key === ' ') &&
@@ -403,7 +394,6 @@ function ProjectDetailModal({
         !isInteractiveTarget(e.target)
       ) {
         e.preventDefault();
-        onPlayTick();
         onOpenLightbox(allImages, selectedImageIdx);
       }
     };
@@ -411,20 +401,18 @@ function ProjectDetailModal({
     return () => {
       window.removeEventListener('keydown', onKeyDown);
     };
-  }, [project, allImages, selectedImageIdx, onClose, onPlayTick, onOpenLightbox]);
+  }, [project, allImages, selectedImageIdx, onClose, onOpenLightbox]);
 
   const activeImage = allImages[selectedImageIdx] ?? null;
   const hasMultipleImages = allImages.length > 1;
 
   const handlePrevImage = () => {
     if (!hasMultipleImages) return;
-    onPlayTick();
     setSelectedImageIdx((prev) => (prev - 1 + allImages.length) % allImages.length);
   };
 
   const handleNextImage = () => {
     if (!hasMultipleImages) return;
-    onPlayTick();
     setSelectedImageIdx((prev) => (prev + 1) % allImages.length);
   };
 
@@ -598,7 +586,6 @@ function ProjectDetailModal({
                     <button
                       type="button"
                       onClick={() => {
-                        onPlayTick();
                         onOpenLightbox(allImages, selectedImageIdx);
                       }}
                       className="absolute right-3 top-3 z-10 inline-flex items-center gap-1.5 rounded-md border border-line bg-canvas/85 px-2.5 py-1.5 font-mono text-[11px] font-medium text-ink backdrop-blur-sm transition-colors hover:border-signal hover:text-signal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal"
@@ -634,7 +621,6 @@ function ProjectDetailModal({
                     <button
                       type="button"
                       onClick={() => {
-                        onPlayTick();
                         onOpenLightbox(allImages, selectedImageIdx);
                       }}
                       className="flex h-full w-full cursor-zoom-in items-center justify-center p-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-signal sm:p-4"
@@ -663,7 +649,6 @@ function ProjectDetailModal({
                             role="option"
                             aria-selected={isCurrent}
                             onClick={() => {
-                              onPlayTick();
                               setSelectedImageIdx(idx);
                             }}
                             aria-label={`Show ${img.caption}`}
@@ -894,14 +879,12 @@ function DesktopHorizontalProjects({
   filterPills,
   onSelectDomain,
   onOpenProject,
-  onPlayTick,
 }: {
   filteredProjects: Project[];
   activeDomain: string | null;
   filterPills: { id: string | null; label: string }[];
   onSelectDomain: (domainId: string | null) => void;
   onOpenProject: (project: Project) => void;
-  onPlayTick: () => void;
 }) {
   const containerRef = useRef<HTMLElement>(null);
   const viewportRef = useRef<HTMLDivElement>(null);
@@ -963,7 +946,6 @@ function DesktopHorizontalProjects({
   const paddedTotal = String(filteredProjects.length).padStart(2, '0');
 
   const handleFilterClick = (pillId: string | null) => {
-    onPlayTick();
     onSelectDomain(pillId);
     if (containerRef.current) {
       const rect = containerRef.current.getBoundingClientRect();
@@ -1115,7 +1097,6 @@ function MobileProjectGrid({
   filterPills,
   onSelectDomain,
   onOpenProject,
-  onPlayTick,
 }: {
   filteredProjects: Project[];
   featured: Project | undefined;
@@ -1124,7 +1105,6 @@ function MobileProjectGrid({
   filterPills: { id: string | null; label: string }[];
   onSelectDomain: (domainId: string | null) => void;
   onOpenProject: (project: Project) => void;
-  onPlayTick: () => void;
 }) {
   return (
     <section id="projects" className="border-b border-line py-14 sm:py-20">
@@ -1158,7 +1138,6 @@ function MobileProjectGrid({
                 role="tab"
                 aria-selected={isActive}
                 onClick={() => {
-                  onPlayTick();
                   onSelectDomain(pill.id);
                 }}
                 className={`relative rounded-md border px-3 py-1.5 font-mono text-xs transition-colors ${
@@ -1213,7 +1192,6 @@ function MobileProjectGrid({
               <button
                 type="button"
                 onClick={() => {
-                  onPlayTick();
                   onSelectDomain(null);
                 }}
                 className="mt-4 rounded-md border border-signal bg-signal/10 px-3.5 py-2 font-mono text-xs font-medium text-signal hover:bg-signal hover:text-slate-950"
@@ -1233,8 +1211,6 @@ export function ProjectGrid({
   onSelectDomain,
   selectedProject,
   onSelectProject,
-  onPlayClick,
-  onPlayTick,
   onOpenLightbox,
 }: ProjectGridProps) {
   const shouldReduceMotion = useReducedMotion();
@@ -1267,7 +1243,6 @@ export function ProjectGrid({
   ];
 
   const handleOpenProject = (project: Project) => {
-    onPlayClick();
     onSelectProject(project);
   };
 
@@ -1282,7 +1257,6 @@ export function ProjectGrid({
           filterPills={filterPills}
           onSelectDomain={onSelectDomain}
           onOpenProject={handleOpenProject}
-          onPlayTick={onPlayTick}
         />
       ) : (
         <MobileProjectGrid
@@ -1293,17 +1267,14 @@ export function ProjectGrid({
           filterPills={filterPills}
           onSelectDomain={onSelectDomain}
           onOpenProject={handleOpenProject}
-          onPlayTick={onPlayTick}
         />
       )}
 
       <ProjectDetailModal
         project={selectedProject}
         onClose={() => {
-          onPlayTick();
           onSelectProject(null);
         }}
-        onPlayTick={onPlayTick}
         onOpenLightbox={onOpenLightbox}
       />
     </>
