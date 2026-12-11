@@ -84,16 +84,16 @@ export const PROJECT_THEMES: Record<string, ProjectVisualTheme> = {
   'solaris-nexus': {
     shortTitle: 'Solaris Nexus',
     punchySubtitle: 'ON-DEVICE OCR & WEIGHTED BUILD SCORER',
-    accentLight: '#7C3AED',
-    accentDark: '#A78BFA',
-    accentSoftLight: 'rgba(139, 92, 246, 0.18)',
-    accentSoftDark: 'rgba(167, 139, 250, 0.16)',
+    accentLight: '#DC2626',
+    accentDark: '#F85149',
+    accentSoftLight: 'rgba(220, 38, 38, 0.18)',
+    accentSoftDark: 'rgba(248, 81, 73, 0.18)',
     heroBgLight:
-      'radial-gradient(ellipse 85% 78% at 50% 40%, rgba(139, 92, 246, 0.28) 0%, rgba(237, 233, 254, 0.78) 44%, rgba(243, 246, 255, 0.96) 100%)',
+      'radial-gradient(ellipse 85% 78% at 50% 40%, rgba(239, 68, 68, 0.28) 0%, rgba(254, 226, 226, 0.78) 44%, rgba(243, 246, 255, 0.96) 100%)',
     heroBgDark:
-      'radial-gradient(ellipse 85% 75% at 50% 42%, rgba(139, 92, 246, 0.22) 0%, rgba(33, 20, 58, 0.6) 48%, rgba(11, 15, 20, 0.98) 100%)',
-    cardTintLight: 'rgba(124, 58, 237, 0.06)',
-    cardTintDark: 'rgba(167, 139, 250, 0.08)',
+      'radial-gradient(ellipse 85% 75% at 50% 42%, rgba(239, 68, 68, 0.24) 0%, rgba(62, 16, 20, 0.62) 48%, rgba(11, 15, 20, 0.98) 100%)',
+    cardTintLight: 'rgba(220, 38, 38, 0.06)',
+    cardTintDark: 'rgba(248, 81, 73, 0.08)',
     headlineMetric: { value: 'Client OCR', label: 'Zero Server Upload' },
     quickMetrics: [
       { value: 'S – D', label: 'Build Grading' },
