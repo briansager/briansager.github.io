@@ -18,7 +18,7 @@ const MARQUEE_DOMAINS = [
 ];
 
 const MANIFESTO_TEXT =
-  'Real engineering proves itself where code meets hardware. I build circuits that survive the field, deploy vision models at the edge, and craft fast, responsive software interfaces. Every project moves from raw schematic to verified prototype with measurable results.';
+  'I love seeing an idea come alive across both hardware and code. From wiring sensors and training edge AI models to building fast, interactive web apps, I take pride in every project that grows from a rough sketch into something real people can test and use.';
 
 function ManifestoWord({
   word,
@@ -140,9 +140,9 @@ export function EngineeringManifesto() {
           {/* Right Supporting Editorial Column */}
           <div className="border-t border-line pt-6 lg:col-span-3 lg:border-l lg:border-t-0 lg:pl-7 lg:pt-1">
             <p className="text-sm leading-relaxed text-muted">
-              From soldering sensors and tuning closed-loop microcontrollers to architecting
-              60 FPS web engines and network simulators, I focus on full-stack ownership backed
-              by real telemetry and hardware validation.
+              Every build in this portfolio is a milestone I am proud of: soldered prototypes on
+              Raspberry Pi and Arduino, real-time network simulators, and creative software tools
+              refined through hands-on testing.
             </p>
 
             <dl className="mt-6 grid grid-cols-2 gap-x-4 gap-y-4 border-t border-line pt-5">
