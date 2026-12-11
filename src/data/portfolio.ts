@@ -46,14 +46,21 @@ export interface SkillGroup {
   items: string[];
 }
 
+export type CertificationCategory =
+  | 'Cloud & AI'
+  | 'Networking'
+  | 'Software & Computing'
+  | 'Cybersecurity';
+
 export interface Certification {
   id: string;
   title: string;
   issuer: string;
   date?: string;
-  group: 'AI, Cybersecurity & Networking' | 'Networking, Cloud & Programming';
-  badgeSrc: string;
-  certificateSrc: string;
+  credentialId?: string;
+  category: CertificationCategory;
+  badgeSrc?: string;
+  certificateSrc?: string;
   lightBadgeBg?: boolean;
   // TODO: Add verificationUrl for each credential if you want direct external verification links
   verificationUrl?: string;
@@ -498,66 +505,69 @@ export const portfolioData = {
   },
 
   certifications: [
+    // Cloud & AI Engineering
+    {
+      id: 'cert-03',
+      title: 'Oracle Agentic AI Certified Foundations Associate',
+      issuer: 'Oracle',
+      date: 'Nov 24, 2026',
+      credentialId: '333586950AAI26OFA',
+      category: 'Cloud & AI',
+      badgeSrc: '/assets/images/cert-03.png',
+      certificateSrc: '/assets/images/certificate-03.png',
+    },
+    {
+      id: 'cert-13',
+      title: 'Hugging Face Agents Course – Certificate of Excellence',
+      issuer: 'Hugging Face',
+      date: 'Nov 2026',
+      credentialId: 'briansager',
+      category: 'Cloud & AI',
+      // TODO: Add badgeSrc, certificateSrc (in public/assets/images/), and verificationUrl if desired
+    },
     {
       id: 'cert-01',
-      title: 'Edge AI',
+      title: 'Edge AI – Edge Impulse',
       issuer: 'Edge Impulse',
-      date: 'November 25, 2026',
-      group: 'AI, Cybersecurity & Networking',
+      date: 'Nov 25, 2026',
+      category: 'Cloud & AI',
       badgeSrc: '/assets/images/cert-01.png',
       certificateSrc: '/assets/images/certificate-01.png',
     },
     {
+      id: 'cert-10',
+      title: 'AWS Academy Graduate – Cloud Foundations',
+      issuer: 'Amazon Web Services (AWS Academy)',
+      category: 'Cloud & AI',
+      badgeSrc: '/assets/images/cert-10.png',
+      certificateSrc: '/assets/images/certificate-10.png',
+    },
+
+    // Networking & Operations
+    {
       id: 'cert-02',
       title: 'Cisco Certified Support Technician (CCST) Networking',
       issuer: 'Cisco',
-      date: 'November 26, 2026',
-      group: 'AI, Cybersecurity & Networking',
+      date: 'Nov 26, 2026',
+      category: 'Networking',
       badgeSrc: '/assets/images/cert-02.png',
       certificateSrc: '/assets/images/certificate-02.png',
       lightBadgeBg: true,
     },
     {
-      id: 'cert-03',
-      title: 'Agentic AI Certified Foundations Associate',
-      issuer: 'Oracle',
-      date: 'November 24, 2026',
-      group: 'AI, Cybersecurity & Networking',
-      badgeSrc: '/assets/images/cert-03.png',
-      certificateSrc: '/assets/images/certificate-03.png',
-    },
-    {
       id: 'cert-04',
       title: 'NetOps Certified Engineer (NTO-101)',
-      issuer: 'Akademiya',
-      date: 'November 24, 2026',
-      group: 'AI, Cybersecurity & Networking',
+      issuer: 'Appkademiya',
+      date: 'Nov 24, 2026',
+      category: 'Networking',
       badgeSrc: '/assets/images/cert-04.png',
       certificateSrc: '/assets/images/certificate-04.png',
-    },
-    {
-      id: 'cert-05',
-      title: 'Cybersecurity Fundamentals',
-      issuer: 'IBM',
-      date: 'November 22, 2026',
-      group: 'AI, Cybersecurity & Networking',
-      badgeSrc: '/assets/images/cert-05.png',
-      certificateSrc: '/assets/images/certificate-05.png',
-    },
-    {
-      id: 'cert-06',
-      title: 'Introduction to Cybersecurity',
-      issuer: 'Cisco',
-      date: 'November 21, 2026',
-      group: 'AI, Cybersecurity & Networking',
-      badgeSrc: '/assets/images/cert-06.png',
-      certificateSrc: '/assets/images/certificate-06.png',
     },
     {
       id: 'cert-07',
       title: 'CCNA: Enterprise Networking, Security, and Automation',
       issuer: 'Cisco Networking Academy',
-      group: 'Networking, Cloud & Programming',
+      category: 'Networking',
       badgeSrc: '/assets/images/cert-07.png',
       certificateSrc: '/assets/images/certificate-07.png',
     },
@@ -565,7 +575,7 @@ export const portfolioData = {
       id: 'cert-08',
       title: 'CCNA: Switching, Routing, and Wireless Essentials',
       issuer: 'Cisco Networking Academy',
-      group: 'Networking, Cloud & Programming',
+      category: 'Networking',
       badgeSrc: '/assets/images/cert-08.png',
       certificateSrc: '/assets/images/certificate-08.png',
     },
@@ -573,33 +583,63 @@ export const portfolioData = {
       id: 'cert-09',
       title: 'CCNA: Introduction to Networks',
       issuer: 'Cisco Networking Academy',
-      group: 'Networking, Cloud & Programming',
+      category: 'Networking',
       badgeSrc: '/assets/images/cert-09.png',
       certificateSrc: '/assets/images/certificate-09.png',
     },
+
+    // Software & Scientific Computing
     {
-      id: 'cert-10',
-      title: 'AWS Academy Graduate – Cloud Foundations',
-      issuer: 'AWS Academy',
-      group: 'Networking, Cloud & Programming',
-      badgeSrc: '/assets/images/cert-10.png',
-      certificateSrc: '/assets/images/certificate-10.png',
+      id: 'cert-12',
+      title: 'IT Specialist – Python',
+      issuer: 'Certiport / Pearson',
+      category: 'Software & Computing',
+      badgeSrc: '/assets/images/cert-12.png',
+      certificateSrc: '/assets/images/certificate-12.png',
     },
     {
       id: 'cert-11',
-      title: 'Information Technology Specialist: Java',
-      issuer: 'Certiport',
-      group: 'Networking, Cloud & Programming',
+      title: 'IT Specialist – Java',
+      issuer: 'Certiport / Pearson',
+      category: 'Software & Computing',
       badgeSrc: '/assets/images/cert-11.png',
       certificateSrc: '/assets/images/certificate-11.png',
     },
     {
-      id: 'cert-12',
-      title: 'Information Technology Specialist: Python',
-      issuer: 'Certiport',
-      group: 'Networking, Cloud & Programming',
-      badgeSrc: '/assets/images/cert-12.png',
-      certificateSrc: '/assets/images/certificate-12.png',
+      id: 'cert-14',
+      title: 'Machine Learning Onramp',
+      issuer: 'MathWorks',
+      date: 'Nov 28, 2026',
+      category: 'Software & Computing',
+      // TODO: Add badgeSrc, certificateSrc (in public/assets/images/), and verificationUrl if desired
+    },
+    {
+      id: 'cert-15',
+      title: 'MATLAB Onramp',
+      issuer: 'MathWorks',
+      date: 'Nov 28, 2026',
+      category: 'Software & Computing',
+      // TODO: Add badgeSrc, certificateSrc (in public/assets/images/), and verificationUrl if desired
+    },
+
+    // Cybersecurity
+    {
+      id: 'cert-05',
+      title: 'Cybersecurity Fundamentals',
+      issuer: 'IBM',
+      date: 'Nov 22, 2026',
+      category: 'Cybersecurity',
+      badgeSrc: '/assets/images/cert-05.png',
+      certificateSrc: '/assets/images/certificate-05.png',
+    },
+    {
+      id: 'cert-06',
+      title: 'Introduction to Cybersecurity',
+      issuer: 'Cisco',
+      date: 'Nov 21, 2026',
+      category: 'Cybersecurity',
+      badgeSrc: '/assets/images/cert-06.png',
+      certificateSrc: '/assets/images/certificate-06.png',
     },
   ] as Certification[],
 

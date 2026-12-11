@@ -48,7 +48,7 @@ const QUICK_NAV_ITEMS: QuickNavItem[] = [
     id: 'credentials',
     command: 'credentials',
     label: 'Jump to Credentials',
-    description: 'BS Computer Engineering, 12 certifications, leadership & awards',
+    description: `BS Computer Engineering, ${portfolioData.certifications.length} certifications, leadership & awards`,
     targetId: 'credentials',
   },
   {
