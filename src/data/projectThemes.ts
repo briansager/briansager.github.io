@@ -23,10 +23,10 @@ export const PROJECT_THEMES: Record<string, ProjectVisualTheme> = {
     punchySubtitle: 'EDGE AI HYDROPONICS & SENSOR-VISION FUSION',
     accentLight: '#059669',
     accentDark: '#10B981',
-    accentSoftLight: 'rgba(5, 150, 105, 0.12)',
+    accentSoftLight: 'rgba(16, 185, 129, 0.18)',
     accentSoftDark: 'rgba(16, 185, 129, 0.16)',
     heroBgLight:
-      'radial-gradient(ellipse 85% 75% at 50% 42%, rgba(16, 185, 129, 0.16) 0%, rgba(236, 253, 245, 0.72) 48%, rgba(248, 250, 252, 0.96) 100%)',
+      'radial-gradient(ellipse 85% 78% at 50% 40%, rgba(16, 185, 129, 0.28) 0%, rgba(209, 250, 229, 0.72) 44%, rgba(243, 246, 255, 0.96) 100%)',
     heroBgDark:
       'radial-gradient(ellipse 85% 75% at 50% 42%, rgba(16, 185, 129, 0.22) 0%, rgba(6, 36, 28, 0.62) 48%, rgba(11, 15, 20, 0.98) 100%)',
     cardTintLight: 'rgba(5, 150, 105, 0.06)',
@@ -44,10 +44,10 @@ export const PROJECT_THEMES: Record<string, ProjectVisualTheme> = {
     punchySubtitle: 'AUTONOMOUS CLOSED-LOOP pH & TDS CONTROLLER',
     accentLight: '#0284C7',
     accentDark: '#38BDF8',
-    accentSoftLight: 'rgba(2, 132, 199, 0.12)',
+    accentSoftLight: 'rgba(14, 165, 233, 0.18)',
     accentSoftDark: 'rgba(56, 189, 248, 0.16)',
     heroBgLight:
-      'radial-gradient(ellipse 85% 75% at 50% 42%, rgba(2, 132, 199, 0.15) 0%, rgba(240, 249, 255, 0.78) 48%, rgba(248, 250, 252, 0.96) 100%)',
+      'radial-gradient(ellipse 85% 78% at 50% 40%, rgba(14, 165, 233, 0.28) 0%, rgba(224, 242, 254, 0.76) 44%, rgba(243, 246, 255, 0.96) 100%)',
     heroBgDark:
       'radial-gradient(ellipse 85% 75% at 50% 42%, rgba(56, 189, 248, 0.2) 0%, rgba(12, 34, 52, 0.62) 48%, rgba(11, 15, 20, 0.98) 100%)',
     cardTintLight: 'rgba(2, 132, 199, 0.06)',
@@ -63,12 +63,12 @@ export const PROJECT_THEMES: Record<string, ProjectVisualTheme> = {
   'index-0-map': {
     shortTitle: 'Index 0 Map',
     punchySubtitle: 'RELATIONAL CAMPUS SERVICES & LEAFLET GIS',
-    accentLight: '#B45309',
+    accentLight: '#D97706',
     accentDark: '#F59E0B',
-    accentSoftLight: 'rgba(180, 83, 9, 0.12)',
+    accentSoftLight: 'rgba(245, 158, 11, 0.2)',
     accentSoftDark: 'rgba(245, 158, 11, 0.16)',
     heroBgLight:
-      'radial-gradient(ellipse 85% 75% at 50% 42%, rgba(245, 158, 11, 0.16) 0%, rgba(255, 251, 235, 0.78) 48%, rgba(248, 250, 252, 0.96) 100%)',
+      'radial-gradient(ellipse 85% 78% at 50% 40%, rgba(245, 158, 11, 0.28) 0%, rgba(254, 243, 199, 0.74) 44%, rgba(243, 246, 255, 0.96) 100%)',
     heroBgDark:
       'radial-gradient(ellipse 85% 75% at 50% 42%, rgba(245, 158, 11, 0.2) 0%, rgba(45, 30, 10, 0.58) 48%, rgba(11, 15, 20, 0.98) 100%)',
     cardTintLight: 'rgba(217, 119, 6, 0.06)',
@@ -86,10 +86,10 @@ export const PROJECT_THEMES: Record<string, ProjectVisualTheme> = {
     punchySubtitle: 'ON-DEVICE OCR & WEIGHTED BUILD SCORER',
     accentLight: '#7C3AED',
     accentDark: '#A78BFA',
-    accentSoftLight: 'rgba(124, 58, 237, 0.12)',
+    accentSoftLight: 'rgba(139, 92, 246, 0.18)',
     accentSoftDark: 'rgba(167, 139, 250, 0.16)',
     heroBgLight:
-      'radial-gradient(ellipse 85% 75% at 50% 42%, rgba(124, 58, 237, 0.14) 0%, rgba(245, 243, 255, 0.78) 48%, rgba(248, 250, 252, 0.96) 100%)',
+      'radial-gradient(ellipse 85% 78% at 50% 40%, rgba(139, 92, 246, 0.28) 0%, rgba(237, 233, 254, 0.78) 44%, rgba(243, 246, 255, 0.96) 100%)',
     heroBgDark:
       'radial-gradient(ellipse 85% 75% at 50% 42%, rgba(139, 92, 246, 0.22) 0%, rgba(33, 20, 58, 0.6) 48%, rgba(11, 15, 20, 0.98) 100%)',
     cardTintLight: 'rgba(124, 58, 237, 0.06)',
@@ -105,12 +105,12 @@ export const PROJECT_THEMES: Record<string, ProjectVisualTheme> = {
   chorusglyph: {
     shortTitle: 'ChorusGlyph',
     punchySubtitle: 'MULTILINGUAL LYRIC SYNC & CHROME EXTENSION',
-    accentLight: '#BE185D',
+    accentLight: '#DB2777',
     accentDark: '#F472B6',
-    accentSoftLight: 'rgba(190, 24, 93, 0.11)',
+    accentSoftLight: 'rgba(236, 72, 153, 0.18)',
     accentSoftDark: 'rgba(244, 114, 182, 0.16)',
     heroBgLight:
-      'radial-gradient(ellipse 85% 75% at 50% 42%, rgba(236, 72, 153, 0.13) 0%, rgba(253, 242, 248, 0.78) 48%, rgba(248, 250, 252, 0.96) 100%)',
+      'radial-gradient(ellipse 85% 78% at 50% 40%, rgba(236, 72, 153, 0.26) 0%, rgba(252, 231, 243, 0.78) 44%, rgba(243, 246, 255, 0.96) 100%)',
     heroBgDark:
       'radial-gradient(ellipse 85% 75% at 50% 42%, rgba(236, 72, 153, 0.2) 0%, rgba(50, 16, 36, 0.58) 48%, rgba(11, 15, 20, 0.98) 100%)',
     cardTintLight: 'rgba(219, 39, 119, 0.06)',
@@ -128,10 +128,10 @@ export const PROJECT_THEMES: Record<string, ProjectVisualTheme> = {
     punchySubtitle: '60 FPS FLOW-FIELD & POLYPHONIC WEB AUDIO SYNTH',
     accentLight: '#4F46E5',
     accentDark: '#818CF8',
-    accentSoftLight: 'rgba(79, 70, 229, 0.12)',
+    accentSoftLight: 'rgba(99, 102, 241, 0.18)',
     accentSoftDark: 'rgba(129, 140, 248, 0.16)',
     heroBgLight:
-      'radial-gradient(ellipse 85% 75% at 50% 42%, rgba(79, 70, 229, 0.15) 0%, rgba(238, 242, 255, 0.78) 48%, rgba(248, 250, 252, 0.96) 100%)',
+      'radial-gradient(ellipse 85% 78% at 50% 40%, rgba(99, 102, 241, 0.28) 0%, rgba(224, 231, 255, 0.78) 44%, rgba(243, 246, 255, 0.96) 100%)',
     heroBgDark:
       'radial-gradient(ellipse 85% 75% at 50% 42%, rgba(99, 102, 241, 0.24) 0%, rgba(22, 24, 62, 0.62) 48%, rgba(11, 15, 20, 0.98) 100%)',
     cardTintLight: 'rgba(79, 70, 229, 0.06)',
@@ -149,10 +149,10 @@ export const PROJECT_THEMES: Record<string, ProjectVisualTheme> = {
     punchySubtitle: 'INTERACTIVE PACKET TELEMETRY & OUTAGE FORENSICS',
     accentLight: '#0891B2',
     accentDark: '#22D3EE',
-    accentSoftLight: 'rgba(8, 145, 178, 0.12)',
+    accentSoftLight: 'rgba(6, 182, 212, 0.18)',
     accentSoftDark: 'rgba(34, 211, 238, 0.16)',
     heroBgLight:
-      'radial-gradient(ellipse 85% 75% at 50% 42%, rgba(6, 182, 212, 0.15) 0%, rgba(236, 254, 255, 0.78) 48%, rgba(248, 250, 252, 0.96) 100%)',
+      'radial-gradient(ellipse 85% 78% at 50% 40%, rgba(6, 182, 212, 0.28) 0%, rgba(207, 250, 254, 0.76) 44%, rgba(243, 246, 255, 0.96) 100%)',
     heroBgDark:
       'radial-gradient(ellipse 85% 75% at 50% 42%, rgba(34, 211, 238, 0.22) 0%, rgba(8, 40, 52, 0.62) 48%, rgba(11, 15, 20, 0.98) 100%)',
     cardTintLight: 'rgba(8, 145, 178, 0.06)',
@@ -168,12 +168,12 @@ export const PROJECT_THEMES: Record<string, ProjectVisualTheme> = {
   inkblade: {
     shortTitle: 'InkBlade',
     punchySubtitle: '3D MURIM OPEN-WORLD ENGINE & POSTURE COMBAT AI',
-    accentLight: '#DC2626',
+    accentLight: '#E11D48',
     accentDark: '#F87171',
-    accentSoftLight: 'rgba(220, 38, 38, 0.11)',
+    accentSoftLight: 'rgba(225, 29, 72, 0.18)',
     accentSoftDark: 'rgba(248, 113, 113, 0.16)',
     heroBgLight:
-      'radial-gradient(ellipse 85% 75% at 50% 42%, rgba(220, 38, 38, 0.13) 0%, rgba(254, 242, 242, 0.76) 48%, rgba(248, 250, 252, 0.96) 100%)',
+      'radial-gradient(ellipse 85% 78% at 50% 40%, rgba(244, 63, 94, 0.26) 0%, rgba(255, 228, 230, 0.76) 44%, rgba(243, 246, 255, 0.96) 100%)',
     heroBgDark:
       'radial-gradient(ellipse 85% 75% at 50% 42%, rgba(239, 68, 68, 0.22) 0%, rgba(50, 14, 18, 0.6) 48%, rgba(11, 15, 20, 0.98) 100%)',
     cardTintLight: 'rgba(220, 38, 38, 0.06)',

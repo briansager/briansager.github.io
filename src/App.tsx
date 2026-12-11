@@ -11,6 +11,7 @@ import { Hero } from './components/Hero';
 import { ImageLightbox, type LightboxImage } from './components/ImageLightbox';
 import { Navbar } from './components/Navbar';
 import { OrbitalProjectShowcase } from './components/OrbitalProjectStage';
+import { PortfolioChatbot } from './components/PortfolioChatbot';
 import { ProjectGrid } from './components/ProjectGrid';
 import type { Project } from './data/portfolio';
 import { useTheme } from './hooks/useTheme';
@@ -23,6 +24,7 @@ interface LightboxState {
 export function App() {
   const { theme, toggleTheme } = useTheme();
   const [commandOpen, setCommandOpen] = useState(false);
+  const [chatOpen, setChatOpen] = useState(false);
   const [activeDomain, setActiveDomain] = useState<string | null>(null);
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [lightbox, setLightbox] = useState<LightboxState | null>(null);
@@ -83,7 +85,15 @@ export function App() {
 
         <Footer onOpenProject={handleOpenProject} />
 
-        <BackToTop hidden={commandOpen || Boolean(selectedProject) || Boolean(lightbox)} />
+        <BackToTop
+          hidden={commandOpen || chatOpen || Boolean(selectedProject) || Boolean(lightbox)}
+        />
+
+        <PortfolioChatbot
+          onOpenProject={handleOpenProject}
+          onOpenChange={setChatOpen}
+          hidden={commandOpen || Boolean(selectedProject) || Boolean(lightbox)}
+        />
 
         <CustomCursor disabled={commandOpen || Boolean(selectedProject) || Boolean(lightbox)} />
 

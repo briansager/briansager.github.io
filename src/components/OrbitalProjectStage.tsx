@@ -361,7 +361,7 @@ export function OrbitalProjectShowcase({ theme, onOpenProject }: OrbitalProjectS
           </div>
         </div>
 
-        {/* Dedicated 3D Orbital Stage (Full Width — Dedicated PC vs Phone Geometry) */}
+        {/* Dedicated 3D Orbital Stage (Full Width, Dedicated PC vs Phone Geometry) */}
         <div className="relative mt-6 select-none sm:mt-8">
           {/* Monumental Background Outlined Watermark (THE BADDEST Editorial Backdrop) */}
           <div
@@ -506,15 +506,30 @@ export function OrbitalProjectShowcase({ theme, onOpenProject }: OrbitalProjectS
                         </span>
                       </div>
 
-                      {/* Center Custom Vector Project Emblem */}
+                      {/* Center Custom Vector Emblem or Flow-Generated Logo */}
                       <div className="flex flex-1 flex-col items-center justify-center py-2">
-                        <ProjectEmblem
-                          projectId={project.id}
-                          accent={plateAccent}
-                          className={`transition-transform duration-300 group-hover:scale-105 ${
-                            isPhone ? 'h-20 w-20' : 'h-24 w-24'
-                          }`}
-                        />
+                        {visual.orbitalPlateSrc ? (
+                          <div
+                            className={`overflow-hidden rounded-xl border border-white/15 bg-[#05070E] shadow-inner transition-transform duration-300 group-hover:scale-105 ${
+                              isPhone ? 'h-24 w-24' : 'h-28 w-28'
+                            }`}
+                          >
+                            <img
+                              src={visual.orbitalPlateSrc}
+                              alt={`${visual.shortTitle} emblem`}
+                              draggable={false}
+                              className="h-full w-full object-cover"
+                            />
+                          </div>
+                        ) : (
+                          <ProjectEmblem
+                            projectId={project.id}
+                            accent={plateAccent}
+                            className={`transition-transform duration-300 group-hover:scale-105 ${
+                              isPhone ? 'h-20 w-20' : 'h-24 w-24'
+                            }`}
+                          />
+                        )}
                       </div>
 
                       {/* Bottom THE BADDEST High-Contrast Editorial Title Plate */}
@@ -566,12 +581,20 @@ export function OrbitalProjectShowcase({ theme, onOpenProject }: OrbitalProjectS
                 transition={{ duration: 0.18 }}
                 className="flex min-w-0 items-center gap-3.5"
               >
-                <div className="flex h-11 w-11 flex-none items-center justify-center rounded-lg border border-line bg-[#070A12] p-1.5">
-                  <ProjectEmblem
-                    projectId={activeProject.id}
-                    accent={activeVisual.accentDark}
-                    className="h-full w-full"
-                  />
+                <div className="flex h-11 w-11 flex-none items-center justify-center overflow-hidden rounded-lg border border-line bg-[#070A12] p-1">
+                  {activeVisual.orbitalPlateSrc ? (
+                    <img
+                      src={activeVisual.orbitalPlateSrc}
+                      alt={`${activeVisual.shortTitle} emblem`}
+                      className="h-full w-full rounded object-cover"
+                    />
+                  ) : (
+                    <ProjectEmblem
+                      projectId={activeProject.id}
+                      accent={activeVisual.accentDark}
+                      className="h-full w-full"
+                    />
+                  )}
                 </div>
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2 font-mono text-[11px]">

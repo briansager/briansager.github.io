@@ -2,17 +2,17 @@ import { useCallback, useEffect, useState } from 'react';
 
 export type Theme = 'dark' | 'light';
 
-const STORAGE_KEY = 'portfolio-theme';
+const STORAGE_KEY = 'portfolio-theme-v2';
 
 function getInitialTheme(): Theme {
-  if (typeof window === 'undefined') return 'light';
+  if (typeof window === 'undefined') return 'dark';
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
     if (saved === 'light' || saved === 'dark') return saved;
   } catch {
     // ignore storage errors
   }
-  return 'light';
+  return 'dark';
 }
 
 export function useTheme() {

@@ -175,7 +175,7 @@ export function Footer({ onOpenProject }: FooterProps) {
                 </span>
               </div>
               <p className="mt-2 text-xs leading-relaxed text-muted">
-                After-hours creative engineering experiments—procedural 3D worlds, Web Audio
+                After-hours creative engineering experiments: procedural 3D worlds, Web Audio
                 synthesizers, and language tooling.
               </p>
 

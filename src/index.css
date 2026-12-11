@@ -4,27 +4,27 @@
 
 :root {
   color-scheme: light;
-  --bg-canvas: #F7F9FC;
-  --bg-canvas-rgb: 247 249 252;
+  --bg-canvas: #F3F6FF;
+  --bg-canvas-rgb: 243 246 255;
   --bg-surface: #FFFFFF;
   --bg-surface-rgb: 255 255 255;
-  --bg-surface-elevated: #EFF3F9;
-  --bg-surface-elevated-rgb: 239 243 249;
-  --border-line: #DFE6F1;
-  --border-line-rgb: 223 230 241;
-  --text-primary: #090C14;
-  --text-primary-rgb: 9 12 20;
-  --text-muted: #4A5568;
-  --text-muted-rgb: 74 85 104;
-  --accent-primary: #0369A1;
-  --accent-primary-rgb: 3 105 161;
+  --bg-surface-elevated: #EAF0FF;
+  --bg-surface-elevated-rgb: 234 240 255;
+  --border-line: #CFD9F2;
+  --border-line-rgb: 207 217 242;
+  --text-primary: #0B1020;
+  --text-primary-rgb: 11 16 32;
+  --text-muted: #475272;
+  --text-muted-rgb: 71 82 114;
+  --accent-primary: #0284C7;
+  --accent-primary-rgb: 2 132 199;
   --accent-secondary: #059669;
   --accent-secondary-rgb: 5 150 105;
-  --dot-color: rgba(9, 12, 20, 0.08);
-  --spotlight-glow: rgba(56, 189, 248, 0.09);
-  --spotlight-border: rgba(99, 102, 241, 0.42);
-  --prism-gradient: linear-gradient(90deg, #0284C7 0%, #6366F1 52%, #C026D3 100%);
-  --prism-gradient-soft: linear-gradient(125deg, rgba(14, 165, 233, 0.14) 0%, rgba(99, 102, 241, 0.12) 52%, rgba(217, 70, 239, 0.12) 100%);
+  --dot-color: rgba(79, 70, 229, 0.14);
+  --spotlight-glow: rgba(14, 165, 233, 0.15);
+  --spotlight-border: rgba(99, 102, 241, 0.65);
+  --prism-gradient: linear-gradient(90deg, #0EA5E9 0%, #6366F1 50%, #D946EF 100%);
+  --prism-gradient-soft: linear-gradient(125deg, rgba(14, 165, 233, 0.22) 0%, rgba(99, 102, 241, 0.18) 52%, rgba(217, 70, 239, 0.18) 100%);
 }
 
 .dark {
@@ -63,6 +63,15 @@ body {
 }
 
 .bg-dot-grid {
+  background-image:
+    radial-gradient(var(--dot-color) 1px, transparent 1px),
+    radial-gradient(ellipse 80% 50% at 15% 10%, rgba(14, 165, 233, 0.09), transparent 60%),
+    radial-gradient(ellipse 70% 50% at 88% 22%, rgba(217, 70, 239, 0.08), transparent 60%),
+    radial-gradient(ellipse 75% 55% at 50% 85%, rgba(99, 102, 241, 0.08), transparent 65%);
+  background-size: 24px 24px, 100% 100%, 100% 100%, 100% 100%;
+}
+
+.dark .bg-dot-grid {
   background-image: radial-gradient(var(--dot-color) 1px, transparent 1px);
   background-size: 24px 24px;
 }

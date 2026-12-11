@@ -6,7 +6,7 @@
     <title>Brian James Sager | Computer Engineering Portfolio</title>
     <meta
       name="description"
-      content="Brian James S. Sager — Computer Engineering student building embedded systems, edge AI, IoT prototypes, and software tools."
+      content="Brian James S. Sager | Computer Engineering student building embedded systems, edge AI, IoT prototypes, and software tools."
     />
     <link rel="canonical" href="https://briansager.github.io/" />
     <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
@@ -41,11 +41,14 @@
     <script>
       (function () {
         try {
-          var saved = localStorage.getItem('portfolio-theme');
-          var theme = saved === 'dark' ? 'dark' : 'light';
+          var saved = localStorage.getItem('portfolio-theme-v2');
+          var theme = saved === 'light' ? 'light' : 'dark';
           document.documentElement.classList.toggle('dark', theme === 'dark');
           document.documentElement.dataset.theme = theme;
-        } catch (e) {}
+        } catch (e) {
+          document.documentElement.classList.add('dark');
+          document.documentElement.dataset.theme = 'dark';
+        }
       })();
     </script>
   </head>

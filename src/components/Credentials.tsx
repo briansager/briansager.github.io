@@ -41,7 +41,7 @@ export function Credentials({ onOpenLightbox }: CredentialsProps) {
       certsWithImages.map((cert) => ({
         src: cert.certificateSrc,
         alt: `${cert.title} certificate`,
-        caption: `${cert.title} — ${cert.issuer}${cert.date ? ` · ${cert.date}` : ''}`,
+        caption: `${cert.title} · ${cert.issuer}${cert.date ? ` · ${cert.date}` : ''}`,
       })),
     [certsWithImages],
   );

@@ -18,7 +18,7 @@ const MARQUEE_DOMAINS = [
 ];
 
 const MANIFESTO_TEXT =
-  'Good engineering holds up from the solder joint to the browser. I wire sensors, train vision models that run at the edge, and ship software built for real-world conditions—taking ideas from schematic to working system without shortcuts.';
+  'Real engineering proves itself where code meets hardware. I build circuits that survive the field, deploy vision models at the edge, and craft fast, responsive software interfaces. Every project moves from raw schematic to verified prototype with measurable results.';
 
 function ManifestoWord({
   word,
@@ -140,9 +140,9 @@ export function EngineeringManifesto() {
           {/* Right Supporting Editorial Column */}
           <div className="border-t border-line pt-6 lg:col-span-3 lg:border-l lg:border-t-0 lg:pl-7 lg:pt-1">
             <p className="text-sm leading-relaxed text-muted">
-              Every prototype is built end-to-end: circuit assembly and sensor calibration on
-              Raspberry Pi and Arduino, quantized edge inference, and clean client-side web
-              interfaces verified with real benchmarks.
+              From soldering sensors and tuning closed-loop microcontrollers to architecting
+              60 FPS web engines and network simulators, I focus on full-stack ownership backed
+              by real telemetry and hardware validation.
             </p>
 
             <dl className="mt-6 grid grid-cols-2 gap-x-4 gap-y-4 border-t border-line pt-5">

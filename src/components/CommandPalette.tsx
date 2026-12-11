@@ -83,7 +83,7 @@ export function CommandPalette({
       id: 1,
       command: 'init',
       output: [
-        'Workbench CLI ready. Try: neofetch, trace, resume, whoami, ping, theme, help — or jump to a section.',
+        'Workbench CLI ready. Try: neofetch, trace, resume, whoami, ping, theme, help, or jump to a section.',
       ],
       tone: 'accent',
     },
@@ -205,7 +205,7 @@ export function CommandPalette({
         appendLog(
           trimmed,
           [
-            `${profile.name} — ${profile.degree} @ ${profile.institution} (Class of 2027)`,
+            `${profile.name} | ${profile.degree} @ ${profile.institution} (Class of 2027)`,
             `Focus: ${profile.focusAreas.join(' · ')}`,
             `Status: ${profile.availabilityBadge}`,
           ],
@@ -216,7 +216,7 @@ export function CommandPalette({
         appendLog(
           trimmed,
           [
-            'PONG — briansager.github.io [200 OK]',
+            'PONG | briansager.github.io [200 OK]',
             `Latency: 12ms · Status: ${profile.availabilityBadge} · Email: ${profile.links.email}`,
           ],
           'accent',

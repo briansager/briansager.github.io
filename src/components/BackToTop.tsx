@@ -40,7 +40,7 @@ export function BackToTop({ hidden = false }: BackToTopProps) {
           transition={{ duration: 0.2 }}
           aria-label="Back to top"
           title="Back to top"
-          className="fixed bottom-5 right-5 z-30 inline-flex h-11 w-11 items-center justify-center rounded-full border border-line bg-surface/90 text-muted shadow-lg backdrop-blur-md transition-colors hover:border-signal hover:text-signal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal"
+          className="fixed bottom-20 right-4 z-30 inline-flex h-11 w-11 items-center justify-center rounded-full border border-line bg-surface/90 text-muted shadow-lg backdrop-blur-md transition-colors hover:border-signal hover:text-signal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal sm:right-5"
         >
           <ArrowUp className="h-4 w-4" />
         </motion.button>
