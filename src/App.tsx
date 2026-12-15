@@ -64,7 +64,7 @@ export function App() {
         />
 
         <main id="main-content">
-          <Hero theme={theme} onOpenProject={handleOpenProject} />
+          <Hero onOpenLightbox={handleOpenLightbox} />
           <TechMarquee />
           <OrbitalProjectShowcase theme={theme} onOpenProject={handleOpenProject} />
           <CircuitSkills
@@ -73,6 +73,7 @@ export function App() {
             onOpenProject={handleOpenProject}
           />
           <ProjectGrid
+            theme={theme}
             activeDomain={activeDomain}
             onSelectDomain={setActiveDomain}
             selectedProject={selectedProject}

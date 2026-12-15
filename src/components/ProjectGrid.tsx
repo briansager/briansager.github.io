@@ -33,12 +33,13 @@ import {
   X,
 } from 'lucide-react';
 import { portfolioData, type Project, type ProjectImage } from '../data/portfolio';
-import { getProjectTheme } from '../data/projectThemes';
+import { getProjectAccentStyle, getProjectTheme } from '../data/projectThemes';
 import { useScrollLock } from '../hooks/useScrollLock';
 import type { LightboxImage } from './ImageLightbox';
 import { MissingImagePlaceholder, SmoothImage } from './SmoothImage';
 
 interface ProjectGridProps {
+  theme: 'light' | 'dark';
   activeDomain: string | null;
   onSelectDomain: (domainId: string | null) => void;
   selectedProject: Project | null;
@@ -65,17 +66,20 @@ const FeaturedProjectCard = forwardRef<
   HTMLElement,
   {
     project: Project;
+    theme: 'light' | 'dark';
     indexLabel: string;
     onSelect: (project: Project) => void;
     onQuickPreview: (project: Project) => void;
   }
->(function FeaturedProjectCard({ project, indexLabel, onSelect, onQuickPreview }, ref) {
+>(function FeaturedProjectCard({ project, theme, indexLabel, onSelect, onQuickPreview }, ref) {
   const visual = getProjectTheme(project);
+  const accentStyle = getProjectAccentStyle(project, theme);
 
   return (
     <motion.article
       ref={ref}
       layout
+      style={accentStyle}
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, scale: 0.98 }}
@@ -212,17 +216,20 @@ const ProjectCard = forwardRef<
   HTMLElement,
   {
     project: Project;
+    theme: 'light' | 'dark';
     indexLabel: string;
     onSelect: (project: Project) => void;
     onQuickPreview: (project: Project) => void;
   }
->(function ProjectCard({ project, indexLabel, onSelect, onQuickPreview }, ref) {
+>(function ProjectCard({ project, theme, indexLabel, onSelect, onQuickPreview }, ref) {
   const previewImages = project.galleries?.[0]?.images ?? [];
+  const accentStyle = getProjectAccentStyle(project, theme);
 
   return (
     <motion.article
       ref={ref}
       layout
+      style={accentStyle}
       initial={{ opacity: 0, y: 14 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, scale: 0.96 }}
@@ -387,13 +394,16 @@ function StageImage({ src, alt }: { src: string; alt: string }) {
 
 function ProjectDetailModal({
   project,
+  theme,
   onClose,
   onOpenLightbox,
 }: {
   project: Project | null;
+  theme: 'light' | 'dark';
   onClose: () => void;
   onOpenLightbox: (images: LightboxImage[], startIndex: number) => void;
 }) {
+  const modalAccentStyle = project ? getProjectAccentStyle(project, theme) : undefined;
   const allImages = useMemo<ProjectImage[]>(() => {
     if (!project?.galleries) return [];
     return project.galleries.flatMap((g) => g.images);
@@ -513,6 +523,7 @@ function ProjectDetailModal({
           aria-labelledby="project-modal-title"
         >
           <motion.div
+            style={modalAccentStyle}
             initial={{ opacity: 0, scale: 0.94, y: 16 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: 10 }}
@@ -801,21 +812,25 @@ function getProjectIndexLabel(project: Project): string {
 
 function HorizontalProjectCard({
   project,
+  theme,
   indexLabel,
   onSelect,
   onQuickPreview,
 }: {
   project: Project;
+  theme: 'light' | 'dark';
   indexLabel: string;
   onSelect: (project: Project) => void;
   onQuickPreview: (project: Project) => void;
 }) {
   const previewImages = (project.galleries?.[0]?.images ?? []).slice(0, 3);
   const visual = getProjectTheme(project);
+  const accentStyle = getProjectAccentStyle(project, theme);
   const topMetrics = (project.metrics ?? visual.quickMetrics).slice(0, 4);
 
   return (
     <article
+      style={accentStyle}
       onMouseMove={handleSpotlightMove}
       onClick={() => onSelect(project)}
       onKeyDown={(e) => handleCardKeyDown(e, () => onSelect(project))}
@@ -966,6 +981,7 @@ function HorizontalProjectCard({
 }
 
 function DesktopGuidedProjects({
+  theme,
   filteredProjects,
   activeDomain,
   filterPills,
@@ -974,6 +990,7 @@ function DesktopGuidedProjects({
   onQuickPreview,
   onSwitchToGrid,
 }: {
+  theme: 'light' | 'dark';
   filteredProjects: Project[];
   activeDomain: string | null;
   filterPills: { id: string | null; label: string }[];
@@ -1037,6 +1054,9 @@ function DesktopGuidedProjects({
   });
 
   const activeProject = filteredProjects[activeIndex] ?? filteredProjects[0];
+  const activeAccentStyle = activeProject
+    ? getProjectAccentStyle(activeProject, theme)
+    : undefined;
   const paddedCurrent = String(activeIndex + 1).padStart(2, '0');
   const paddedTotal = String(filteredProjects.length).padStart(2, '0');
 
@@ -1204,6 +1224,7 @@ function DesktopGuidedProjects({
               <HorizontalProjectCard
                 key={project.id}
                 project={project}
+                theme={theme}
                 indexLabel={getProjectIndexLabel(project)}
                 onSelect={onOpenProject}
                 onQuickPreview={onQuickPreview}
@@ -1213,15 +1234,21 @@ function DesktopGuidedProjects({
         </div>
 
         {/* Bottom Guided Progress Bar, Step Dots & Prev/Next Controls */}
-        <div className="relative z-10 mx-auto w-full max-w-6xl px-6 lg:px-8 2xl:max-w-7xl">
+        <div
+          style={activeAccentStyle}
+          className="relative z-10 mx-auto w-full max-w-6xl px-6 lg:px-8 2xl:max-w-7xl"
+        >
           <div className="flex flex-wrap items-center justify-between gap-4 font-mono text-xs">
             <div className="flex min-w-0 items-center gap-3">
-              <span className="rounded-full border border-signal/40 bg-signal/10 px-3 py-0.5 font-semibold tabular-nums text-signal">
+              <span className="rounded-full border border-signal/40 bg-signal/10 px-3 py-0.5 font-semibold tabular-nums text-signal transition-colors duration-300">
                 {paddedCurrent} / {paddedTotal}
               </span>
               {activeProject && (
                 <span className="truncate text-muted">
-                  <strong className="text-ink">{activeProject.code}</strong> · {activeProject.title}
+                  <strong className="text-signal transition-colors duration-300">
+                    {activeProject.code}
+                  </strong>{' '}
+                  · {activeProject.title}
                 </span>
               )}
             </div>
@@ -1280,6 +1307,7 @@ function DesktopGuidedProjects({
 }
 
 function VerticalProjectGrid({
+  theme,
   filteredProjects,
   featured,
   secondary,
@@ -1291,6 +1319,7 @@ function VerticalProjectGrid({
   canSwitchToGuided,
   onSwitchToGuided,
 }: {
+  theme: 'light' | 'dark';
   filteredProjects: Project[];
   featured: Project | undefined;
   secondary: Project[];
@@ -1387,6 +1416,7 @@ function VerticalProjectGrid({
               <FeaturedProjectCard
                 key={featured.id}
                 project={featured}
+                theme={theme}
                 indexLabel={getProjectIndexLabel(featured)}
                 onSelect={onOpenProject}
                 onQuickPreview={onQuickPreview}
@@ -1401,6 +1431,7 @@ function VerticalProjectGrid({
                   <ProjectCard
                     key={project.id}
                     project={project}
+                    theme={theme}
                     indexLabel={getProjectIndexLabel(project)}
                     onSelect={onOpenProject}
                     onQuickPreview={onQuickPreview}
@@ -1433,6 +1464,7 @@ function VerticalProjectGrid({
 }
 
 export function ProjectGrid({
+  theme,
   activeDomain,
   onSelectDomain,
   selectedProject,
@@ -1489,6 +1521,7 @@ export function ProjectGrid({
     <>
       {useGuidedHorizontal ? (
         <DesktopGuidedProjects
+          theme={theme}
           filteredProjects={filteredProjects}
           activeDomain={activeDomain}
           filterPills={filterPills}
@@ -1499,6 +1532,7 @@ export function ProjectGrid({
         />
       ) : (
         <VerticalProjectGrid
+          theme={theme}
           filteredProjects={filteredProjects}
           featured={featured}
           secondary={secondary}
@@ -1514,6 +1548,7 @@ export function ProjectGrid({
 
       <ProjectDetailModal
         project={selectedProject}
+        theme={theme}
         onClose={() => {
           onSelectProject(null);
         }}

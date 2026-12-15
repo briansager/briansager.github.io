@@ -1,6 +1,12 @@
 import { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Award, ChevronRight, GraduationCap, Maximize2, ShieldCheck, Users } from 'lucide-react';
+import {
+  Award,
+  ChevronRight,
+  Maximize2,
+  ShieldCheck,
+  Users,
+} from 'lucide-react';
 import {
   portfolioData,
   type Certification,
@@ -21,15 +27,9 @@ const CERT_CATEGORIES: CertificationCategory[] = [
 ];
 
 export function Credentials({ onOpenLightbox }: CredentialsProps) {
-  const { education, certifications, involvement, supplementaryDesign } = portfolioData;
+  const { certifications, involvement, supplementaryDesign } = portfolioData;
   const [designOpen, setDesignOpen] = useState(true);
   const [activeCertCategory, setActiveCertCategory] = useState<CertificationCategory | 'All'>('All');
-
-  const recognitionLightboxImages: LightboxImage[] = education.recognitions.map((rec) => ({
-    src: rec.imageSrc,
-    alt: rec.alt,
-    caption: rec.title,
-  }));
 
   const certsWithImages = useMemo(
     () => certifications.filter((c): c is Certification & { certificateSrc: string } => Boolean(c.certificateSrc)),
@@ -60,85 +60,22 @@ export function Credentials({ onOpenLightbox }: CredentialsProps) {
   return (
     <section id="credentials" className="border-b border-line py-16 sm:py-20">
       <div className="mx-auto max-w-6xl space-y-14 px-4 sm:px-6 lg:px-8 2xl:max-w-7xl">
-        {/* Education & Academic Recognition */}
-        <div>
-          <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
-            <div>
-              <p className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-[0.18em] text-signal">
-                <span>03</span>
-                <span className="kda-diamond" aria-hidden="true" />
-                <span>Academic &amp; Professional Record</span>
-              </p>
-              <h2 className="mt-2 font-sans text-3xl font-extrabold uppercase tracking-tight text-ink sm:text-4xl lg:text-[2.6rem]">
-                Education &amp;{' '}
-                <span className="text-stroke-ink">Credentials</span>
-              </h2>
-            </div>
-            <p className="font-mono text-xs text-muted">
-              Academic standing, verified certifications, and involvement.
+        {/* Section Header */}
+        <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
+          <div>
+            <p className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-[0.18em] text-signal">
+              <span>03</span>
+              <span className="kda-diamond" aria-hidden="true" />
+              <span>Verified Record &amp; Leadership</span>
             </p>
+            <h2 className="mt-2 font-sans text-3xl font-extrabold uppercase tracking-tight text-ink sm:text-4xl lg:text-[2.6rem]">
+              Certifications &amp;{' '}
+              <span className="text-stroke-ink">Credentials</span>
+            </h2>
           </div>
-
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 'some' }}
-            transition={{ duration: 0.45, ease: 'easeOut' }}
-            className="relative mt-8 grid gap-8 overflow-hidden rounded-2xl border border-line bg-surface p-6 sm:p-8 lg:grid-cols-12 lg:items-center"
-          >
-            <div
-              aria-hidden="true"
-              className="kda-prism-line pointer-events-none absolute inset-x-0 top-0 h-[2px] opacity-85"
-            />
-            <div className="lg:col-span-6">
-              <div className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-signal">
-                <GraduationCap className="h-4 w-4" />
-                Education
-              </div>
-              <h3 className="mt-2 font-sans text-2xl font-extrabold uppercase tracking-tight text-ink">
-                {education.degree}
-              </h3>
-              <p className="mt-1 text-sm font-medium text-ink">{education.institution}</p>
-              <p className="mt-0.5 font-mono text-xs text-muted">{education.expectedGraduation}</p>
-
-              <ul className="mt-5 space-y-2.5 text-sm text-muted">
-                {education.highlights.map((item) => (
-                  <li key={item} className="flex gap-2.5">
-                    <span className="mt-2 h-1.5 w-1.5 flex-none rotate-45 rounded-[1px] bg-status" />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            <div className="grid grid-cols-2 gap-3 lg:col-span-6">
-              {education.recognitions.map((rec, idx) => (
-                <figure key={rec.imageSrc} className="min-w-0">
-                  <button
-                    type="button"
-                    onClick={() => onOpenLightbox(recognitionLightboxImages, idx)}
-                    aria-label={`View ${rec.title} full screen`}
-                    className="group relative block aspect-[4/3] w-full cursor-zoom-in overflow-hidden rounded-lg border border-line bg-canvas p-2 transition-colors hover:border-signal/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal"
-                  >
-                    <SmoothImage
-                      src={rec.imageSrc}
-                      alt={rec.alt}
-                      loading="lazy"
-                      decoding="async"
-                      wrapperClassName="h-full w-full"
-                      className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-[1.03]"
-                    />
-                    <span className="pointer-events-none absolute right-2 top-2 inline-flex h-6 w-6 items-center justify-center rounded border border-line bg-canvas/85 text-signal opacity-0 backdrop-blur-sm transition-opacity group-hover:opacity-100">
-                      <Maximize2 className="h-3.5 w-3.5" />
-                    </span>
-                  </button>
-                  <figcaption className="mt-1.5 text-center font-mono text-[11px] text-muted">
-                    {rec.title}
-                  </figcaption>
-                </figure>
-              ))}
-            </div>
-          </motion.div>
+          <p className="font-mono text-xs text-muted">
+            Industry credentials, technical leadership, and visual design work.
+          </p>
         </div>
 
         {/* Certifications */}
@@ -242,11 +179,6 @@ export function Credentials({ onOpenLightbox }: CredentialsProps) {
                             {cert.issuer}
                             {cert.date ? ` · ${cert.date}` : ''}
                           </p>
-                          {cert.credentialId && (
-                            <p className="mt-0.5 font-mono text-[11px] text-signal/90">
-                              ID: {cert.credentialId}
-                            </p>
-                          )}
                         </div>
                       );
 
@@ -258,9 +190,6 @@ export function Credentials({ onOpenLightbox }: CredentialsProps) {
                                 {badge}
                                 {metaContent}
                               </div>
-                              <span className="flex-none rounded border border-status/30 bg-status/10 px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-status">
-                                Verified
-                              </span>
                             </div>
                           </li>
                         );

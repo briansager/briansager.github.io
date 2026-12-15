@@ -101,15 +101,15 @@ export function OrbitalProjectShowcase({ theme, onOpenProject }: OrbitalProjectS
   const isPhone = stageWidth < 560;
   const isTablet = stageWidth >= 560 && stageWidth < 920;
 
-  const stageHeight = isPhone ? 326 : isTablet ? 390 : 440;
-  const cardWidth = isPhone ? 168 : isTablet ? 186 : 210;
-  const cardHeight = isPhone ? 236 : isTablet ? 260 : 292;
+  const stageHeight = isPhone ? 344 : isTablet ? 408 : 464;
+  const cardWidth = isPhone ? 172 : isTablet ? 192 : 218;
+  const cardHeight = isPhone ? 248 : isTablet ? 278 : 314;
   const radiusX = isPhone
-    ? Math.min(138, stageWidth * 0.36)
+    ? Math.min(140, stageWidth * 0.36)
     : isTablet
-      ? Math.min(250, stageWidth * 0.36)
-      : Math.min(365, stageWidth * 0.35);
-  const radiusZ = isPhone ? 155 : isTablet ? 215 : 275;
+      ? Math.min(256, stageWidth * 0.36)
+      : Math.min(378, stageWidth * 0.35);
+  const radiusZ = isPhone ? 155 : isTablet ? 220 : 280;
   const radiusY = isPhone ? 18 : isTablet ? 32 : 44;
   const rollY = isPhone ? -6 : isTablet ? -14 : -20;
 
@@ -327,7 +327,7 @@ export function OrbitalProjectShowcase({ theme, onOpenProject }: OrbitalProjectS
             <p className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-[0.18em] text-signal">
               <span>00</span>
               <span className="kda-diamond" aria-hidden="true" />
-              <span>Interactive Emblem Vault</span>
+              <span>Interactive Journal Vault</span>
             </p>
             <h2 className="mt-2 font-sans text-3xl font-extrabold uppercase tracking-tight text-ink sm:text-4xl lg:text-[2.6rem]">
               Project{' '}
@@ -338,8 +338,8 @@ export function OrbitalProjectShowcase({ theme, onOpenProject }: OrbitalProjectS
           <div className="flex flex-wrap items-center gap-2.5">
             <span className="font-mono text-xs text-muted">
               {isPhone
-                ? 'Swipe horizontally or tap any emblem card.'
-                : 'Hover to slow orbit · Drag ring or click front plate to inspect.'}
+                ? 'Swipe horizontally or tap any journal cover.'
+                : 'Hover to slow orbit · Drag ring or click front issue to inspect.'}
             </span>
             <button
               type="button"
@@ -413,6 +413,13 @@ export function OrbitalProjectShowcase({ theme, onOpenProject }: OrbitalProjectS
                 const plateAccent = visual.accentDark;
                 const paddedIdx = String(idx + 1).padStart(2, '0');
                 const shortDomain = project.category.split('&')[0].trim().toUpperCase();
+                const coverIdx = visual.orbitalImageIndex ?? 0;
+                const coverImage =
+                  visual.orbitalPlateSrc ??
+                  project.galleries?.[0]?.images?.[coverIdx]?.src ??
+                  project.galleries?.[0]?.images?.[0]?.src;
+                const coverPosition = visual.orbitalObjectPosition ?? 'center';
+                const coverZoom = visual.orbitalZoom ?? 1;
 
                 return (
                   <button
@@ -435,48 +442,73 @@ export function OrbitalProjectShowcase({ theme, onOpenProject }: OrbitalProjectS
                       marginTop: `${-cardHeight / 2}px`,
                       borderColor: isFront ? plateAccent : 'rgba(148, 163, 184, 0.28)',
                       boxShadow: isFront
-                        ? `0 28px 54px -14px rgba(5, 8, 16, 0.65), 0 0 0 1px ${plateAccent}90, 0 0 38px -12px ${plateAccent}75`
-                        : '0 18px 34px -14px rgba(5, 8, 16, 0.45)',
+                        ? `0 30px 58px -14px rgba(5, 8, 16, 0.72), 0 0 0 1px ${plateAccent}95, 0 0 42px -12px ${plateAccent}75`
+                        : '0 18px 34px -14px rgba(5, 8, 16, 0.48)',
                       willChange: 'transform, opacity',
                     }}
-                    className={`group absolute left-1/2 top-1/2 overflow-hidden rounded-lg border bg-[#070A12] text-left text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal ${
+                    className={`group absolute left-1/2 top-1/2 overflow-hidden rounded-xl border bg-[#060911] text-left text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal ${
                       isFront ? 'border-2' : ''
                     }`}
                   >
-                    {/* THE BADDEST Graphic Poster Background: Obsidian Carbon + Diagonal Chrome Slash + Micro Grid */}
+                    {/* Base Obsidian Backdrop */}
                     <div
                       aria-hidden="true"
                       className="pointer-events-none absolute inset-0"
                       style={{
-                        background: `linear-gradient(150deg, #11182B 0%, #070A12 56%, #04060B 100%)`,
-                      }}
-                    />
-                    <div
-                      aria-hidden="true"
-                      className="pointer-events-none absolute inset-0 opacity-25"
-                      style={{
-                        backgroundImage:
-                          'linear-gradient(to right, rgba(226,232,240,0.14) 1px, transparent 1px), linear-gradient(to bottom, rgba(226,232,240,0.14) 1px, transparent 1px)',
-                        backgroundSize: '20px 20px',
-                      }}
-                    />
-                    {/* Sharp Diagonal Chrome/Accent Blade Slash */}
-                    <div
-                      aria-hidden="true"
-                      className="pointer-events-none absolute -right-12 -top-12 h-44 w-44 rotate-45 opacity-25 transition-opacity duration-300 group-hover:opacity-40"
-                      style={{
-                        background: `linear-gradient(180deg, ${plateAccent} 0%, transparent 72%)`,
-                      }}
-                    />
-                    <div
-                      aria-hidden="true"
-                      className="pointer-events-none absolute inset-0"
-                      style={{
-                        background: `linear-gradient(132deg, transparent 47.5%, ${plateAccent}35 49%, rgba(255,255,255,0.22) 50%, transparent 51.5%)`,
+                        background: `linear-gradient(155deg, #101729 0%, #060911 58%, #04060B 100%)`,
                       }}
                     />
 
-                    {/* Top Iridescent K/DA Registration Edge on Front Card */}
+                    {/* Full-Bleed Journal Cover Photography with Tuned Atmospheric Opacity */}
+                    {coverImage && (
+                      <img
+                        src={coverImage}
+                        alt=""
+                        aria-hidden="true"
+                        draggable={false}
+                        style={{
+                          objectPosition: coverPosition,
+                          transformOrigin: coverPosition,
+                          transform: `scale(${(isFront ? coverZoom * 1.03 : coverZoom).toFixed(3)})`,
+                        }}
+                        className={`pointer-events-none absolute inset-0 h-full w-full object-cover transition-all duration-500 ${
+                          isFront
+                            ? 'opacity-65 saturate-[1.08] group-hover:opacity-75'
+                            : 'opacity-42 saturate-[0.82]'
+                        }`}
+                      />
+                    )}
+
+                    {/* K/DA Editorial Color Glaze + Top/Bottom Contrast Scrims */}
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0"
+                      style={{
+                        background: `linear-gradient(170deg, rgba(5,7,14,0.84) 0%, ${plateAccent}24 34%, rgba(5,7,14,0.34) 52%, rgba(4,6,11,0.92) 82%, #04060B 100%)`,
+                      }}
+                    />
+
+                    {/* Subtle Micro-Grid Texture */}
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 opacity-15"
+                      style={{
+                        backgroundImage:
+                          'linear-gradient(to right, rgba(226,232,240,0.18) 1px, transparent 1px), linear-gradient(to bottom, rgba(226,232,240,0.18) 1px, transparent 1px)',
+                        backgroundSize: '22px 22px',
+                      }}
+                    />
+
+                    {/* Signature THE BADDEST Diagonal Chrome & Accent Blade Slash */}
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0"
+                      style={{
+                        background: `linear-gradient(132deg, transparent 46.8%, ${plateAccent}40 48.8%, rgba(255,255,255,0.24) 49.8%, transparent 51.6%)`,
+                      }}
+                    />
+
+                    {/* Top Iridescent K/DA Registration Edge on Front Issue */}
                     {isFront && (
                       <span
                         aria-hidden="true"
@@ -484,73 +516,59 @@ export function OrbitalProjectShowcase({ theme, onOpenProject }: OrbitalProjectS
                       />
                     )}
 
-                    {/* Oversized Ghosted Poster Number */}
-                    <span
-                      aria-hidden="true"
-                      className="pointer-events-none absolute -right-2 top-5 z-0 select-none font-sans text-7xl font-extrabold leading-none tracking-tighter text-white/[0.06]"
-                    >
-                      {paddedIdx}
-                    </span>
-
-                    {/* Card Content Stack */}
+                    {/* Editorial Journal Cover Content Stack */}
                     <div className="relative z-10 flex h-full flex-col justify-between p-3.5">
-                      {/* Top Brutalist Swiss Metadata Bar */}
-                      <div className="flex items-center justify-between border-b border-white/15 pb-2 font-mono text-[9px] font-bold tracking-[0.18em]">
-                        <span style={{ color: plateAccent }}>{project.code}</span>
-                        <span className="inline-flex items-center gap-1.5 text-slate-300">
+                      {/* Top Magazine Masthead Line */}
+                      <div className="flex items-center justify-between border-b border-white/20 pb-2 font-mono text-[9px] font-bold tracking-[0.18em]">
+                        <span style={{ color: plateAccent }}>
+                          VOL.{paddedIdx} · {project.code}
+                        </span>
+                        <span className="inline-flex items-center gap-1.5 text-slate-200/90">
                           <span
                             className="inline-block h-1.5 w-1.5 rotate-45 rounded-[1px]"
                             style={{ backgroundColor: plateAccent }}
                           />
-                          {paddedIdx}/{paddedTotal}
+                          {project.period ?? `${paddedIdx}/${paddedTotal}`}
                         </span>
                       </div>
 
-                      {/* Center Custom Vector Emblem or Flow-Generated Logo */}
-                      <div className="flex flex-1 flex-col items-center justify-center py-2">
-                        {visual.orbitalPlateSrc ? (
-                          <div
-                            className={`overflow-hidden rounded-xl border border-white/15 bg-[#05070E] shadow-inner transition-transform duration-300 group-hover:scale-105 ${
-                              isPhone ? 'h-24 w-24' : 'h-28 w-28'
-                            }`}
-                          >
-                            <img
-                              src={visual.orbitalPlateSrc}
-                              alt={`${visual.shortTitle} emblem`}
-                              draggable={false}
-                              className="h-full w-full object-cover"
-                            />
-                          </div>
-                        ) : (
+                      {/* Upper-Left Frosted K/DA Emblem Seal (Lets Cover Photography Breathe) */}
+                      <div className="flex flex-1 items-start justify-between pt-2.5">
+                        <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/20 bg-[#05070E]/70 p-1.5 backdrop-blur-md">
                           <ProjectEmblem
                             projectId={project.id}
                             accent={plateAccent}
-                            className={`transition-transform duration-300 group-hover:scale-105 ${
-                              isPhone ? 'h-20 w-20' : 'h-24 w-24'
-                            }`}
+                            className="h-full w-full"
                           />
-                        )}
+                        </div>
+                        <span className="font-mono text-[8px] font-semibold uppercase tracking-[0.2em] text-white/70">
+                          ISSUE {paddedIdx}
+                        </span>
                       </div>
 
-                      {/* Bottom THE BADDEST High-Contrast Editorial Title Plate */}
-                      <div className="border-t border-white/15 pt-2.5">
-                        <div className="flex items-center justify-between gap-1 font-mono text-[8px] font-semibold uppercase tracking-[0.18em] text-slate-400">
+                      {/* Bottom Editorial Journal Cover Typography Plate */}
+                      <div className="border-t border-white/20 pt-2.5">
+                        <div className="flex items-center justify-between gap-1 font-mono text-[8px] font-semibold uppercase tracking-[0.18em] text-slate-300">
                           <span className="truncate">{shortDomain}</span>
-                          <span style={{ color: plateAccent }}>+</span>
+                          <span style={{ color: plateAccent }}>FEATURE</span>
                         </div>
 
-                        <p className="mt-1 truncate font-sans text-sm font-extrabold uppercase tracking-tight text-white sm:text-base">
+                        <p className="mt-1 line-clamp-2 font-sans text-base font-extrabold uppercase leading-[1.02] tracking-tight text-white sm:text-lg">
                           {visual.shortTitle}
                         </p>
 
-                        <div className="mt-2 flex items-center justify-between gap-2 border-t border-white/10 pt-1.5">
+                        <p className="mt-1 line-clamp-1 font-mono text-[8.5px] uppercase tracking-[0.1em] text-slate-300/90">
+                          {visual.punchySubtitle}
+                        </p>
+
+                        <div className="mt-2 flex items-center justify-between gap-2 border-t border-white/15 pt-1.5">
                           <span
                             className="truncate font-mono text-[10px] font-bold uppercase tracking-wider"
                             style={{ color: plateAccent }}
                           >
                             {visual.headlineMetric.value}
                           </span>
-                          <span className="truncate font-mono text-[8px] uppercase tracking-wider text-slate-400">
+                          <span className="truncate font-mono text-[8px] uppercase tracking-wider text-slate-300">
                             {visual.headlineMetric.label}
                           </span>
                         </div>
@@ -563,7 +581,7 @@ export function OrbitalProjectShowcase({ theme, onOpenProject }: OrbitalProjectS
           </div>
         </div>
 
-        {/* Grounded Active Emblem Telemetry & Navigation Bar */}
+        {/* Grounded Active Journal Issue Telemetry & Navigation Bar */}
         <div className="relative mt-6 overflow-hidden rounded-2xl border border-line bg-surface/95 px-4 py-3.5 shadow-sm backdrop-blur-md sm:px-5">
           <div
             aria-hidden="true"
@@ -581,18 +599,26 @@ export function OrbitalProjectShowcase({ theme, onOpenProject }: OrbitalProjectS
                 transition={{ duration: 0.18 }}
                 className="flex min-w-0 items-center gap-3.5"
               >
-                <div className="flex h-11 w-11 flex-none items-center justify-center overflow-hidden rounded-lg border border-line bg-[#070A12] p-1">
-                  {activeVisual.orbitalPlateSrc ? (
+                <div className="relative flex h-12 w-16 flex-none items-center justify-center overflow-hidden rounded-lg border border-line bg-[#070A12]">
+                  {activeVisual.orbitalPlateSrc || activeProject.galleries?.[0]?.images?.[0]?.src ? (
                     <img
-                      src={activeVisual.orbitalPlateSrc}
-                      alt={`${activeVisual.shortTitle} emblem`}
-                      className="h-full w-full rounded object-cover"
+                      src={
+                        activeVisual.orbitalPlateSrc ??
+                        activeProject.galleries?.[0]?.images?.[activeVisual.orbitalImageIndex ?? 0]
+                          ?.src ??
+                        activeProject.galleries?.[0]?.images?.[0]?.src
+                      }
+                      alt={`${activeVisual.shortTitle} cover`}
+                      style={{
+                        objectPosition: activeVisual.orbitalObjectPosition ?? 'center',
+                      }}
+                      className="h-full w-full object-cover"
                     />
                   ) : (
                     <ProjectEmblem
                       projectId={activeProject.id}
                       accent={activeVisual.accentDark}
-                      className="h-full w-full"
+                      className="h-8 w-8"
                     />
                   )}
                 </div>

@@ -3,8 +3,14 @@ import type { Project, ProjectMetric } from './portfolio';
 export interface ProjectVisualTheme {
   shortTitle: string;
   punchySubtitle: string;
-  /** Optional custom 3:4 portrait collector plate (e.g. generated via Google Flow) for the 3D Hero Orbital Stage */
+  /** Optional custom portrait collector plate for the 3D Project Orbit */
   orbitalPlateSrc?: string;
+  /** Optional gallery image index for the 3D Project Orbit cover (defaults to 0) */
+  orbitalImageIndex?: number;
+  /** Optional CSS object-position for the 3D Project Orbit cover */
+  orbitalObjectPosition?: string;
+  /** Optional base zoom factor for the 3D Project Orbit cover */
+  orbitalZoom?: number;
   accentLight: string;
   accentDark: string;
   accentSoftLight: string;
@@ -84,6 +90,9 @@ export const PROJECT_THEMES: Record<string, ProjectVisualTheme> = {
   'solaris-nexus': {
     shortTitle: 'Solaris Nexus',
     punchySubtitle: 'ON-DEVICE OCR & WEIGHTED BUILD SCORER',
+    orbitalImageIndex: 1,
+    orbitalObjectPosition: '8% 20%',
+    orbitalZoom: 1.18,
     accentLight: '#DC2626',
     accentDark: '#F85149',
     accentSoftLight: 'rgba(220, 38, 38, 0.18)',
@@ -105,16 +114,19 @@ export const PROJECT_THEMES: Record<string, ProjectVisualTheme> = {
   chorusglyph: {
     shortTitle: 'ChorusGlyph',
     punchySubtitle: 'MULTILINGUAL LYRIC SYNC & CHROME EXTENSION',
-    accentLight: '#DB2777',
-    accentDark: '#F472B6',
-    accentSoftLight: 'rgba(236, 72, 153, 0.18)',
-    accentSoftDark: 'rgba(244, 114, 182, 0.16)',
+    orbitalImageIndex: 1,
+    orbitalObjectPosition: '8% 34%',
+    orbitalZoom: 1.16,
+    accentLight: '#16A34A',
+    accentDark: '#1ED760',
+    accentSoftLight: 'rgba(29, 185, 84, 0.18)',
+    accentSoftDark: 'rgba(30, 215, 96, 0.16)',
     heroBgLight:
-      'radial-gradient(ellipse 85% 78% at 50% 40%, rgba(236, 72, 153, 0.26) 0%, rgba(252, 231, 243, 0.78) 44%, rgba(243, 246, 255, 0.96) 100%)',
+      'radial-gradient(ellipse 85% 78% at 50% 40%, rgba(29, 185, 84, 0.26) 0%, rgba(220, 252, 231, 0.78) 44%, rgba(243, 246, 255, 0.96) 100%)',
     heroBgDark:
-      'radial-gradient(ellipse 85% 75% at 50% 42%, rgba(236, 72, 153, 0.2) 0%, rgba(50, 16, 36, 0.58) 48%, rgba(11, 15, 20, 0.98) 100%)',
-    cardTintLight: 'rgba(219, 39, 119, 0.06)',
-    cardTintDark: 'rgba(244, 114, 182, 0.08)',
+      'radial-gradient(ellipse 85% 75% at 50% 42%, rgba(29, 185, 84, 0.24) 0%, rgba(12, 42, 22, 0.64) 48%, rgba(11, 15, 20, 0.98) 100%)',
+    cardTintLight: 'rgba(22, 163, 74, 0.06)',
+    cardTintDark: 'rgba(30, 215, 96, 0.08)',
     headlineMetric: { value: '318 Tests', label: 'Passing Suite' },
     quickMetrics: [
       { value: '318', label: 'Passing Tests' },
@@ -217,3 +229,38 @@ export function getProjectTheme(project: Project): ProjectVisualTheme {
     }
   );
 }
+
+function hexToRgbChannels(hex: string): string {
+  const clean = hex.replace('#', '').trim();
+  const full =
+    clean.length === 3
+      ? clean
+          .split('')
+          .map((ch) => ch + ch)
+          .join('')
+      : clean;
+  const num = Number.parseInt(full, 16);
+  if (Number.isNaN(num)) return '56 189 248';
+  const r = (num >> 16) & 255;
+  const g = (num >> 8) & 255;
+  const b = num & 255;
+  return `${r} ${g} ${b}`;
+}
+
+export function getProjectAccentStyle(
+  project: Project,
+  theme: 'light' | 'dark',
+): Record<`--${string}`, string> {
+  const visual = getProjectTheme(project);
+  const isDark = theme === 'dark';
+  const accent = isDark ? visual.accentDark : visual.accentLight;
+  const soft = isDark ? visual.accentSoftDark : visual.accentSoftLight;
+
+  return {
+    '--accent-primary': accent,
+    '--accent-primary-rgb': hexToRgbChannels(accent),
+    '--spotlight-glow': soft,
+    '--spotlight-border': accent,
+  };
+}
+

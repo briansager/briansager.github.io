@@ -360,7 +360,6 @@ function findMatchedProjectsByQuery(q: string): Project[] {
 function formatCertLine(c: Certification): string {
   const parts = [c.title, c.issuer];
   if (c.date) parts.push(c.date);
-  if (c.credentialId) parts.push(`ID: ${c.credentialId}`);
   return parts.join(' · ');
 }
 
@@ -396,7 +395,7 @@ export function answerPortfolioQuestion(rawQuestion: string): BotReply {
   if (PERSONAL_PRIVACY_PATTERNS.some((pattern) => pattern.test(q))) {
     return {
       isPrivacyNotice: true,
-      text: "X-Sager only shares professional information from Brian's portfolio, with no personal or private details. You can ask about his projects, GitHub repos, tech stack, GPA & honors, 15 certifications, or internship availability.",
+      text: `X-Sager only shares professional information from Brian's portfolio, with no personal or private details. You can ask about his projects, GitHub repos, tech stack, GPA & honors, ${certifications.length} certifications, or internship availability.`,
       suggestions: ['Show me his GitHub', 'What is his GPA?', 'What is VERDE’s accuracy?', 'Internship status?'],
     };
   }
@@ -572,7 +571,7 @@ export function answerPortfolioQuestion(rawQuestion: string): BotReply {
         'Dean’s Silver Lister · 1st–3rd Term, 2025–2026',
         'Top Performing Student, School Year 2025–2026',
       ],
-      actions: [{ type: 'scroll', label: 'View Academic Record', targetId: 'credentials' }],
+      actions: [{ type: 'scroll', label: 'View Academic Record', targetId: 'top' }],
       suggestions: ['Does he have a scholarship?', 'When does he graduate?', 'List his certifications'],
     };
   }
@@ -581,7 +580,7 @@ export function answerPortfolioQuestion(rawQuestion: string): BotReply {
     return {
       text: `Brian holds a Financial Academic Scholarship covering 75% of tuition at ${profile.institution}.`,
       bullets: ['3rd Year GPA: 3.72 / 4.00 · Ranked 3rd in BS Computer Engineering (2025–2026)'],
-      actions: [{ type: 'scroll', label: 'View Academic Record', targetId: 'credentials' }],
+      actions: [{ type: 'scroll', label: 'View Academic Record', targetId: 'top' }],
       suggestions: ['Academic honors & awards?', 'When does he graduate?', 'Tell me about VERDE'],
     };
   }
@@ -590,7 +589,7 @@ export function answerPortfolioQuestion(rawQuestion: string): BotReply {
     return {
       text: `Brian's academic honors and recognitions at ${profile.institution}:`,
       bullets: education.highlights,
-      actions: [{ type: 'scroll', label: 'Inspect Recognitions', targetId: 'credentials' }],
+      actions: [{ type: 'scroll', label: 'Inspect Recognitions', targetId: 'top' }],
       suggestions: ['List his certifications', 'Leadership & organizations?', 'Tell me about VERDE'],
     };
   }
@@ -603,14 +602,14 @@ export function answerPortfolioQuestion(rawQuestion: string): BotReply {
         'Financial Academic Scholarship (75% tuition)',
         `Core focus: ${profile.focusAreas.join(' · ')}`,
       ],
-      actions: [{ type: 'scroll', label: 'View Credentials Section', targetId: 'credentials' }],
+      actions: [{ type: 'scroll', label: 'View Education', targetId: 'top' }],
       suggestions: ['Academic honors?', 'List his certifications', 'Internship status?'],
     };
   }
 
   // 6. CERTIFICATIONS (filtered by issuer/topic or full count/breakdown)
   if (
-    /\b(cert|certs|certificate|certificates|certification|certifications|credential|credentials|badge|badges|ccna|ccst|aws|oracle|hugging\s?face|edge impulse|netops|appkademiya|ibm|cybersecurity|mathworks|matlab|certiport|pearson)\b/.test(
+    /\b(cert|certs|certificate|certificates|certification|certifications|credential|credentials|badge|badges|ccna|ccst|aws|oracle|hugging\s?face|edge impulse|netops|appkademiya|ibm|cybersecurity|mathworks|matlab|certiport|pearson|testmu|forage|tata|geldium|qa|quality assurance|software testing|data analytics|genai)\b/.test(
       q,
     )
   ) {
@@ -650,20 +649,30 @@ export function answerPortfolioQuestion(rawQuestion: string): BotReply {
     const specificMatches =
       keywords.length > 0
         ? certifications.filter((c) => {
-            const hay = `${c.title} ${c.issuer} ${c.category} ${c.credentialId ?? ''}`.toLowerCase();
+            const hay = `${c.title} ${c.issuer} ${c.category} ${c.credentialId ?? ''} ${c.summary ?? ''} ${(c.skills ?? []).join(' ')}`.toLowerCase();
             return keywords.some((kw) => hay.includes(kw));
           })
         : [];
 
     if (specificMatches.length > 0 && specificMatches.length < certifications.length) {
+      const verifyActions: BotAction[] = specificMatches
+        .filter((c): c is Certification & { verificationUrl: string } => Boolean(c.verificationUrl))
+        .slice(0, 2)
+        .map((c) => ({
+          type: 'link',
+          label: `Verify ${c.title.split(' ')[0]}`,
+          href: c.verificationUrl,
+        }));
+
       return {
         text: `Brian holds ${specificMatches.length} matching verified credential${specificMatches.length === 1 ? '' : 's'}:`,
         bullets: specificMatches.map(formatCertLine),
         actions: [
+          ...verifyActions,
           { type: 'scroll', label: 'Inspect Certificates', targetId: 'credentials' },
           { type: 'link', label: 'Credly Profile', href: profile.links.credly },
         ],
-        suggestions: ['Show all 15 certifications', 'Networking projects?', 'Technical skills'],
+        suggestions: [`Show all ${certifications.length} certifications`, 'Networking projects?', 'Technical skills'],
       };
     }
 
@@ -676,7 +685,7 @@ export function answerPortfolioQuestion(rawQuestion: string): BotReply {
       text: `Brian holds ${certifications.length} verified certifications and courses across 4 domains:`,
       bullets: byCat,
       actions: [
-        { type: 'scroll', label: 'View All 15 Certificates', targetId: 'credentials' },
+        { type: 'scroll', label: `View All ${certifications.length} Certificates`, targetId: 'credentials' },
         { type: 'link', label: 'Credly Profile', href: profile.links.credly },
       ],
       suggestions: ['Cisco certifications?', 'Oracle & AI certifications?', 'What is his GPA?'],
