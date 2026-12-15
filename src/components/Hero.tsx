@@ -21,10 +21,30 @@ interface HeroProps {
 }
 
 const FOCUS_DOMAINS = [
-  { index: '01', title: 'Embedded', detail: 'Pi 5 · ESP32 · Arduino', accentClass: 'text-emerald-600 dark:text-emerald-400' },
-  { index: '02', title: 'Edge AI', detail: 'YOLOv8 · Vision · ML', accentClass: 'text-sky-600 dark:text-sky-400' },
-  { index: '03', title: 'IoT', detail: 'Sensors · Relays · Net', accentClass: 'text-amber-600 dark:text-amber-400' },
-  { index: '04', title: 'Software', detail: 'React · TS · Python', accentClass: 'text-indigo-600 dark:text-indigo-400' },
+  {
+    index: '01',
+    title: 'Embedded',
+    detail: 'Pi 5 · ESP32 · Arduino',
+    accentClass: 'text-emerald-700 dark:text-emerald-400',
+  },
+  {
+    index: '02',
+    title: 'Edge AI',
+    detail: 'YOLOv8 · Vision · ML',
+    accentClass: 'text-amber-700 dark:text-amber-400',
+  },
+  {
+    index: '03',
+    title: 'IoT',
+    detail: 'Sensors · Relays · Net',
+    accentClass: 'text-emerald-700 dark:text-emerald-400',
+  },
+  {
+    index: '04',
+    title: 'Software',
+    detail: 'React · TS · Python',
+    accentClass: 'text-amber-700 dark:text-amber-400',
+  },
 ] as const;
 
 export function Hero({ onOpenLightbox }: HeroProps) {
@@ -50,14 +70,14 @@ export function Hero({ onOpenLightbox }: HeroProps) {
       aria-label="Introduction and education"
       className="relative overflow-hidden border-b border-line pb-10 pt-8 sm:pb-12 sm:pt-10"
     >
-      {/* Subtle Atmospheric Backlight */}
+      {/* Subtle FEU Emerald & Academic Gold Atmospheric Backlight */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-28 left-1/4 -z-0 h-[380px] w-[520px] -translate-x-1/2 rounded-full bg-signal/12 blur-[135px] dark:bg-signal/14"
+        className="pointer-events-none absolute -top-28 left-1/4 -z-0 h-[380px] w-[520px] -translate-x-1/2 rounded-full bg-emerald-500/12 blur-[135px] dark:bg-emerald-500/14"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -bottom-24 right-1/4 -z-0 h-[340px] w-[440px] translate-x-1/3 rounded-full bg-indigo-500/10 blur-[130px] dark:bg-violet-500/12"
+        className="pointer-events-none absolute -bottom-24 right-1/4 -z-0 h-[340px] w-[440px] translate-x-1/3 rounded-full bg-amber-400/10 blur-[130px] dark:bg-amber-400/10"
       />
 
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -71,15 +91,15 @@ export function Hero({ onOpenLightbox }: HeroProps) {
             aria-label="Education and academic recognitions"
             className="relative flex flex-col justify-between overflow-hidden rounded-2xl border border-line bg-surface/95 p-5 shadow-xl backdrop-blur-md lg:col-span-5"
           >
-            {/* Signature Prism Accent Line */}
+            {/* FEU Emerald-to-Gold Top Accent Line */}
             <div
               aria-hidden="true"
-              className="kda-prism-line pointer-events-none absolute inset-x-0 top-0 h-[2px] opacity-90"
+              className="pointer-events-none absolute inset-x-0 top-0 h-[2.5px] bg-gradient-to-r from-emerald-500 via-emerald-400 to-amber-400 opacity-90"
             />
 
             {/* Portrait + Degree Lockup */}
             <div className="flex items-center gap-4">
-              <div className="relative h-24 w-20 flex-none overflow-hidden rounded-xl border border-line bg-canvas shadow-sm sm:h-[104px] sm:w-[86px]">
+              <div className="relative h-24 w-20 flex-none overflow-hidden rounded-xl border border-emerald-500/30 bg-canvas shadow-sm sm:h-[104px] sm:w-[86px]">
                 <SmoothImage
                   src={profile.portraitSrc}
                   alt={profile.portraitAlt}
@@ -92,7 +112,7 @@ export function Hero({ onOpenLightbox }: HeroProps) {
               </div>
 
               <div className="min-w-0">
-                <div className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-signal">
+                <div className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-emerald-700 dark:text-emerald-400">
                   <GraduationCap className="h-3.5 w-3.5" />
                   <span>Education</span>
                 </div>
@@ -108,11 +128,11 @@ export function Hero({ onOpenLightbox }: HeroProps) {
               </div>
             </div>
 
-            {/* 2x2 Framed Academic Recognitions (Moved Up to Align with Intro Column) */}
+            {/* 2x2 Framed Academic Recognitions */}
             <div className="mt-4 border-t border-line pt-4">
               <div className="flex items-center justify-between gap-2 font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
                 <span>Academic Recognitions ({education.recognitions.length})</span>
-                <span className="text-signal">Click to inspect</span>
+                <span className="text-emerald-700 dark:text-emerald-400">Click to inspect</span>
               </div>
 
               <div className="mt-3 grid grid-cols-2 gap-2.5">
@@ -123,7 +143,7 @@ export function Hero({ onOpenLightbox }: HeroProps) {
                       onClick={() => onOpenLightbox(recognitionLightboxImages, idx)}
                       aria-label={`View ${rec.title} full screen`}
                       title={rec.title}
-                      className="group relative block aspect-[4/3] w-full cursor-zoom-in overflow-hidden rounded-lg border border-line bg-white transition-all hover:border-signal/70 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal"
+                      className="group relative block aspect-[4/3] w-full cursor-zoom-in overflow-hidden rounded-lg border border-emerald-500/25 bg-[#F6FAF3] transition-all hover:border-emerald-400/70 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
                     >
                       <SmoothImage
                         src={rec.imageSrc}
@@ -131,7 +151,7 @@ export function Hero({ onOpenLightbox }: HeroProps) {
                         loading="eager"
                         decoding="async"
                         wrapperClassName="h-full w-full"
-                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.04]"
+                        className="h-full w-full object-cover brightness-[0.97] transition-all duration-300 group-hover:scale-[1.04] group-hover:brightness-100"
                       />
                       <span className="pointer-events-none absolute right-1.5 top-1.5 inline-flex h-5 w-5 items-center justify-center rounded bg-slate-950/75 text-white opacity-0 backdrop-blur-sm transition-opacity group-hover:opacity-100">
                         <Maximize2 className="h-3 w-3" />
@@ -156,22 +176,29 @@ export function Hero({ onOpenLightbox }: HeroProps) {
             <div>
               {/* Monograph Masthead Kicker */}
               <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-xs">
-                <span className="font-semibold uppercase tracking-[0.16em] text-signal">
+                <span className="font-semibold uppercase tracking-[0.16em] text-emerald-700 dark:text-emerald-400">
                   {profile.eyebrow}
                 </span>
-                <span className="kda-diamond" aria-hidden="true" />
-                <span className="font-semibold text-status">{profile.availabilityBadge}</span>
+                <span
+                  aria-hidden="true"
+                  className="inline-block h-1.5 w-1.5 rotate-45 rounded-[1px] bg-amber-500 dark:bg-amber-400"
+                />
+                <span className="font-semibold text-amber-700 dark:text-amber-300">
+                  {profile.availabilityBadge}
+                </span>
               </div>
 
-              {/* Monumental Unbroken Name Lockup */}
-              <h1 className="mt-3 font-sans text-3xl font-extrabold uppercase leading-[0.98] tracking-[-0.025em] text-ink sm:text-5xl lg:text-[2.45rem] xl:whitespace-nowrap xl:text-[2.95rem]">
+              {/* Monumental Unbroken Name Lockup (Larger Full-Width Presence) */}
+              <h1 className="mt-3 font-sans text-4xl font-extrabold uppercase leading-[0.96] tracking-[-0.03em] text-ink sm:text-5xl lg:text-[2.75rem] xl:whitespace-nowrap xl:text-[3.35rem]">
                 {profile.name}
               </h1>
 
               {/* Refined Positioning Statement */}
               <p className="mt-3 max-w-2xl font-sans text-xl font-bold leading-[1.25] tracking-tight text-ink/90 sm:text-2xl">
                 {profile.headlineLead}{' '}
-                <span className="text-signal">{profile.headlineAccent}</span>
+                <span className="text-emerald-700 dark:text-emerald-400">
+                  {profile.headlineAccent}
+                </span>
               </p>
 
               {/* Executive Bio */}
@@ -181,9 +208,15 @@ export function Hero({ onOpenLightbox }: HeroProps) {
 
               {/* Academic Honors & Standing (Aligned Beside Portrait & Name) */}
               <ul className="mt-4 grid grid-cols-1 gap-x-6 gap-y-1.5 text-xs leading-relaxed text-muted sm:grid-cols-2">
-                {education.highlights.map((item) => (
+                {education.highlights.map((item, idx) => (
                   <li key={item} className="flex items-start gap-2">
-                    <span className="mt-1.5 h-1.5 w-1.5 flex-none rotate-45 rounded-[1px] bg-status" />
+                    <span
+                      className={`mt-1.5 h-1.5 w-1.5 flex-none rotate-45 rounded-[1px] ${
+                        idx % 2 === 0
+                          ? 'bg-emerald-600 dark:bg-emerald-400'
+                          : 'bg-amber-500 dark:bg-amber-400'
+                      }`}
+                    />
                     <span>{item}</span>
                   </li>
                 ))}
@@ -197,14 +230,14 @@ export function Hero({ onOpenLightbox }: HeroProps) {
                   <a
                     key={domain.title}
                     href="#skills"
-                    className="group min-w-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal"
+                    className="group min-w-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
                   >
                     <span
                       className={`font-mono text-[10px] font-semibold uppercase tracking-[0.16em] ${domain.accentClass}`}
                     >
                       {domain.index}
                     </span>
-                    <span className="mt-0.5 block font-sans text-sm font-bold text-ink transition-colors group-hover:text-signal">
+                    <span className="mt-0.5 block font-sans text-sm font-bold text-ink transition-colors group-hover:text-emerald-600 dark:group-hover:text-emerald-400">
                       {domain.title}
                     </span>
                     <span className="mt-0.5 block truncate font-mono text-[11px] text-muted">
@@ -214,11 +247,11 @@ export function Hero({ onOpenLightbox }: HeroProps) {
                 ))}
               </div>
 
-              {/* Crisp Primary Action Row */}
+              {/* Crisp Primary Action Row (Harmonized Emerald & Neutral Surfaces) */}
               <div className="mt-5 flex flex-wrap items-center gap-3">
                 <a
                   href={`mailto:${profile.links.email}`}
-                  className="inline-flex min-h-[44px] items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-signal px-5 py-2.5 font-mono text-xs font-bold uppercase tracking-wider text-white shadow-sm transition-transform hover:-translate-y-0.5 active:translate-y-0 dark:text-slate-950"
+                  className="inline-flex min-h-[44px] items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-emerald-600 px-5 py-2.5 font-mono text-xs font-bold uppercase tracking-wider text-white shadow-sm transition-all hover:-translate-y-0.5 hover:bg-emerald-500 active:translate-y-0 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400"
                 >
                   <Mail className="h-4 w-4" />
                   Contact Me
@@ -227,18 +260,18 @@ export function Hero({ onOpenLightbox }: HeroProps) {
                   href={profile.links.resume}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-[44px] items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-line bg-surface px-4 py-2.5 font-mono text-xs font-semibold text-ink transition-colors hover:border-signal/60"
+                  className="inline-flex min-h-[44px] items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-line bg-surface px-4 py-2.5 font-mono text-xs font-semibold text-ink transition-colors hover:border-emerald-500/60"
                 >
-                  <FileText className="h-4 w-4 text-signal" />
+                  <FileText className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
                   <span>Resume (PDF)</span>
                   <ExternalLink className="h-3.5 w-3.5 text-muted" />
                 </a>
                 <a
                   href="#projects"
-                  className="inline-flex min-h-[44px] items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-line bg-canvas px-4 py-2.5 font-mono text-xs font-semibold text-ink transition-colors hover:border-signal/60"
+                  className="inline-flex min-h-[44px] items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-line bg-canvas px-4 py-2.5 font-mono text-xs font-semibold text-ink transition-colors hover:border-emerald-500/60"
                 >
                   <span>Explore Work</span>
-                  <ArrowDownRight className="h-4 w-4 text-signal" />
+                  <ArrowDownRight className="h-4 w-4 text-amber-600 dark:text-amber-400" />
                 </a>
               </div>
 
@@ -252,9 +285,9 @@ export function Hero({ onOpenLightbox }: HeroProps) {
                     rel="noopener noreferrer"
                     className="group inline-flex items-center gap-1.5 whitespace-nowrap py-0.5 transition-colors hover:text-ink"
                   >
-                    <Icon className="h-4 w-4 text-muted transition-colors group-hover:text-signal" />
+                    <Icon className="h-4 w-4 text-muted transition-colors group-hover:text-emerald-600 dark:group-hover:text-emerald-400" />
                     <span className="font-medium">{label}</span>
-                    <ArrowUpRight className="h-3 w-3 opacity-60 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-signal group-hover:opacity-100" />
+                    <ArrowUpRight className="h-3 w-3 opacity-60 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-emerald-600 group-hover:opacity-100 dark:group-hover:text-emerald-400" />
                   </a>
                 ))}
               </div>
@@ -262,7 +295,7 @@ export function Hero({ onOpenLightbox }: HeroProps) {
           </motion.div>
         </div>
 
-        {/* Full-Width Quantitative Proof Bar (Cleanly Anchors the Entire Hero Above the Fold) */}
+        {/* Full-Width Quantitative Proof Bar */}
         <motion.dl
           initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}

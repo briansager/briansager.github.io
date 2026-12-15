@@ -517,9 +517,8 @@ export const portfolioData = {
       category: 'Software & Computing',
       verificationUrl:
         'https://www.linkedin.com/learning/certificates/661d74b7b637ff423aeff9b277edc955373eece8736c19e05fe9b467353f8cdd',
-      // TODO: Uncomment once added to public/assets/images/
-      // badgeSrc: '/assets/images/cert-16.png',
-      // certificateSrc: '/assets/images/certificate-16.png',
+      badgeSrc: '/assets/images/cert-16.png',
+      certificateSrc: '/assets/images/certificate-16.png',
     },
     {
       id: 'cert-17',
@@ -530,9 +529,9 @@ export const portfolioData = {
       category: 'Cloud & AI',
       verificationUrl:
         'https://www.theforage.com/completion-certificates/ifobHAoMjQs9s6bKS/gMTdCXwDdLYoXZ3wG_ifobHAoMjQs9s6bKS_693cf7a7528d5410e583b5f0_1765611484214_completion_certificate.pdf',
-      // TODO: Uncomment once added to public/assets/images/
-      // badgeSrc: '/assets/images/cert-17.png',
-      // certificateSrc: '/assets/images/certificate-17.png',
+      badgeSrc: '/assets/images/cert-17.png',
+      certificateSrc: '/assets/images/certificate-17.png',
+      lightBadgeBg: true,
     },
 
     // Cloud & AI Engineering
