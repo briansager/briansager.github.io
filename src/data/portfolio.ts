@@ -64,6 +64,8 @@ export interface Certification {
   lightBadgeBg?: boolean;
   // TODO: Add verificationUrl for each credential if you want direct external verification links
   verificationUrl?: string;
+  summary?: string;
+  skills?: string[];
 }
 
 export interface RecognitionItem {
@@ -505,6 +507,34 @@ export const portfolioData = {
   },
 
   certifications: [
+    // December 2026 Credentials (most recent first)
+    {
+      id: 'cert-16',
+      title: 'TestMu AI Software Testing Professional Certificate',
+      issuer: 'TestMu AI / LinkedIn Learning',
+      date: 'Dec 15, 2026',
+      credentialId: '661d74b7b637ff423aeff9b277edc955373eece8736c19e05fe9b467353f8cdd',
+      category: 'Software & Computing',
+      verificationUrl:
+        'https://www.linkedin.com/learning/certificates/661d74b7b637ff423aeff9b277edc955373eece8736c19e05fe9b467353f8cdd',
+      // TODO: Uncomment once added to public/assets/images/
+      // badgeSrc: '/assets/images/cert-16.png',
+      // certificateSrc: '/assets/images/certificate-16.png',
+    },
+    {
+      id: 'cert-17',
+      title: 'GenAI Powered Data Analytics Job Simulation',
+      issuer: 'Tata (via Forage)',
+      date: 'Dec 13, 2026',
+      credentialId: '6b1e8bd2faf61708804c733d',
+      category: 'Cloud & AI',
+      verificationUrl:
+        'https://www.theforage.com/completion-certificates/ifobHAoMjQs9s6bKS/gMTdCXwDdLYoXZ3wG_ifobHAoMjQs9s6bKS_693cf7a7528d5410e583b5f0_1765611484214_completion_certificate.pdf',
+      // TODO: Uncomment once added to public/assets/images/
+      // badgeSrc: '/assets/images/cert-17.png',
+      // certificateSrc: '/assets/images/certificate-17.png',
+    },
+
     // Cloud & AI Engineering
     {
       id: 'cert-03',

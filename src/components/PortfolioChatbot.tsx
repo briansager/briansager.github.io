@@ -2,10 +2,11 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
   ArrowUpRight,
+  Bot,
   Check,
   Copy,
   ExternalLink,
-  MessageSquare,
+  MessageCircle,
   RotateCcw,
   Send,
   ShieldCheck,
@@ -186,17 +187,24 @@ export function PortfolioChatbot({
 
             {/* Drawer Header */}
             <div className="flex items-center justify-between gap-2 border-b border-line bg-canvas/90 px-4 py-3 backdrop-blur-md">
-              <div className="min-w-0">
-                <div className="flex items-center gap-2">
-                  <span className="kda-diamond" aria-hidden="true" />
-                  <h2 className="truncate font-sans text-xs font-extrabold uppercase tracking-[0.16em] text-ink">
-                    X-Sager
-                  </h2>
+              <div className="flex min-w-0 items-center gap-2.5">
+                <span className="flex h-8 w-8 flex-none items-center justify-center rounded-xl bg-signal text-white shadow-sm dark:text-slate-950">
+                  <Bot className="h-4 w-4" />
+                </span>
+                <div className="min-w-0">
+                  <div className="flex items-center gap-1.5">
+                    <h2 className="truncate font-sans text-xs font-extrabold uppercase tracking-[0.14em] text-ink">
+                      X-Sager
+                    </h2>
+                    <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-signal">
+                      · Chatbot
+                    </span>
+                  </div>
+                  <p className="mt-0.5 flex items-center gap-1 font-mono text-[10px] text-muted">
+                    <ShieldCheck className="h-3 w-3 flex-none text-status" />
+                    <span>Portfolio facts only · No personal info</span>
+                  </p>
                 </div>
-                <p className="mt-0.5 flex items-center gap-1 font-mono text-[10px] text-muted">
-                  <ShieldCheck className="h-3 w-3 flex-none text-status" />
-                  <span>Portfolio facts only · No personal info</span>
-                </p>
               </div>
 
               <div className="flex items-center gap-1">
@@ -370,29 +378,43 @@ export function PortfolioChatbot({
         )}
       </AnimatePresence>
 
-      {/* Floating K/DA Launcher Pill */}
+      {/* Floating Chatbot Launcher */}
       <button
         type="button"
         onClick={() => setIsOpen((prev) => !prev)}
         aria-expanded={isOpen}
-        aria-label={isOpen ? 'Close X-Sager' : 'Open X-Sager portfolio assistant'}
-        className="group fixed bottom-5 right-4 z-40 inline-flex h-12 items-center gap-2.5 overflow-hidden rounded-full border border-line bg-surface/95 px-4 font-sans text-xs font-extrabold uppercase tracking-[0.14em] text-ink shadow-xl backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-signal/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal sm:right-5"
+        aria-label={isOpen ? 'Close X-Sager chatbot' : 'Open X-Sager portfolio chatbot'}
+        className={`group fixed bottom-5 right-4 z-40 inline-flex items-center gap-3 overflow-hidden rounded-2xl border shadow-2xl backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal sm:right-5 ${
+          isOpen
+            ? 'h-12 border-line bg-surface/95 px-4 text-ink hover:border-signal/60'
+            : 'border-signal/55 bg-surface/95 py-2.5 pl-3 pr-4 text-ink ring-1 ring-signal/25 hover:border-signal hover:shadow-[0_12px_32px_-8px_rgba(56,189,248,0.45)]'
+        }`}
       >
         <span
           aria-hidden="true"
-          className="kda-prism-line pointer-events-none absolute inset-x-0 top-0 h-[2px] opacity-90"
+          className="kda-prism-line pointer-events-none absolute inset-x-0 top-0 h-[2.5px] opacity-95"
         />
         {isOpen ? (
           <>
             <X className="h-4 w-4 text-signal" />
-            <span>Close</span>
+            <span className="font-sans text-xs font-extrabold uppercase tracking-[0.14em]">
+              Close Chat
+            </span>
           </>
         ) : (
           <>
-            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-signal text-white dark:text-slate-950">
-              <MessageSquare className="h-3.5 w-3.5" />
+            <span className="relative flex h-9 w-9 flex-none items-center justify-center rounded-xl bg-signal text-white shadow-md transition-transform duration-200 group-hover:scale-105 dark:text-slate-950">
+              <Bot className="h-5 w-5" />
             </span>
-            <span>X-Sager</span>
+            <span className="flex flex-col items-start text-left leading-tight">
+              <span className="inline-flex items-center gap-1.5 font-sans text-xs font-extrabold tracking-wide text-ink">
+                <span>Ask X-Sager</span>
+                <MessageCircle className="h-3.5 w-3.5 text-signal" />
+              </span>
+              <span className="mt-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-signal">
+                Portfolio Chatbot
+              </span>
+            </span>
           </>
         )}
       </button>
