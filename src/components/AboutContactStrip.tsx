@@ -2,12 +2,9 @@ import { useMemo, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
   ArrowUpRight,
-  Award,
   ChevronDown,
   FileText,
   Github,
-  GraduationCap,
-  Layers,
   Linkedin,
   Mail,
   Maximize2,
@@ -35,14 +32,7 @@ function IssuerBadge({
   const [failed, setFailed] = useState(false);
 
   if (!cert.badgeSrc || failed) {
-    return (
-      <span
-        aria-hidden="true"
-        className={`${sizeClass} flex flex-none items-center justify-center rounded-md border border-line bg-surface font-mono text-[11px] font-bold text-signal`}
-      >
-        {cert.issuer.slice(0, 2).toUpperCase()}
-      </span>
-    );
+    return null;
   }
 
   return (
@@ -362,20 +352,15 @@ export function AboutContactStrip({ onOpenLightbox }: AboutContactStripProps) {
                   onClick={() => setShowRecognitions((prev) => !prev)}
                   whileTap={prefersReduced ? undefined : { scaleX: 1.008, scaleY: 0.985 }}
                   aria-expanded={showRecognitions}
-                  className="group flex w-full cursor-pointer items-center justify-between gap-3 px-3.5 py-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-signal"
+                  className="group flex w-full cursor-pointer items-center justify-between gap-3 px-4 py-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-signal"
                 >
-                  <div className="flex min-w-0 items-center gap-2.5">
-                    <span className="flex h-8 w-8 flex-none items-center justify-center rounded border border-[#C89216]/35 bg-[#C89216]/10 text-[#925E06]">
-                      <GraduationCap className="h-4 w-4" />
-                    </span>
-                    <div className="min-w-0">
-                      <p className="text-xs font-semibold text-ink group-hover:text-signal sm:text-sm">
-                        Academic Recognitions ({education.recognitions.length})
-                      </p>
-                      <p className="font-mono text-[11px] text-muted">
-                        Top Performing Student &amp; 3 Dean&apos;s Lister awards
-                      </p>
-                    </div>
+                  <div className="min-w-0">
+                    <p className="text-xs font-semibold text-ink group-hover:text-signal sm:text-sm">
+                      Academic Recognitions ({education.recognitions.length})
+                    </p>
+                    <p className="font-mono text-[11px] text-muted">
+                      Top Performing Student &amp; 3 Dean&apos;s Lister awards
+                    </p>
                   </div>
                   <SquashToggleSwitch checked={showRecognitions} size="xs" />
                 </motion.button>
@@ -500,7 +485,6 @@ export function AboutContactStrip({ onOpenLightbox }: AboutContactStripProps) {
                 rel="noopener noreferrer"
                 className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap font-mono text-xs font-medium text-signal underline-offset-4 hover:underline"
               >
-                <Award className="h-3.5 w-3.5" />
                 All Credly badges
                 <ArrowUpRight className="h-3 w-3" />
               </a>
@@ -530,18 +514,13 @@ export function AboutContactStrip({ onOpenLightbox }: AboutContactStripProps) {
               aria-expanded={showOtherCerts}
               className="group flex w-full cursor-pointer items-center justify-between gap-4 px-5 py-4 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-signal"
             >
-              <div className="flex min-w-0 items-center gap-3.5">
-                <span className="flex h-9 w-9 flex-none items-center justify-center rounded-md border border-line bg-surface text-signal">
-                  <Layers className="h-4 w-4" />
-                </span>
-                <div className="min-w-0">
-                  <p className="font-sans text-sm font-bold text-ink group-hover:text-signal sm:text-base">
-                    Other Certifications ({otherCertifications.length})
-                  </p>
-                  <p className="mt-0.5 font-mono text-xs text-muted">
-                    Additional networking, software, cloud, AI, and cybersecurity credentials · Click any row to inspect certificate
-                  </p>
-                </div>
+              <div className="min-w-0">
+                <p className="font-sans text-sm font-bold text-ink group-hover:text-signal sm:text-base">
+                  Other Certifications ({otherCertifications.length})
+                </p>
+                <p className="mt-0.5 font-mono text-xs text-muted">
+                  Additional networking, software, cloud, AI, and cybersecurity credentials · Click any row to inspect certificate
+                </p>
               </div>
               <SquashToggleSwitch
                 checked={showOtherCerts}

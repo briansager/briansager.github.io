@@ -34,8 +34,8 @@ export function SquashToggleSwitch({
         aria-hidden="true"
         className={`relative inline-flex shrink-0 items-center rounded-full border transition-colors duration-200 ${trackClasses} ${
           checked
-            ? 'justify-end border-signal bg-signal'
-            : 'justify-start border-line bg-surface-elevated'
+            ? 'justify-end border-[#03552D] bg-signal shadow-inner'
+            : 'justify-start border-[#95A79A] bg-[#CBD5CC] shadow-inner'
         }`}
       >
         <motion.span
@@ -54,7 +54,9 @@ export function SquashToggleSwitch({
                 }
           }
           key={checked ? 'on' : 'off'}
-          className={`${thumbClasses} block rounded-full bg-white shadow-sm`}
+          className={`${thumbClasses} block rounded-full bg-white shadow-sm ring-1 ${
+            checked ? 'ring-black/10' : 'ring-[#0B1A13]/20'
+          }`}
         />
       </span>
     </span>

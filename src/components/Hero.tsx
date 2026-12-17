@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
   ArrowUpRight,
-  Briefcase,
   ChevronDown,
   FileText,
   Github,
@@ -20,30 +19,17 @@ import { SmoothImage } from './SmoothImage';
 function CompanyLogo({
   src,
   alt,
-  company,
   sizeClass = 'h-10 w-10',
 }: {
   src: string;
   alt: string;
-  company: string;
+  company?: string;
   sizeClass?: string;
 }) {
   const [failed, setFailed] = useState(false);
 
-  if (failed) {
-    const initials = company
-      .split(/\s+/)
-      .slice(0, 2)
-      .map((w) => w[0]?.toUpperCase() ?? '')
-      .join('');
-    return (
-      <span
-        aria-label={alt}
-        className={`${sizeClass} flex flex-none items-center justify-center rounded-md border border-line bg-surface font-mono text-xs font-bold text-signal`}
-      >
-        {initials || <Briefcase className="h-4 w-4" />}
-      </span>
-    );
+  if (!src || failed) {
+    return null;
   }
 
   return (

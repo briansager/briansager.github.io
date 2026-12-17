@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
   ArrowUpRight,
-  Award,
   Check,
   ChevronDown,
   Copy,
@@ -273,10 +272,7 @@ export function Navbar() {
                     onClick={() => setMenuOpen(false)}
                     className="flex items-center justify-between rounded-md px-2.5 py-2 text-xs font-medium text-ink transition-colors hover:bg-canvas hover:text-signal"
                   >
-                    <span className="inline-flex items-center gap-2">
-                      <Award className="h-3.5 w-3.5 text-muted" />
-                      Credly Badges
-                    </span>
+                    <span>Credly Badges</span>
                     <ArrowUpRight className="h-3.5 w-3.5 text-muted" />
                   </a>
 

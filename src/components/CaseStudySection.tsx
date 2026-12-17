@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
-import { ArrowUpRight, CheckCircle2, ExternalLink, Github, Mail, Maximize2 } from 'lucide-react';
+import { ArrowUpRight, ExternalLink, Github, Mail, Maximize2 } from 'lucide-react';
 import { portfolioData, type CaseStudyProject } from '../data/portfolio';
 import type { LightboxImage } from './ImageLightbox';
 import { VelocityTiltCard } from './MotionPrimitives';
@@ -237,9 +237,8 @@ function CaseStudyCard({
             <div className="border-t border-line pt-3.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span
-                  className={`inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider ${theme.titleText}`}
+                  className={`font-mono text-[11px] font-semibold uppercase tracking-wider ${theme.titleText}`}
                 >
-                  <CheckCircle2 className={`h-3.5 w-3.5 ${theme.testingIcon}`} />
                   How It Is Tested
                 </span>
                 <span className="font-mono text-[11px] text-muted">{project.ciPlaceholder}</span>
