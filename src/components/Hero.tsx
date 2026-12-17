@@ -248,11 +248,14 @@ export function Hero() {
         <div className="grid items-start gap-8 lg:grid-cols-12 lg:gap-10">
           {/* Left Column: Role Target, Summary, Expandable Experience Roles & Contact Actions */}
           <div className="flex flex-col lg:col-span-7 xl:col-span-8">
-            {/* Unboxed Metadata Kicker */}
+            {/* Unboxed Metadata Kicker with FEU Green & Gold accent */}
             <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-xs text-muted">
-              <span className="font-semibold text-ink">{profile.roleTarget}</span>
+              <span className="inline-flex items-center gap-2 font-semibold text-signal">
+                <span aria-hidden="true" className="h-[2px] w-4 bg-[#C89216]" />
+                {profile.roleTarget}
+              </span>
               <span aria-hidden="true">·</span>
-              <span className="font-medium text-status">
+              <span className="rounded bg-[#C89216]/12 px-2 py-0.5 font-semibold text-[#925E06]">
                 Graduating {profile.expectedGraduation}
               </span>
               <span aria-hidden="true">·</span>
@@ -272,9 +275,9 @@ export function Hero() {
             </p>
 
             {/* Current Industry Experience: Clickable Role Dropdowns + Squash Toggle Switch */}
-            <div className="mt-6 rounded-lg border border-line bg-canvas p-4 sm:px-5 sm:py-4">
+            <div className="mt-6 rounded-lg border border-line border-l-[3px] border-l-[#C89216] bg-canvas p-4 sm:px-5 sm:py-4">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-2.5">
-                <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-status">
+                <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#925E06]">
                   Current Experience
                 </span>
                 <button
@@ -308,7 +311,7 @@ export function Hero() {
               <motion.a
                 href={`mailto:${profile.links.email}`}
                 whileTap={prefersReduced ? undefined : { scaleX: 1.03, scaleY: 0.95 }}
-                className="inline-flex min-h-[44px] shrink-0 items-center gap-2 whitespace-nowrap rounded-md bg-ink px-5 py-2.5 text-sm font-semibold text-surface transition-colors hover:bg-signal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2"
+                className="inline-flex min-h-[44px] shrink-0 items-center gap-2 whitespace-nowrap rounded-md bg-signal px-5 py-2.5 text-sm font-semibold text-surface shadow-sm transition-colors hover:bg-[#03552D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2"
               >
                 <Mail className="h-4 w-4" />
                 Email Me
@@ -319,7 +322,7 @@ export function Hero() {
                 target="_blank"
                 rel="noopener noreferrer"
                 whileTap={prefersReduced ? undefined : { scaleX: 1.02, scaleY: 0.96 }}
-                className="inline-flex min-h-[44px] shrink-0 items-center gap-2 whitespace-nowrap rounded-md border border-line bg-surface px-4 py-2.5 text-sm font-semibold text-ink transition-colors hover:border-signal hover:text-signal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2"
+                className="inline-flex min-h-[44px] shrink-0 items-center gap-2 whitespace-nowrap rounded-md border border-signal/35 bg-signal/[0.04] px-4 py-2.5 text-sm font-semibold text-ink transition-colors hover:border-[#C89216] hover:bg-[#C89216]/[0.06] hover:text-signal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2"
               >
                 <Linkedin className="h-4 w-4 text-signal" />
                 LinkedIn
@@ -361,29 +364,34 @@ export function Hero() {
           >
             <aside
               aria-label="Candidate snapshot"
-              className="flex flex-col gap-5 rounded-lg border border-line bg-canvas p-5 transition-shadow duration-300 hover:shadow-md hover:shadow-ink/[0.04]"
+              className="overflow-hidden rounded-lg border border-line bg-canvas transition-shadow duration-300 hover:shadow-md hover:shadow-ink/[0.04]"
             >
-              {/* Portrait & Education Header */}
-              <div className="flex items-center gap-4">
-                <div className="h-20 w-20 flex-none overflow-hidden rounded-md border border-line bg-surface">
-                  <SmoothImage
-                    src={profile.portraitSrc}
-                    alt={profile.portraitAlt}
-                    loading="eager"
-                    decoding="async"
-                    fetchPriority="high"
-                    wrapperClassName="h-full w-full"
-                    className="h-full w-full object-cover object-top"
-                  />
+              <div
+                aria-hidden="true"
+                className="h-[3px] w-full bg-gradient-to-r from-[#046A38] via-[#0B874B] to-[#D49B1A]"
+              />
+              <div className="flex flex-col gap-5 p-5">
+                {/* Portrait & Education Header */}
+                <div className="flex items-center gap-4">
+                  <div className="h-20 w-20 flex-none overflow-hidden rounded-md border border-[#C89216]/50 bg-surface ring-2 ring-[#C89216]/20">
+                    <SmoothImage
+                      src={profile.portraitSrc}
+                      alt={profile.portraitAlt}
+                      loading="eager"
+                      decoding="async"
+                      fetchPriority="high"
+                      wrapperClassName="h-full w-full"
+                      className="h-full w-full object-cover object-top"
+                    />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="font-sans text-base font-bold leading-snug text-ink">
+                      {profile.name}
+                    </p>
+                    <p className="mt-0.5 text-xs font-semibold text-signal">{profile.degree}</p>
+                    <p className="text-xs font-medium text-[#925E06]">{profile.institution}</p>
+                  </div>
                 </div>
-                <div className="min-w-0">
-                  <p className="font-sans text-base font-bold leading-snug text-ink">
-                    {profile.name}
-                  </p>
-                  <p className="mt-0.5 text-xs font-medium text-signal">{profile.degree}</p>
-                  <p className="text-xs text-muted">{profile.institution}</p>
-                </div>
-              </div>
 
               {/* Active Roles with Company Logos & Expandable Responsibilities */}
               <div className="space-y-2.5 border-t border-line pt-4">
@@ -423,11 +431,12 @@ export function Hero() {
                 </div>
                 <div className="flex items-baseline justify-between gap-3 pt-2.5">
                   <dt className="font-mono text-xs text-muted">Graduation</dt>
-                  <dd className="font-mono text-xs font-medium tabular-nums text-ink">
+                  <dd className="font-mono text-xs font-semibold tabular-nums text-[#925E06]">
                     {profile.expectedGraduation}
                   </dd>
                 </div>
               </dl>
+              </div>
             </aside>
           </VelocityTiltCard>
         </div>

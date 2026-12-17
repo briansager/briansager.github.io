@@ -323,35 +323,40 @@ export function AboutContactStrip({ onOpenLightbox }: AboutContactStripProps) {
     <footer
       id="about-contact"
       aria-label="About, verified credentials, and direct contact"
-      className="scroll-mt-20 border-t border-line bg-surface"
+      className="scroll-mt-20 bg-surface"
     >
+      <div
+        aria-hidden="true"
+        className="h-[3px] w-full bg-gradient-to-r from-[#046A38] via-[#0B874B] to-[#D49B1A]"
+      />
       <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-14 lg:px-8">
         <div className="grid items-start gap-10 lg:grid-cols-12 lg:gap-12">
           {/* Left: Education Summary, Academic Recognitions Dropdown & Direct Contact Links */}
           <div className="flex flex-col justify-between lg:col-span-5">
             <div>
-              <p className="font-mono text-xs font-semibold uppercase tracking-wider text-status">
+              <p className="inline-flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-wider text-[#925E06]">
+                <span aria-hidden="true" className="h-[2px] w-5 bg-[#C89216]" />
                 About &amp; Contact
               </p>
               <h2 className="mt-1.5 font-sans text-2xl font-extrabold tracking-tight text-ink">
-                Education &amp; Contact
+                Education &amp; <span className="text-signal">Contact</span>
               </h2>
 
               <div className="mt-4 space-y-1.5 text-sm leading-relaxed text-muted">
                 <p className="font-semibold text-ink">
-                  {education.degree} · {profile.institution}
+                  <span className="text-signal">{education.degree}</span> · {profile.institution}
                 </p>
                 <p className="font-mono text-xs tabular-nums text-muted">
                   3.72 / 4.00 GPA · Ranked 3rd in program · Graduating {profile.expectedGraduation}
                 </p>
-                <p className="font-mono text-xs text-muted">
+                <p className="font-mono text-xs font-medium text-[#925E06]">
                   Financial Academic Scholarship (75% tuition)
                 </p>
                 <p className="pt-1.5 text-sm text-muted">{profile.availabilityDetail}</p>
               </div>
 
               {/* Collapsible Academic Recognitions with Squash Toggle Switch */}
-              <div className="mt-5 overflow-hidden rounded-md border border-line bg-canvas transition-colors hover:border-signal/40">
+              <div className="mt-5 overflow-hidden rounded-md border border-line border-l-[3px] border-l-[#C89216] bg-canvas transition-colors hover:border-signal/40">
                 <motion.button
                   type="button"
                   onClick={() => setShowRecognitions((prev) => !prev)}
@@ -360,7 +365,7 @@ export function AboutContactStrip({ onOpenLightbox }: AboutContactStripProps) {
                   className="group flex w-full cursor-pointer items-center justify-between gap-3 px-3.5 py-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-signal"
                 >
                   <div className="flex min-w-0 items-center gap-2.5">
-                    <span className="flex h-8 w-8 flex-none items-center justify-center rounded border border-line bg-surface text-signal">
+                    <span className="flex h-8 w-8 flex-none items-center justify-center rounded border border-[#C89216]/35 bg-[#C89216]/10 text-[#925E06]">
                       <GraduationCap className="h-4 w-4" />
                     </span>
                     <div className="min-w-0">
@@ -426,7 +431,7 @@ export function AboutContactStrip({ onOpenLightbox }: AboutContactStripProps) {
                 <motion.a
                   href={`mailto:${profile.links.email}`}
                   whileTap={prefersReduced ? undefined : { scaleX: 1.03, scaleY: 0.95 }}
-                  className="inline-flex min-h-[42px] shrink-0 items-center gap-2 whitespace-nowrap rounded-md bg-ink px-4 py-2 text-xs font-semibold text-surface transition-colors hover:bg-signal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2"
+                  className="inline-flex min-h-[42px] shrink-0 items-center gap-2 whitespace-nowrap rounded-md bg-signal px-4 py-2 text-xs font-semibold text-surface shadow-sm transition-colors hover:bg-[#03552D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2"
                 >
                   <Mail className="h-3.5 w-3.5" />
                   Email Me
@@ -517,7 +522,7 @@ export function AboutContactStrip({ onOpenLightbox }: AboutContactStripProps) {
 
         {/* Full-Width Collapsible Other Certifications Section with Squash Toggle & Tab Pill Glide Filter */}
         {otherCertifications.length > 0 && (
-          <div className="mt-10 overflow-hidden rounded-lg border border-line bg-canvas transition-colors hover:border-signal/40">
+          <div className="mt-10 overflow-hidden rounded-lg border border-line border-l-[3px] border-l-[#046A38] bg-canvas transition-colors hover:border-signal/40">
             <motion.button
               type="button"
               onClick={() => setShowOtherCerts((prev) => !prev)}

@@ -117,15 +117,19 @@ export function Navbar() {
     <header className="sticky top-0 z-40 border-b border-line bg-surface/95 backdrop-blur-sm">
       <div
         aria-hidden="true"
-        className="h-[2.5px] w-full bg-gradient-to-r from-[#046A38] via-[#0B874B] to-[#C89216]"
+        className="h-[3.5px] w-full bg-gradient-to-r from-[#046A38] via-[#0A7F45] to-[#D49B1A]"
       />
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-6 px-4 sm:px-6 lg:px-8">
-        {/* Zone 1: Single-line brand wordmark */}
+        {/* Zone 1: Single-line brand wordmark with FEU green & gold mark */}
         <a
           href="#top"
           onClick={() => setActiveId('top')}
-          className="shrink-0 whitespace-nowrap font-sans text-base font-bold tracking-tight text-ink transition-colors hover:text-signal"
+          className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap font-sans text-base font-bold tracking-tight text-ink transition-colors hover:text-signal"
         >
+          <span
+            aria-hidden="true"
+            className="inline-flex h-2.5 w-2.5 rounded-sm bg-gradient-to-br from-[#046A38] to-[#D49B1A]"
+          />
           {profile.shortName}
         </a>
 
@@ -313,7 +317,7 @@ export function Navbar() {
           <motion.a
             href={`mailto:${profile.links.email}`}
             whileTap={prefersReduced ? undefined : { scaleX: 1.03, scaleY: 0.95 }}
-            className="inline-flex min-h-[40px] shrink-0 items-center gap-2 whitespace-nowrap rounded-md bg-ink px-4 py-2 text-xs font-semibold text-surface transition-colors hover:bg-signal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2"
+            className="inline-flex min-h-[40px] shrink-0 items-center gap-2 whitespace-nowrap rounded-md bg-signal px-4 py-2 text-xs font-semibold text-surface shadow-sm transition-colors hover:bg-[#03552D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2"
           >
             <Mail className="h-3.5 w-3.5" />
             Email Me
