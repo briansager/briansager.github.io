@@ -61,6 +61,7 @@ const TERMINAL_COMMANDS = [
   { cmd: 'whoami', desc: 'Print engineer profile summary' },
   { cmd: 'trace', desc: 'Run simulated hardware & systems diagnostic trace' },
   { cmd: 'resume', desc: 'Open resume in a new tab' },
+  { cmd: 'personal', desc: 'Open preserved creative portfolio archive in a new tab' },
   { cmd: 'ping', desc: 'Check portfolio telemetry & availability' },
   { cmd: 'clear', desc: 'Clear terminal output history' },
   { cmd: 'help', desc: 'List available quick-nav and terminal commands' },
@@ -74,7 +75,7 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
       id: 1,
       command: 'init',
       output: [
-        'Workbench CLI ready. Try: neofetch, trace, resume, whoami, ping, help, or jump to a section.',
+        'Workbench CLI ready. Try: neofetch, trace, resume, personal, whoami, ping, help, or jump to a section.',
       ],
       tone: 'accent',
     },
@@ -177,6 +178,17 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
           'status',
         );
         break;
+      case 'personal':
+        window.open(profile.links.personalPortfolioUrl, '_blank', 'noopener,noreferrer');
+        appendLog(
+          trimmed,
+          [
+            'Opening preserved creative portfolio archive in a new tab...',
+            `Target: ${profile.links.personalPortfolioUrl}`,
+          ],
+          'status',
+        );
+        break;
       case 'trace':
         appendLog(
           trimmed,
@@ -218,7 +230,7 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
       case 'help':
         appendLog(trimmed, [
           'Quick Nav: projects | skills | credentials | contact',
-          'Terminal : neofetch | whoami | trace | resume | ping | clear | help',
+          'Terminal : neofetch | whoami | trace | resume | personal | ping | clear | help',
         ]);
         break;
       default:

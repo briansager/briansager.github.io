@@ -160,6 +160,16 @@ export function Footer({ onOpenProject }: FooterProps) {
                   <ArrowUpRight className="h-3.5 w-3.5 text-muted opacity-0 transition-all group-hover:translate-x-0.5 group-hover:opacity-100" />
                 </a>
               </li>
+              <li>
+                <a
+                  href={profile.links.personalPortfolioUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group inline-flex items-center gap-2 text-sm font-medium text-muted transition-colors hover:text-signal"
+                >
+                  <span>Creative Archive ↗</span>
+                </a>
+              </li>
             </ul>
           </div>
 

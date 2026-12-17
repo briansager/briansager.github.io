@@ -98,35 +98,253 @@ export interface SupplementaryDesignItem {
   alt: string;
 }
 
+export interface ExperienceItem {
+  id: string;
+  role: string;
+  company: string;
+  mode: string;
+  status: string;
+  logoSrc: string;
+  logoAlt: string;
+  summary: string;
+  responsibilities: string[];
+}
+
+export interface CaseStudyProject {
+  id: string;
+  index: string;
+  title: string;
+  category: string;
+  problem: string;
+  role: string;
+  stack: string[];
+  metricValue: string;
+  metricLabel: string;
+  testingNote: string;
+  ciPlaceholder: string;
+  liveUrl?: string;
+  repoUrl?: string;
+  sourceNote?: string;
+  images: ProjectImage[];
+}
+
+export interface AlsoBuiltItem {
+  id: string;
+  title: string;
+  summary: string;
+  stack: string;
+  repoUrl: string;
+  liveUrl?: string;
+}
+
 export const portfolioData = {
   profile: {
     name: 'Brian James S. Sager',
-    shortName: 'BRIAN.SAGER',
-    eyebrow: 'Computer Engineering · FEU Tech · Class of 2027',
-    headlineLead: 'Building at the intersection of',
-    headlineAccent: 'hardware, AI & software.',
-    bio: 'I develop embedded and IoT systems, deploy machine learning at the edge, and build software tools. I enjoy taking projects from circuit-level implementation to working prototypes and user-facing applications.',
-    focusAreas: ['Embedded Systems', 'Edge AI', 'IoT', 'Software Development'],
+    shortName: 'Brian James S. Sager',
+    roleTarget: 'Junior Backend / Software / QA Engineer',
+    eyebrow: 'Junior Backend / Software / QA Engineer · Graduating Sep 2027',
+    headlineLead: 'Backend APIs and systems built',
+    headlineAccent: 'with validation and testing in mind.',
+    proofStatement:
+      'I build backend APIs, relational schemas, and software tools with a focus on input validation, predictable error handling, and thorough testing. Alongside my Computer Engineering coursework and my full-stack thesis combining embedded hardware, backend app development, and AI (computer vision and machine learning), the projects below show how I approach software development.',
+    bio: 'I build backend APIs, relational schemas, and software tools with a focus on input validation, predictable error handling, and thorough testing.',
+    focusAreas: ['Backend APIs', 'Schema Design', 'QA & Testing', 'Systems & Edge AI'],
     degree: 'BS Computer Engineering',
     institution: 'FEU Institute of Technology',
     location: 'Philippines',
-    expectedGraduation: 'September 2027',
-    availabilityBadge: 'Seeking Internship Opportunities',
-    availabilityDetail: 'Open to internship opportunities and collaborative engineering projects.',
+    expectedGraduation: 'Sep 2027',
+    availabilityBadge: 'Open to Junior Backend, Software & QA Roles',
+    availabilityDetail:
+      'I am open to junior backend, software, and QA engineering opportunities. Feel free to reach out by email or LinkedIn if you would like to discuss a role or any of the projects above.',
     portraitSrc: '/assets/images/brian-james-sager.png',
     portraitAlt: 'Portrait of Brian James S. Sager',
     logoSrc: '/assets/favicon.svg',
-    // TODO: Add a short phone number or city if you want them shown in the profile card
+    experiences: [
+      {
+        id: 'flyrank',
+        role: 'Backend AI Engineer Intern',
+        company: 'FlyRank AI',
+        mode: 'Remote',
+        status: 'Current',
+        logoSrc: '/assets/images/flyrank.png',
+        logoAlt: 'FlyRank AI logo',
+        summary:
+          'Building and testing backend APIs, AI-driven workflows, and reliable server-side pipelines.',
+        responsibilities: [
+          'Develop and maintain backend services and AI workflow integrations.',
+          'Validate payloads, error handling, and reliability across API endpoints.',
+        ],
+      },
+      {
+        id: 'oikos',
+        role: 'Junior IT Associate',
+        company: 'Oikos Technologies',
+        mode: 'Remote',
+        status: 'Current',
+        logoSrc: '/assets/images/oikos.png',
+        logoAlt: 'Oikos Technologies logo',
+        summary:
+          'Develop, maintain, and test websites, applications, and digital platforms while preparing technical documentation and project updates.',
+        responsibilities: [
+          'Develop, maintain, and test websites, applications, and digital platforms.',
+          'Prepare technical documentation, reports, and project updates.',
+          'Create digital content, update client accounts, and collaborate to deliver tasks on time.',
+        ],
+      },
+    ] as ExperienceItem[],
     links: {
       email: 'brianjames.sager@gmail.com',
       github: 'https://github.com/briansager',
       linkedin: 'https://www.linkedin.com/in/brianjamessager/',
-      // TODO: Optionally replace with a local PDF in /assets/resume.pdf if you prefer self-hosting
       resume: 'https://drive.google.com/file/d/1j1gN5e4bcDv6skbp8YWYmEVY2mq6qcPW/view?usp=drive_link',
       briefcase: 'https://paraverse.feutech.edu.ph/briefcase/profile/706113202T',
       credly: 'https://www.credly.com/users/brian-james-sager',
+      personalPortfolioUrl: 'https://briansager.github.io/personal-portfolio/',
     },
   },
+
+  flagshipCaseStudies: [
+    {
+      id: 'synack',
+      index: '01',
+      title: 'SynAck',
+      category: 'Network Protocol Simulator',
+      problem:
+        'Engineers and learners struggle to inspect how real packet handshakes fail under latency, jitter, and packet loss without spinning up multi-host labs.',
+      role:
+        'Solo Engineer: built the 39-protocol state registry, zero-dependency recursive-descent Wireshark display filter parser, and live impairment physics.',
+      stack: [
+        'TypeScript',
+        'React',
+        'Vite',
+        'Recursive-Descent Parser',
+        'SVG Topology',
+        'L2-L7 Protocols',
+      ],
+      metricValue: '39 protocols',
+      metricLabel: 'L2-L7 registry · 0-500ms latency & 0-40% packet-loss emulation',
+      testingNote:
+        'Verified across 5 deterministic forensic outage scenarios (expired TLS cert, port 443 firewall drop, DNS NXDOMAIN, TCP reset loop, BGP route leak) and malformed filter query inputs.',
+      ciPlaceholder: 'CI / automated test badge: pending setup',
+      liveUrl: 'https://syn-ack.vercel.app/',
+      repoUrl: 'https://github.com/briansager/SynAck',
+      images: [
+        {
+          src: '/assets/images/synack-1.png',
+          alt: 'SynAck dual-lane SVG network topology simulating live packet flow',
+          caption: 'Dual-lane packet-flow topology',
+        },
+        {
+          src: '/assets/images/synack-2.png',
+          alt: 'SynAck Packet X-Ray L2-L7 inspector and Wireshark display filter',
+          caption: 'Wireshark display filter & Packet X-Ray',
+        },
+        {
+          src: '/assets/images/synack-3.png',
+          alt: 'SynAck Debug the Outage forensic incident mode',
+          caption: 'Forensic outage diagnostics',
+        },
+      ],
+    },
+    {
+      id: 'index-0-map',
+      index: '02',
+      title: 'Index 0',
+      category: 'Web-Based Student Services Map',
+      problem:
+        'Students searching for campus offices lacked a structured relational directory connected to an interactive building map.',
+      role:
+        'SQL Database Schema Designer & Manual QA Testing Lead: organized PostgreSQL tables, planned feature flows via system flowchart, validated Flask/React endpoints, and led the final demo.',
+      stack: ['Flask (Python)', 'PostgreSQL', 'SQL Schema Design', 'React', 'Leaflet', 'Manual QA'],
+      metricValue: '100% objectives',
+      metricLabel: 'Verified through end-to-end manual QA walkthroughs & demo sign-off',
+      testingNote:
+        'Executed a structured manual QA test checklist covering SQL query filtering, campus navigation paths, and edge-case lookups against all project objectives prior to demo delivery.',
+      ciPlaceholder: 'CI / pytest badge: pending setup',
+      sourceNote: 'Academic team repository (walkthrough available on request)',
+      images: [
+        {
+          src: '/assets/images/index0-filter-1.jpg',
+          alt: 'Index 0 student services map interface overview 1',
+          caption: 'Interactive campus services filter view',
+        },
+        {
+          src: '/assets/images/index0-filter-2.jpg',
+          alt: 'Index 0 student services map interface overview 2',
+          caption: 'Relational directory & location lookup',
+        },
+        {
+          src: '/assets/images/index0-filter-3.jpg',
+          alt: 'Index 0 student services map interface overview 3',
+          caption: 'Validated navigation flow',
+        },
+      ],
+    },
+    {
+      id: 'verde',
+      index: '03',
+      title: 'VERDE',
+      category: 'IoT Hydroponics, Backend App & Edge AI Thesis',
+      problem:
+        'Hydroponics monitoring setups rarely combine leaf-level computer vision with live water-chemistry telemetry to surface actionable nutrient alerts in time.',
+      role:
+        'Thesis Team Lead (4 members): built the backend application and telemetry pipeline, trained YOLOv8 (CV) and Random Forest (ML) models, deployed inference on Raspberry Pi 5 with OpenCV and Tailscale remote access, and wired ADS1115 sensors, relays, and GSM hardware.',
+      stack: [
+        'Python',
+        'Backend App',
+        'Raspberry Pi 5',
+        'YOLOv8',
+        'Random Forest',
+        'OpenCV',
+        'Tailscale',
+        'ADS1115',
+        'GSM',
+      ],
+      metricValue: '96.67% mAP@0.5',
+      metricLabel: '20/20 combinations verified · 4.9 s max response time',
+      testingNote:
+        'Validated on physical hardware across all 20/20 plant-and-nutrient combinations under a 4.9-second max response cap, with 100% 5-fold cross-validation on ~5,000 sensor readings and 2,200 labeled images.',
+      ciPlaceholder: 'CI / pytest badge: pending setup',
+      sourceNote: 'Computer Engineering thesis codebase (architecture & metrics walkthrough available on request)',
+      images: [
+        {
+          src: '/assets/images/verde-rack.jpg',
+          alt: 'VERDE hydroponics prototype rack',
+          caption: 'Full hydroponics rack prototype',
+        },
+        {
+          src: '/assets/images/verde-yolo.jpg',
+          alt: 'VERDE YOLOv8 plant detection output',
+          caption: 'YOLOv8 plant detection (96.67% mAP@0.5)',
+        },
+        {
+          src: '/assets/images/verde-dashboard.jpg',
+          alt: 'VERDE live readings and Random Forest status dashboard',
+          caption: 'Live sensor telemetry & RF status',
+        },
+      ],
+    },
+  ] as CaseStudyProject[],
+
+  alsoBuilt: [
+    {
+      id: 'inkblade',
+      title: 'InkBlade',
+      summary: 'Browser-playable 3D Murim open-world action RPG built 100% client-side with procedural rigging and combat AI.',
+      stack: 'Three.js · GLSL · Vanilla JS',
+      repoUrl: 'https://github.com/briansager/InkBlade',
+      liveUrl: 'https://briansager.github.io/InkBlade/',
+    },
+  ] as AlsoBuiltItem[],
+
+  keyCertificationIds: [
+    'cert-02',
+    'cert-10',
+    'cert-03',
+    'cert-18',
+    'cert-16',
+    'cert-17',
+  ] as string[],
 
   stats: [
     { value: '96.67%', label: 'YOLOv8 mAP@0.5 · VERDE' },
@@ -700,6 +918,15 @@ export const portfolioData = {
 
   certifications: [
     // December 2026 Credentials (most recent first)
+    {
+      id: 'cert-18',
+      title: 'Docker Foundations Professional Certificate',
+      issuer: 'Docker / LinkedIn Learning',
+      category: 'Cloud & AI',
+      badgeSrc: '/assets/images/docker-logo.png',
+      certificateSrc: '/assets/images/docker-cert.png',
+      lightBadgeBg: true,
+    },
     {
       id: 'cert-16',
       title: 'TestMu AI Software Testing Professional Certificate',
