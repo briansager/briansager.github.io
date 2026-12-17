@@ -1,12 +1,11 @@
 import { useState } from 'react';
 import { motion, useReducedMotion, useScroll, useSpring } from 'framer-motion';
-import { Command, Menu, Moon, Sun, Terminal, X } from 'lucide-react';
+import { Command, Menu, Terminal, X } from 'lucide-react';
 import { portfolioData } from '../data/portfolio';
 import type { Theme } from '../hooks/useTheme';
 
 interface NavbarProps {
-  theme: Theme;
-  onToggleTheme: () => void;
+  surfaceTheme?: Theme;
   onOpenCommandPalette: () => void;
 }
 
@@ -17,7 +16,7 @@ const navItems = [
   { label: 'Contact', href: '#contact' },
 ];
 
-export function Navbar({ theme, onToggleTheme, onOpenCommandPalette }: NavbarProps) {
+export function Navbar({ surfaceTheme = 'light', onOpenCommandPalette }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const shouldReduceMotion = useReducedMotion();
   const { scrollYProgress } = useScroll();
@@ -27,8 +26,12 @@ export function Navbar({ theme, onToggleTheme, onOpenCommandPalette }: NavbarPro
     restDelta: 0.001,
   });
 
+  const surfaceClass = surfaceTheme === 'dark' ? 'dark theme-dark' : 'theme-light';
+
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-canvas/85 backdrop-blur-md">
+    <header
+      className={`${surfaceClass} sticky top-0 z-40 border-b border-line bg-canvas/85 text-ink backdrop-blur-md`}
+    >
       <motion.div
         aria-hidden="true"
         style={{ scaleX: shouldReduceMotion ? scrollYProgress : smoothProgress }}
@@ -73,16 +76,6 @@ export function Navbar({ theme, onToggleTheme, onOpenCommandPalette }: NavbarPro
             <kbd className="hidden rounded border border-line bg-canvas px-1.5 py-0.5 text-[10px] text-muted sm:inline-block">
               Ctrl K
             </kbd>
-          </button>
-
-          <button
-            type="button"
-            onClick={onToggleTheme}
-            className="inline-flex h-11 w-11 items-center justify-center rounded-md border border-line bg-surface text-muted transition-colors hover:border-signal/60 hover:text-ink sm:h-9 sm:w-9"
-            aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-            title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-          >
-            {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
           </button>
 
           <button

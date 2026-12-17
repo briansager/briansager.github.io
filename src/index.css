@@ -2,7 +2,8 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
+:root,
+.theme-light {
   color-scheme: light;
   --bg-canvas: #F3F6FF;
   --bg-canvas-rgb: 243 246 255;
@@ -27,7 +28,8 @@
   --prism-gradient-soft: linear-gradient(125deg, rgba(14, 165, 233, 0.22) 0%, rgba(99, 102, 241, 0.18) 52%, rgba(217, 70, 239, 0.18) 100%);
 }
 
-.dark {
+.dark,
+.theme-dark {
   color-scheme: dark;
   --bg-canvas: #07090F;
   --bg-canvas-rgb: 7 9 15;
@@ -62,18 +64,57 @@ body {
   font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
 }
 
-.bg-dot-grid {
-  background-image:
-    radial-gradient(var(--dot-color) 1px, transparent 1px),
-    radial-gradient(ellipse 80% 50% at 15% 10%, rgba(14, 165, 233, 0.09), transparent 60%),
-    radial-gradient(ellipse 70% 50% at 88% 22%, rgba(217, 70, 239, 0.08), transparent 60%),
-    radial-gradient(ellipse 75% 55% at 50% 85%, rgba(99, 102, 241, 0.08), transparent 65%);
-  background-size: 24px 24px, 100% 100%, 100% 100%, 100% 100%;
+.theme-stage header {
+  transition:
+    background-color 460ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 340ms ease,
+    border-color 420ms ease;
 }
 
-.dark .bg-dot-grid {
+.bg-dot-grid {
   background-image: radial-gradient(var(--dot-color) 1px, transparent 1px);
   background-size: 24px 24px;
+}
+
+/* Smooth stretched gradient bridges between Light (#F3F6FF) and Dark (#07090F) bands */
+.bg-fade-light-to-dark {
+  background-image:
+    radial-gradient(rgba(116, 128, 168, 0.13) 1px, transparent 1px),
+    linear-gradient(
+      180deg,
+      #F3F6FF 0%,
+      #EDF1FD 10%,
+      #DFE6F8 20%,
+      #C8D2EB 31%,
+      #A4B0CE 42%,
+      #7885A6 53%,
+      #4C5877 64%,
+      #2A334B 75%,
+      #161C2C 85%,
+      #0C101B 93%,
+      #07090F 100%
+    );
+  background-size: 24px 24px, 100% 100%;
+}
+
+.bg-fade-dark-to-light {
+  background-image:
+    radial-gradient(rgba(116, 128, 168, 0.13) 1px, transparent 1px),
+    linear-gradient(
+      180deg,
+      #07090F 0%,
+      #0C101B 7%,
+      #161C2C 15%,
+      #2A334B 25%,
+      #4C5877 36%,
+      #7885A6 47%,
+      #A4B0CE 58%,
+      #C8D2EB 69%,
+      #DFE6F8 80%,
+      #EDF1FD 90%,
+      #F3F6FF 100%
+    );
+  background-size: 24px 24px, 100% 100%;
 }
 
 /* Cursor-following iridescent crystal spotlight for project cards */
@@ -192,6 +233,12 @@ body {
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  body,
+  .theme-stage,
+  .theme-stage header {
+    transition: none;
   }
 
   .animate-marquee {

@@ -3,13 +3,10 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowRight, CornerDownLeft, Terminal, X } from 'lucide-react';
 import { portfolioData } from '../data/portfolio';
 import { useScrollLock } from '../hooks/useScrollLock';
-import type { Theme } from '../hooks/useTheme';
 
 interface CommandPaletteProps {
   isOpen: boolean;
   onClose: () => void;
-  theme: Theme;
-  onToggleTheme: () => void;
 }
 
 interface QuickNavItem {
@@ -65,17 +62,11 @@ const TERMINAL_COMMANDS = [
   { cmd: 'trace', desc: 'Run simulated hardware & systems diagnostic trace' },
   { cmd: 'resume', desc: 'Open resume in a new tab' },
   { cmd: 'ping', desc: 'Check portfolio telemetry & availability' },
-  { cmd: 'theme', desc: 'Toggle between dark and light workbench themes' },
   { cmd: 'clear', desc: 'Clear terminal output history' },
   { cmd: 'help', desc: 'List available quick-nav and terminal commands' },
 ];
 
-export function CommandPalette({
-  isOpen,
-  onClose,
-  theme,
-  onToggleTheme,
-}: CommandPaletteProps) {
+export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
   const [query, setQuery] = useState('');
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [logs, setLogs] = useState<LogEntry[]>([
@@ -83,7 +74,7 @@ export function CommandPalette({
       id: 1,
       command: 'init',
       output: [
-        'Workbench CLI ready. Try: neofetch, trace, resume, whoami, ping, theme, help, or jump to a section.',
+        'Workbench CLI ready. Try: neofetch, trace, resume, whoami, ping, help, or jump to a section.',
       ],
       tone: 'accent',
     },
@@ -170,7 +161,6 @@ export function CommandPalette({
             `  ║    └───┬─┴─┘  ║   Domains  : ${profile.focusAreas.join(' · ')}`,
             `  ║  ● ● ● │BUS   ║   Stack    : Python, C++, TypeScript, React, YOLOv8, RPi 5`,
             `  ╚═══════════════╝   Status   : ${profile.availabilityBadge}`,
-            `                      Theme    : ${theme.toUpperCase()} workbench`,
           ],
           'accent',
           true,
@@ -222,19 +212,13 @@ export function CommandPalette({
           'accent',
         );
         break;
-      case 'theme': {
-        const nextTheme = theme === 'dark' ? 'light' : 'dark';
-        onToggleTheme();
-        appendLog(trimmed, [`Switched workbench theme to ${nextTheme.toUpperCase()} mode.`], 'accent');
-        break;
-      }
       case 'clear':
         setLogs([]);
         break;
       case 'help':
         appendLog(trimmed, [
           'Quick Nav: projects | skills | credentials | contact',
-          'Terminal : neofetch | whoami | trace | resume | ping | theme | clear | help',
+          'Terminal : neofetch | whoami | trace | resume | ping | clear | help',
         ]);
         break;
       default:
@@ -294,7 +278,7 @@ export function CommandPalette({
             exit={{ opacity: 0, scale: 0.96, y: -8 }}
             transition={{ type: 'spring', stiffness: 420, damping: 32 }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-2xl overflow-hidden rounded-xl border border-line bg-surface shadow-2xl"
+            className="dark theme-dark w-full max-w-2xl overflow-hidden rounded-xl border border-line bg-surface text-ink shadow-2xl"
           >
             {/* Input Bar */}
             <div className="flex items-center gap-3 border-b border-line px-4 py-3.5">
@@ -308,7 +292,7 @@ export function CommandPalette({
                   setSelectedIndex(0);
                 }}
                 onKeyDown={handleInputKeyDown}
-                placeholder="Type a command (whoami, ping, theme, help) or jump to a section..."
+                placeholder="Type a command (whoami, ping, trace, help) or jump to a section..."
                 className="w-full bg-transparent font-mono text-sm text-ink placeholder:text-muted focus:outline-none"
               />
               <button

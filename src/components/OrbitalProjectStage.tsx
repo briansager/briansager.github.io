@@ -32,8 +32,10 @@ export function OrbitalProjectShowcase({ theme, onOpenProject }: OrbitalProjectS
   const { projects } = portfolioData;
   const shouldReduceMotion = Boolean(useReducedMotion());
 
+  const sectionRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const cardRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const isInViewRef = useRef(true);
 
   const count = projects.length;
   const stepAngle = count > 0 ? TWO_PI / count : TWO_PI;
@@ -135,7 +137,7 @@ export function OrbitalProjectShowcase({ theme, onOpenProject }: OrbitalProjectS
     [count, stepAngle],
   );
 
-  // 60 FPS GPU-accelerated orbital motion loop (zero per-frame React re-renders)
+  // Pause the orbital rAF loop completely when off-screen or tab is hidden (huge ThinkPad battery/GPU win)
   useEffect(() => {
     if (count === 0) return;
 
@@ -156,15 +158,13 @@ export function OrbitalProjectShowcase({ theme, onOpenProject }: OrbitalProjectS
 
         const x = sinT * g.radiusX;
         const z = cosT * g.radiusZ;
-        const floatY = shouldReduceMotion ? 0 : Math.sin(elapsedSec * 1.5 + i * 0.85) * 3.5;
-        // High-angle Novachrono tilted orbit: back cards rise above, front card glides forward
+        const floatY = shouldReduceMotion ? 0 : Math.sin(elapsedSec * 1.45 + i * 0.85) * 3;
         const y = cosT * g.radiusY + sinT * g.rollY + floatY;
 
         const scale = lerp(g.isPhone ? 0.56 : 0.62, 1.0, Math.pow(depth, 0.88));
         const rotateY = -sinT * (g.isPhone ? 24 : 30);
         const rotateZ = sinT * (g.isPhone ? -2 : -3.8);
-        const opacity = lerp(g.isPhone ? 0.2 : 0.34, 1.0, Math.pow(depth, 0.82));
-        const brightness = lerp(0.65, 1.0, depth);
+        const opacity = lerp(g.isPhone ? 0.2 : 0.3, 1.0, Math.pow(depth, 0.88));
         const zIndex = Math.round(depth * 100);
 
         node.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, ${z.toFixed(
@@ -174,17 +174,34 @@ export function OrbitalProjectShowcase({ theme, onOpenProject }: OrbitalProjectS
         )})`;
         node.style.opacity = opacity.toFixed(3);
         node.style.zIndex = String(zIndex);
-        node.style.filter = `brightness(${brightness.toFixed(3)})`;
+      }
+    };
+
+    // Apply initial positions immediately so cards never flash unpositioned
+    applyCardTransforms(angleRef.current, performance.now() / 1000);
+
+    const startLoop = () => {
+      if (rafId !== 0) return;
+      lastTime = performance.now();
+      rafId = requestAnimationFrame(tick);
+    };
+
+    const stopLoop = () => {
+      if (rafId !== 0) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
       }
     };
 
     const tick = (now: number) => {
+      rafId = 0;
+      if (!isInViewRef.current || document.hidden) return;
+
       const dt = Math.min(0.05, (now - lastTime) / 1000);
       lastTime = now;
 
       if (!dragRef.current.active) {
         if (isAutoOrbitRef.current && !shouldReduceMotion) {
-          // Smooth Novachrono hover slowdown for effortless inspection
           const desiredOmega = isHoveredRef.current ? 0.05 : 0.21;
           omegaRef.current = lerp(omegaRef.current, desiredOmega, Math.min(1, dt * 6));
           angleRef.current -= omegaRef.current * dt;
@@ -212,8 +229,40 @@ export function OrbitalProjectShowcase({ theme, onOpenProject }: OrbitalProjectS
       rafId = requestAnimationFrame(tick);
     };
 
-    rafId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(rafId);
+    const sectionEl = sectionRef.current;
+    let observer: IntersectionObserver | null = null;
+    if (sectionEl && typeof IntersectionObserver !== 'undefined') {
+      observer = new IntersectionObserver(
+        (entries) => {
+          const entry = entries[0];
+          isInViewRef.current = Boolean(entry?.isIntersecting);
+          if (isInViewRef.current && !document.hidden) {
+            startLoop();
+          } else {
+            stopLoop();
+          }
+        },
+        { rootMargin: '120px 0px' },
+      );
+      observer.observe(sectionEl);
+    }
+
+    const onVisibilityChange = () => {
+      if (!document.hidden && isInViewRef.current) {
+        startLoop();
+      } else {
+        stopLoop();
+      }
+    };
+
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    startLoop();
+
+    return () => {
+      stopLoop();
+      observer?.disconnect();
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+    };
   }, [count, stepAngle, shouldReduceMotion]);
 
   const snapToNearest = useCallback(() => {
@@ -309,15 +358,17 @@ export function OrbitalProjectShowcase({ theme, onOpenProject }: OrbitalProjectS
 
   return (
     <section
+      ref={sectionRef}
       aria-label="Interactive 3D project emblem orbit"
       className="relative overflow-hidden border-b border-line bg-canvas/80 py-14 sm:py-20"
     >
-      {/* Subtle Ambient Accent Spotlight Behind Orbital Center */}
-      <motion.div
+      {/* Zero-Blur Radial Ambient Spotlight Behind Orbital Center */}
+      <div
         aria-hidden="true"
-        animate={{ backgroundColor: activeAccent }}
-        transition={{ duration: shouldReduceMotion ? 0 : 0.5 }}
-        className="pointer-events-none absolute left-1/2 top-1/2 -z-0 h-[360px] w-[520px] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-[0.09] blur-[120px] dark:opacity-[0.16]"
+        style={{
+          background: `radial-gradient(ellipse 55% 48% at 50% 50%, ${activeAccent}22 0%, transparent 72%)`,
+        }}
+        className="pointer-events-none absolute inset-0 -z-0 transition-opacity duration-500"
       />
 
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -442,8 +493,8 @@ export function OrbitalProjectShowcase({ theme, onOpenProject }: OrbitalProjectS
                       marginTop: `${-cardHeight / 2}px`,
                       borderColor: isFront ? plateAccent : 'rgba(148, 163, 184, 0.28)',
                       boxShadow: isFront
-                        ? `0 30px 58px -14px rgba(5, 8, 16, 0.72), 0 0 0 1px ${plateAccent}95, 0 0 42px -12px ${plateAccent}75`
-                        : '0 18px 34px -14px rgba(5, 8, 16, 0.48)',
+                        ? `0 22px 40px -14px rgba(5, 8, 16, 0.72), 0 0 0 1px ${plateAccent}90`
+                        : '0 14px 24px -14px rgba(5, 8, 16, 0.45)',
                       willChange: 'transform, opacity',
                     }}
                     className={`group absolute left-1/2 top-1/2 overflow-hidden rounded-xl border bg-[#060911] text-left text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal ${
@@ -465,16 +516,16 @@ export function OrbitalProjectShowcase({ theme, onOpenProject }: OrbitalProjectS
                         src={coverImage}
                         alt=""
                         aria-hidden="true"
+                        loading="lazy"
+                        decoding="async"
                         draggable={false}
                         style={{
                           objectPosition: coverPosition,
                           transformOrigin: coverPosition,
                           transform: `scale(${(isFront ? coverZoom * 1.03 : coverZoom).toFixed(3)})`,
                         }}
-                        className={`pointer-events-none absolute inset-0 h-full w-full object-cover transition-all duration-500 ${
-                          isFront
-                            ? 'opacity-65 saturate-[1.08] group-hover:opacity-75'
-                            : 'opacity-42 saturate-[0.82]'
+                        className={`pointer-events-none absolute inset-0 h-full w-full object-cover transition-[opacity,transform] duration-500 ${
+                          isFront ? 'opacity-65 group-hover:opacity-75' : 'opacity-42'
                         }`}
                       />
                     )}
@@ -532,9 +583,9 @@ export function OrbitalProjectShowcase({ theme, onOpenProject }: OrbitalProjectS
                         </span>
                       </div>
 
-                      {/* Upper-Left Frosted K/DA Emblem Seal (Lets Cover Photography Breathe) */}
+                      {/* Upper-Left Crisp Emblem Seal */}
                       <div className="flex flex-1 items-start justify-between pt-2.5">
-                        <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/20 bg-[#05070E]/70 p-1.5 backdrop-blur-md">
+                        <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/20 bg-[#05070E]/88 p-1.5">
                           <ProjectEmblem
                             projectId={project.id}
                             accent={plateAccent}
@@ -582,7 +633,7 @@ export function OrbitalProjectShowcase({ theme, onOpenProject }: OrbitalProjectS
         </div>
 
         {/* Grounded Active Journal Issue Telemetry & Navigation Bar */}
-        <div className="relative mt-6 overflow-hidden rounded-2xl border border-line bg-surface/95 px-4 py-3.5 shadow-sm backdrop-blur-md sm:px-5">
+        <div className="relative mt-6 overflow-hidden rounded-2xl border border-line bg-surface px-4 py-3.5 shadow-sm sm:px-5">
           <div
             aria-hidden="true"
             className="kda-prism-line pointer-events-none absolute inset-x-0 top-0 h-[2px] opacity-80"

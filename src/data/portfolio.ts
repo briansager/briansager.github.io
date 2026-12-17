@@ -19,6 +19,13 @@ export interface ProjectMetric {
   label: string;
 }
 
+export interface ProjectLayerDetails {
+  heading: string;
+  summary: string;
+  points: string[];
+  stack: string[];
+}
+
 export interface Project {
   id: string;
   code: string;
@@ -32,6 +39,8 @@ export interface Project {
   tags: string[];
   skillDomains: string[];
   highlights: string[];
+  backend: ProjectLayerDetails;
+  frontend: ProjectLayerDetails;
   metrics?: ProjectMetric[];
   galleries?: ProjectGalleryGroup[];
   statusNote?: string;
@@ -151,6 +160,30 @@ export const portfolioData = {
         'Trained YOLOv8 on 2,200 images (96.67% mAP@0.5) and a Random Forest classifier on approximately 5,000 sensor readings (100% 5-fold cross-validation), then deployed both on Raspberry Pi 5.',
         'Built and wired sensors, camera, ADS1115, relay-controlled pumps, and associated hardware; performed soldering and circuit testing, configured Raspberry Pi OS, and helped teammates establish remote access.',
       ],
+      backend: {
+        heading: 'Edge AI Pipeline, Hardware Control & Sensing',
+        summary:
+          'Runs dual edge-ML inference, multi-sensor ADC sampling, relay pump actuation, and GSM alerting directly on Raspberry Pi 5 with verified sub-5-second system response.',
+        points: [
+          'Trained YOLOv8 on 2,200 hydroponic plant images (96.67% mAP@0.5) and a Random Forest classifier on ~5,000 sensor readings (100% 5-fold cross-validation), deploying both models on Raspberry Pi 5.',
+          'Fused visual plant health detections with water-quality sensor readings across 20/20 verified plant-and-nutrient combinations within a 4.9 s max response time.',
+          'Wired, soldered, and circuit-tested the camera, ADS1115 analog-to-digital converter, pH/EC/turbidity/temperature/humidity sensors, relay-controlled pumps, and GSM alert module.',
+          'Configured Raspberry Pi OS on the edge node and set up remote access so the four-member thesis team could inspect and deploy updates reliably.',
+        ],
+        stack: ['Raspberry Pi 5', 'Python', 'YOLOv8', 'Random Forest', 'ADS1115', 'Relay Control', 'GSM'],
+      },
+      frontend: {
+        heading: 'Live Monitoring Dashboard & Trend Visualizations',
+        summary:
+          'Presents real-time sensor telemetry, Random Forest status readouts, YOLOv8 detection outputs, and historical trend charts for actionable hydroponics decisions.',
+        points: [
+          'Displays live water-quality telemetry alongside Random Forest classification status so growers can see nutrient conditions at a glance.',
+          'Surfaces YOLOv8 plant detection outputs paired with confidence-scored nutrient and plant health recommendations.',
+          'Plots dedicated historical monitoring charts for pH, electrical conductivity (EC), turbidity, water temperature, and ambient humidity.',
+          'Pairs visual dashboard indicators with GSM alerts so critical threshold deviations are surfaced even away from the rack.',
+        ],
+        stack: ['Live Telemetry UI', 'YOLOv8 Visual Feed', 'RF Status Readout', 'Trend Charts', 'Alert Notifications'],
+      },
       galleries: [
         {
           title: 'Prototype hardware',
@@ -195,6 +228,28 @@ export const portfolioData = {
         'Built and soldered the hardware for a working Arduino system that monitors pH and TDS and automatically runs RO or alkaline filtration until water is within safe limits.',
         'Reviewed the Arduino code against the project’s 7 objectives (threshold checks, relay control, recirculation) and designed the containers and materials.',
       ],
+      backend: {
+        heading: 'Closed-Loop Firmware, Sensing & Relay Stage',
+        summary:
+          'Autonomous Arduino Uno C++ control loop reading dual pH and TDS probes and switching relay-driven RO and alkaline filtration paths until readings return to safe limits.',
+        points: [
+          'Verified Arduino C++ firmware against all 7 project objectives covering pH/TDS threshold checks, relay switching, and automated water recirculation.',
+          'Built and soldered the physical electronics stage integrating the Arduino Uno, pH and TDS conditioning boards, relay modules, and pump wiring.',
+          'Designed the physical reservoir, tubing routing, and enclosure layout to support continuous closed-loop testing and filtration cycling.',
+        ],
+        stack: ['Arduino Uno', 'C++ Firmware', 'pH & TDS Sensors', 'Relay Control', 'Soldering'],
+      },
+      frontend: {
+        heading: 'On-Enclosure I2C LCD & Hardware Status Indicators',
+        summary:
+          'Standalone physical operator interface mounted directly on the controller chassis for immediate water-quality readout without needing a connected PC.',
+        points: [
+          'Drives an I2C LCD panel displaying real-time water-quality status and active control feedback directly on the unit.',
+          'Integrates hardware status LEDs inside the electronics bay to confirm active relay states and filtration stage switching at a glance.',
+          'Organizes reservoir levels, pump lines, and readout visibility so operators can verify safe-limit recovery during live runs.',
+        ],
+        stack: ['I2C LCD Display', 'Status LEDs', 'Enclosure Readout'],
+      },
       galleries: [
         {
           title: 'Hardware & readout',
@@ -235,6 +290,28 @@ export const portfolioData = {
         'Ran manual QA testing against the project objectives and delivered the full demo.',
         'Helped validate the map’s navigation and the project’s overall navigation and usability.',
       ],
+      backend: {
+        heading: 'Flask API, PostgreSQL Schema & System Planning',
+        summary:
+          'Structured Python Flask backend backed by normalized PostgreSQL tables, planned through system flowcharts and verified through end-to-end manual QA.',
+        points: [
+          'Organized PostgreSQL relational SQL tables to store student services locations, categories, and map metadata cleanly.',
+          'Connected Flask (Python) server routes to query and serve structured campus services data to the web client.',
+          'Mapped feature flows via a system flowchart prior to implementation and executed manual QA testing against every project objective before delivering the full demo.',
+        ],
+        stack: ['Flask (Python)', 'PostgreSQL', 'SQL Schema Design', 'System Flowcharting', 'Manual QA Testing'],
+      },
+      frontend: {
+        heading: 'React & Leaflet Interactive Student Map',
+        summary:
+          'Interactive web mapping interface helping students locate and filter campus services with clear, usability-tested navigation flows.',
+        points: [
+          'Built the browser interface in React paired with Leaflet to render interactive campus service locations and filterable overlays.',
+          'Structured filter controls and service views so students can narrow down offices quickly without clutter.',
+          'Validated both map-level navigation and full-application usability through hands-on walkthroughs prior to demo delivery.',
+        ],
+        stack: ['React', 'Leaflet', 'Interactive Filters', 'Navigation UX'],
+      },
       galleries: [
         {
           title: 'Interface overview',
@@ -262,6 +339,29 @@ export const portfolioData = {
         'Added in-browser OCR (Tesseract.js) so Echo screenshots are read on the user’s device with no server upload. The parser is still being improved.',
         'Designed the data model and a mobile-responsive, game-style dark UI, with automatic deployment from GitHub to Vercel.',
       ],
+      backend: {
+        heading: 'Zero-Backend Scoring Engine & On-Device OCR',
+        summary:
+          'Runs 100% client-side with a typed data model, character-specific stat weight evaluator, Sonata set bonus detector, and in-browser Tesseract.js OCR with zero server uploads.',
+        points: [
+          'Designed the TypeScript data model and scoring engine evaluating five-Echo builds against character-specific stat weights to assign S through D grades.',
+          'Implemented automatic Sonata set bonus detection across equipped Echo configurations.',
+          'Integrated in-browser Tesseract.js OCR so user Echo screenshots are parsed locally on-device with zero server upload (parser actively being refined).',
+          'Configured automated CI/CD publishing directly from GitHub to Vercel.',
+        ],
+        stack: ['TypeScript', 'Tesseract.js OCR', 'Stat Weight Engine', 'Data Modeling', 'Vercel'],
+      },
+      frontend: {
+        heading: 'Game-Style Dark UI & Build Scorecards',
+        summary:
+          'Mobile-responsive React and Tailwind CSS interface styled around Wuthering Waves visual cues for fast Echo entry, OCR screenshot inspection, and grade visualization.',
+        points: [
+          'Crafted a mobile-responsive, game-style dark UI using React, Vite, and Tailwind CSS.',
+          'Presents five-Echo build scorecards, per-stat weight breakdowns, active Sonata set badges, and clear S to D grade readouts.',
+          'Provides an interactive screenshot upload and OCR review workflow directly in the browser.',
+        ],
+        stack: ['React', 'Vite', 'Tailwind CSS', 'Responsive Dark UI'],
+      },
       liveUrl: 'https://wuthering-waves-build-tracker.vercel.app/',
       repoUrl: 'https://github.com/briansager/SolarisNexus',
       galleries: [
@@ -291,6 +391,29 @@ export const portfolioData = {
         'Added manual timing offsets, provider comparison, editable readings, and local IndexedDB caching, with language-aware formatting that improves romanized lyric spacing while preserving provider output and user corrections.',
         'The workspace is being refined to bring lyrics into view sooner and make everyday controls easier to access.',
       ],
+      backend: {
+        heading: 'Extension Sync Bridge, LRCLIB Pipeline & IndexedDB',
+        summary:
+          'Client-first architecture combining a Chrome/Edge Manifest V3 sync bridge, LRCLIB search/comparison, multilingual romanization formatting, local IndexedDB persistence, and 318 automated tests.',
+        points: [
+          'Built an optional Chrome/Edge Manifest V3 extension that bridges YouTube playback state (play, pause, seek, and track changes) to synchronize timed lyrics accurately.',
+          'Implemented LRCLIB lookup, local LRC file parsing, provider comparison, and language-aware romanization formatting for Japanese, Chinese, Korean, and Thai that improves spacing while preserving provider output and user edits.',
+          'Added local IndexedDB caching so tracks, timing offsets, and corrected readings persist offline across sessions.',
+          'Validated across 318 passing automated tests, TypeScript checks, and production web plus extension builds.',
+        ],
+        stack: ['TypeScript', 'Chrome Extension MV3', 'IndexedDB', 'LRCLIB Integration', '318 Automated Tests'],
+      },
+      frontend: {
+        heading: 'Synchronized Multilingual Lyric Workspace',
+        summary:
+          'Focused React and Vite reading workspace designed to surface timed lyrics, romanized readings, provider reviews, and offset controls with minimal friction.',
+        points: [
+          'Renders live synchronized timed lyrics paired with clearly spaced romanized readings across Japanese, Chinese, Korean, and Thai.',
+          'Supports manual lyric entry, local LRC file loading, and side-by-side LRCLIB result previews before applying a track.',
+          'Includes accessible timing offset controls and inline editable reading panels so users can refine romanizations without leaving the lyric view.',
+        ],
+        stack: ['React', 'Vite', 'Timed Lyric Reader', 'Inline Reading Editor'],
+      },
       galleries: [
         {
           title: 'Interface & features',
@@ -330,6 +453,29 @@ export const portfolioData = {
         'Native Web Audio Synth & Music Choreography: Features a built-in polyphonic ambient synth (4 musical scales, 3 timbres, master compressor) alongside real-time reactivity for System/Tab audio, Microphone, and local Audio/MP4 video files—complete with a centered scrubbable player hub and beat/visualizer-spike synced radial waves.',
         'Zero-Cost Sharing & Capture: Encodes full audiovisual patches into URL hashes (#patch=...) with zero backend, plus 5 curated presets, distraction-free Zen Mode, and 1-click client-side .webm video+audio recording via canvas.captureStream() and MediaRecorder.',
       ],
+      backend: {
+        heading: 'Zero-Backend Physics Engine, Web Audio & Capture',
+        summary:
+          'Runs 60 FPS curl-noise particle simulation, polyphonic audio synthesis, real-time FFT reactivity, URL-hash patch encoding, and client-side .webm recording entirely in the browser.',
+        points: [
+          'Executes 5 live-switchable physics modes (Murmuration, Vortex, Boids, Harmonic Grid, Gravity Wells) powered by a coarse 2D curl-noise flow grid and zero-allocation Int32Array spatial hashing.',
+          'Synthesizes audio natively via the Web Audio API (polyphonic ambient synth with 4 scales, 3 timbres, and master compressor) while analyzing System/Tab audio, Microphone, and local Audio/MP4 inputs in real time.',
+          'Encodes complete audiovisual patches into shareable URL hashes (#patch=...) with zero server infrastructure.',
+          'Records synchronized video and audio directly on the client to .webm using canvas.captureStream() and the MediaRecorder API.',
+        ],
+        stack: ['TypeScript', 'Int32Array Spatial Hash', 'Web Audio API', 'MediaRecorder API', 'URL Hash State'],
+      },
+      frontend: {
+        heading: 'HiDPI Canvas 2D Stage & Interactive Controls',
+        summary:
+          'Responsive audiovisual instrument UI built with React, Tailwind CSS, Framer Motion, and batched HTML5 Canvas 2D rendering with Zen Mode and beat-synced choreography.',
+        points: [
+          'Renders smooth deltaTime-normalized HiDPI visuals via batched HTML5 Canvas 2D draw calls.',
+          'Features a centered, scrubbable VisualizerHub media player paired with beat and visualizer-spike synced radial shockwaves.',
+          'Provides a tactile ControlDock for switching 5 curated presets, tuning physics and synth parameters, and toggling distraction-free Zen Mode.',
+        ],
+        stack: ['React', 'HTML5 Canvas 2D', 'Tailwind CSS', 'Framer Motion', 'Vite'],
+      },
       liveUrl: 'https://briansager.github.io/Murmuration/',
       repoUrl: 'https://github.com/briansager/Murmuration',
       galleries: [
@@ -371,6 +517,29 @@ export const portfolioData = {
         'Live Network Conditions & Shareable Scenarios: Real-time Latency (0–500ms), Jitter (0–150ms), and Packet Loss (0–40%) sliders with presets (Fiber, 4G LTE, Flaky 3G, Satellite), reliable vs. unreliable drop/retransmit physics, and URL-hash deep-linking (also mirrored on GitHub Pages at https://briansager.github.io/SynAck/).',
         '50-Language i18n + RTL & Telemetry Audio: 50 languages (English, Filipino, + top 48 global internet languages) with automatic RTL layout flipping (ar, he, ur, fa), OS-synced DAY/DARK/NIGHT themes, and a synthesized Web Audio telemetry engine.',
       ],
+      backend: {
+        heading: '39-Protocol Simulation Engine & Filter Parser',
+        summary:
+          'Modular client-side network simulation engine covering 39 L2-L7 protocols, real-time network impairment physics, a custom Wireshark display filter parser, and forensic outage scenarios.',
+        points: [
+          'Simulates 39 internet protocols across Core (TCP, UDP, IP, IPv6, BGP, DHCP, DNS, ICMP, IGMP, Ethernet, PPPoE), Application (HTTP, WebSocket, WebRTC, QUIC, SIP, RTSP, RTMP, SMTP, IMAP, POP3, FTP, SMB, Proxies, Modbus), and Security/VPN (TLS 1.3, SSH, WireGuard, IPsec, OpenVPN, OAuth 2.0 PKCE, mTLS, WPA3, gRPC, MQTT).',
+          'Parses Wireshark-style live capture queries (tcp && size>100, dns, error, src:, port:) with a zero-dependency recursive-descent parser.',
+          'Models Latency (0-500ms), Jitter (0-150ms), and Packet Loss (0-40%) with reliable vs. unreliable drop/retransmit physics, network presets, and URL-hash deep linking.',
+          'Drives 5 interactive "Debug the Outage" forensic scenarios (Expired TLS Cert, Firewall Drop on 443, DNS NXDOMAIN, TCP Reset Loop, BGP Route Leak) plus synthesized Web Audio telemetry.',
+        ],
+        stack: ['TypeScript', '39-Protocol Registry', 'Recursive-Descent Parser', 'Network Physics', 'Web Audio API'],
+      },
+      frontend: {
+        heading: 'Cinematic SVG Topology, X-Ray Inspector & 50-Lang i18n',
+        summary:
+          'High-clarity React, Tailwind CSS, and Framer Motion console visualizing bidirectional packet flows, frame headers, hex dumps, and multi-view protocol diagrams in 50 languages.',
+        points: [
+          'Draws dual parallel quadratic Bézier SVG cables with marching-dash directional lanes, progressive node discovery, and an auto-framing Cinematic Camera.',
+          'Includes dedicated Sequence Diagram and Race Comparison views alongside a clickable L2-L7 Packet X-Ray inspector with structured headers and Hex/ASCII dumps.',
+          'Supports 50 languages (English, Filipino, and 48 top global internet languages) with automatic RTL layout flipping (ar, he, ur, fa) and OS-synced DAY/DARK/NIGHT themes.',
+        ],
+        stack: ['React', 'SVG Topology', 'Framer Motion', 'Tailwind CSS', '50-Lang i18n + RTL'],
+      },
       liveUrl: 'https://syn-ack.vercel.app/',
       repoUrl: 'https://github.com/briansager/SynAck',
       galleries: [
@@ -418,6 +587,29 @@ export const portfolioData = {
         '10,000 × 10,000 Adaptive Open World & GPU-Instanced Citadels: Adaptive 840m × 840m terrain patch with shader-clipped horizon mesh and 280m LOD culling for 60 FPS traversal across 4 mounts; includes 2 walled villages (48 buildings, 30 routine NPCs), 36 POIs, 42 sculpted chests, and 3 colossal Faction Citadels with Qi-barrier gauntlets and ~300 GPU-instanced (THREE.InstancedMesh) sect disciples.',
         'Minimalist Diamond HUD, Progression & Binary ID3 Audio: Phantom Blade Zero-inspired rotated-diamond HUD (◇), centralized SVG icon grids, meridian skill tree, 5-tier weapons, 5-Act Regressor Quest Log, 3-slot localStorage saves, a custom binary ID3v2/ID3v1 MP3 metadata parser for a live "Now Playing" pill, spatial Web Audio foley, and a Sumi-e Photo Mode with PNG export.',
       ],
+      backend: {
+        heading: '3D Game Engine, Procedural Rigging & Combat AI',
+        summary:
+          'Custom 100% client-side Three.js and GLSL game engine architected across 25 milestones with open-world LOD streaming, procedural PBR generation, tactical combat AI, and binary audio parsing.',
+        points: [
+          'Streams a 10,000 x 10,000 open world at 60 FPS using an adaptive 840m x 840m terrain patch, shader-clipped horizon mesh, 280m LOD culling, 4 mounts, 2 walled villages (48 buildings, 30 routine NPCs), 36 POIs, 42 chests, and 3 Faction Citadels with ~300 GPU-instanced (THREE.InstancedMesh) sect disciples.',
+          'Builds articulated skeletal rigs with spring-physics cloth chains, two-handed weapon grip tracking, and an offscreen-canvas PBR generator producing 3x3 Sobel tangent-space normal and roughness maps.',
+          'Drives posture-based combat and AI across 10 towering bosses (up to 2.15x scale) and 152 roaming encounters across 50 enemy archetypes with directional deflects, guard counters, pack flanking, Smart Soft-Lock, climbing, and swimming.',
+          'Persists 3-slot localStorage saves, synthesizes spatial Web Audio foley, and parses binary ID3v2/ID3v1 MP3 headers directly in JavaScript.',
+        ],
+        stack: ['Three.js', 'GLSL Shaders', 'Vanilla JS', 'Procedural 3D', 'Combat AI', 'Web Audio API', 'Binary ID3 Parser'],
+      },
+      frontend: {
+        heading: 'Minimalist Diamond HUD, Progression UI & Photo Mode',
+        summary:
+          'Atmospheric Wuxia interface inspired by Phantom Blade Zero, pairing clean rotated-diamond HUD telemetry with progression menus, real-time character customization, and Sumi-e capture.',
+        points: [
+          'Displays a rotated-diamond HUD (◇) and centralized SVG icon grids that keep melee combat sightlines unobstructed.',
+          'Includes full progression screens covering the meridian skill tree, 5-tier weapons and inventory, and the 5-Act Regressor Quest Log.',
+          'Provides real-time player color customization, a live "Now Playing" track metadata pill fed by the binary ID3 parser, and a Sumi-e Photo Mode with direct PNG export.',
+        ],
+        stack: ['HTML5 Canvas 2D', 'Diamond HUD', 'SVG Icon Grids', 'Skill Tree & Quest UI', 'Sumi-e Photo Mode'],
+      },
       liveUrl: 'https://briansager.github.io/InkBlade/',
       repoUrl: 'https://github.com/briansager/InkBlade',
       galleries: [

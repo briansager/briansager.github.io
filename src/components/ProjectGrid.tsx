@@ -19,17 +19,21 @@ import {
 } from 'framer-motion';
 import {
   ArrowDown,
+  ArrowLeft,
   ArrowRight,
   ArrowUpRight,
   ChevronLeft,
   ChevronRight,
   ExternalLink,
+  Eye,
   Github,
   Layers,
+  Layout,
   LayoutGrid,
   Maximize2,
   MoveHorizontal,
   Plus,
+  Server,
   X,
 } from 'lucide-react';
 import { portfolioData, type Project, type ProjectImage } from '../data/portfolio';
@@ -47,12 +51,20 @@ interface ProjectGridProps {
   onOpenLightbox: (images: LightboxImage[], startIndex: number) => void;
 }
 
+const spotlightRafMap = new WeakMap<HTMLElement, number>();
+
 function handleSpotlightMove(e: MouseEvent<HTMLElement>) {
-  const rect = e.currentTarget.getBoundingClientRect();
-  const x = e.clientX - rect.left;
-  const y = e.clientY - rect.top;
-  e.currentTarget.style.setProperty('--mouse-x', `${x}px`);
-  e.currentTarget.style.setProperty('--mouse-y', `${y}px`);
+  const el = e.currentTarget;
+  const clientX = e.clientX;
+  const clientY = e.clientY;
+  if (spotlightRafMap.has(el)) return;
+  const id = window.requestAnimationFrame(() => {
+    spotlightRafMap.delete(el);
+    const rect = el.getBoundingClientRect();
+    el.style.setProperty('--mouse-x', `${clientX - rect.left}px`);
+    el.style.setProperty('--mouse-y', `${clientY - rect.top}px`);
+  });
+  spotlightRafMap.set(el, id);
 }
 
 function handleCardKeyDown(e: KeyboardEvent<HTMLElement>, onOpen: () => void) {
@@ -392,32 +404,54 @@ function StageImage({ src, alt }: { src: string; alt: string }) {
   );
 }
 
+type ProjectDetailTab = 'preview' | 'backend' | 'frontend';
+
+const MODAL_TABS: {
+  id: ProjectDetailTab;
+  step: string;
+  label: string;
+  icon: typeof Eye;
+}[] = [
+  { id: 'preview', step: '01', label: 'Preview', icon: Eye },
+  { id: 'backend', step: '02', label: 'Backend', icon: Server },
+  { id: 'frontend', step: '03', label: 'Frontend', icon: Layout },
+];
+
 function ProjectDetailModal({
   project,
-  theme,
   onClose,
   onOpenLightbox,
 }: {
   project: Project | null;
-  theme: 'light' | 'dark';
   onClose: () => void;
   onOpenLightbox: (images: LightboxImage[], startIndex: number) => void;
 }) {
-  const modalAccentStyle = project ? getProjectAccentStyle(project, theme) : undefined;
+  // Always render modal in crisp dark studio surface so screenshots and Orbit accents pop cleanly
+  const modalAccentStyle = project ? getProjectAccentStyle(project, 'dark') : undefined;
   const allImages = useMemo<ProjectImage[]>(() => {
     if (!project?.galleries) return [];
     return project.galleries.flatMap((g) => g.images);
   }, [project]);
 
+  const [activeTab, setActiveTab] = useState<ProjectDetailTab>('preview');
   const [selectedImageIdx, setSelectedImageIdx] = useState(0);
   const thumbRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
+  const bodyScrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    setActiveTab('preview');
     setSelectedImageIdx(0);
   }, [project?.id]);
 
   useEffect(() => {
+    if (bodyScrollRef.current) {
+      bodyScrollRef.current.scrollTop = 0;
+    }
+  }, [activeTab, project?.id]);
+
+  useEffect(() => {
+    if (activeTab !== 'preview') return;
     const activeThumb = thumbRefs.current[selectedImageIdx];
     if (activeThumb) {
       activeThumb.scrollIntoView({
@@ -426,7 +460,7 @@ function ProjectDetailModal({
         inline: 'center',
       });
     }
-  }, [selectedImageIdx]);
+  }, [selectedImageIdx, activeTab]);
 
   useScrollLock(Boolean(project));
 
@@ -442,22 +476,40 @@ function ProjectDetailModal({
       if (key === 'Escape') {
         e.preventDefault();
         onClose();
-      } else if ((key === 'ArrowRight' || lower === 'd') && allImages.length > 1) {
+      } else if (key === '1') {
+        e.preventDefault();
+        setActiveTab('preview');
+      } else if (key === '2') {
+        e.preventDefault();
+        setActiveTab('backend');
+      } else if (key === '3') {
+        e.preventDefault();
+        setActiveTab('frontend');
+      } else if (
+        activeTab === 'preview' &&
+        (key === 'ArrowRight' || lower === 'd') &&
+        allImages.length > 1
+      ) {
         e.preventDefault();
         setSelectedImageIdx((prev) => (prev + 1) % allImages.length);
-      } else if ((key === 'ArrowLeft' || lower === 'a') && allImages.length > 1) {
+      } else if (
+        activeTab === 'preview' &&
+        (key === 'ArrowLeft' || lower === 'a') &&
+        allImages.length > 1
+      ) {
         e.preventDefault();
         setSelectedImageIdx((prev) => (prev - 1 + allImages.length) % allImages.length);
-      } else if (key === 'Home' && allImages.length > 1) {
+      } else if (activeTab === 'preview' && key === 'Home' && allImages.length > 1) {
         e.preventDefault();
         setSelectedImageIdx(0);
-      } else if (key === 'End' && allImages.length > 1) {
+      } else if (activeTab === 'preview' && key === 'End' && allImages.length > 1) {
         e.preventDefault();
         setSelectedImageIdx(allImages.length - 1);
-      } else if (lower === 'f' && allImages.length > 0) {
+      } else if (activeTab === 'preview' && lower === 'f' && allImages.length > 0) {
         e.preventDefault();
         onOpenLightbox(allImages, selectedImageIdx);
       } else if (
+        activeTab === 'preview' &&
         (key === 'Enter' || key === ' ') &&
         allImages.length > 0 &&
         !isInteractiveTarget(e.target)
@@ -470,7 +522,7 @@ function ProjectDetailModal({
     return () => {
       window.removeEventListener('keydown', onKeyDown);
     };
-  }, [project, allImages, selectedImageIdx, onClose, onOpenLightbox]);
+  }, [project, activeTab, allImages, selectedImageIdx, onClose, onOpenLightbox]);
 
   const activeImage = allImages[selectedImageIdx] ?? null;
   const hasMultipleImages = allImages.length > 1;
@@ -529,14 +581,15 @@ function ProjectDetailModal({
             exit={{ opacity: 0, scale: 0.96, y: 10 }}
             transition={{ type: 'spring', stiffness: 360, damping: 30 }}
             onClick={(e) => e.stopPropagation()}
-            className="relative flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-xl border border-line bg-surface shadow-2xl sm:max-h-[90vh]"
+            className="dark theme-dark relative flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-xl border border-line bg-surface text-ink shadow-2xl sm:max-h-[90vh]"
           >
             <div
               aria-hidden="true"
               className="kda-prism-line pointer-events-none absolute inset-x-0 top-0 z-10 h-[2px]"
             />
+
             {/* Modal Header */}
-            <div className="flex items-start justify-between gap-3 border-b border-line bg-canvas/60 px-4 py-3.5 sm:px-6 sm:py-4">
+            <div className="flex items-start justify-between gap-3 border-b border-line bg-canvas/70 px-4 py-3.5 sm:px-6 sm:py-4">
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2 font-mono text-xs uppercase tracking-wider text-signal">
                   <span>{project.code}</span>
@@ -567,197 +620,389 @@ function ProjectDetailModal({
               </button>
             </div>
 
-            {/* Modal Body */}
-            <div className="flex-1 space-y-6 overflow-y-auto p-4 sm:p-6">
-              {/* Overview */}
-              <div>
-                <h4 className="font-mono text-xs uppercase tracking-wider text-signal">
-                  Overview
-                </h4>
-                <p className="mt-2 text-sm leading-relaxed text-muted sm:text-base">
-                  {project.summary}
-                </p>
-              </div>
+            {/* 3-Part Architecture Tab Bar: Preview | Backend | Frontend */}
+            <div
+              role="tablist"
+              aria-label="Project overview sections"
+              className="grid grid-cols-3 border-b border-line bg-canvas/45 px-3 py-2 sm:px-6 sm:py-2.5"
+            >
+              {MODAL_TABS.map((tab) => {
+                const Icon = tab.icon;
+                const isActive = activeTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    role="tab"
+                    id={`project-tab-${tab.id}`}
+                    aria-selected={isActive}
+                    aria-controls={`project-panel-${tab.id}`}
+                    onClick={() => setActiveTab(tab.id)}
+                    className={`relative flex items-center justify-center gap-2 rounded-lg px-2.5 py-2 font-mono text-xs font-semibold uppercase tracking-wider transition-colors sm:px-4 sm:py-2.5 ${
+                      isActive
+                        ? 'text-slate-950'
+                        : 'text-muted hover:bg-surface/70 hover:text-ink'
+                    }`}
+                  >
+                    {isActive && (
+                      <motion.span
+                        layoutId="projectDetailActiveTab"
+                        transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                        className="absolute inset-0 rounded-lg bg-signal"
+                      />
+                    )}
+                    <span className="relative z-10 inline-flex items-center gap-2">
+                      <Icon className="h-3.5 w-3.5" />
+                      <span className="hidden opacity-75 sm:inline">{tab.step}</span>
+                      <span>{tab.label}</span>
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
 
-              {/* Metrics */}
-              {project.metrics && project.metrics.length > 0 && (
-                <div className="grid grid-cols-2 divide-y divide-line overflow-hidden rounded-lg border border-line bg-canvas sm:grid-cols-4 sm:divide-x sm:divide-y-0">
-                  {project.metrics.map((metric) => (
-                    <div key={metric.label} className="p-4">
-                      <div className="font-mono text-xl font-bold text-signal">
-                        {metric.value}
+            {/* Modal Body */}
+            <div ref={bodyScrollRef} className="flex-1 overflow-y-auto p-4 sm:p-6">
+              {activeTab === 'preview' && (
+                <div
+                  id="project-panel-preview"
+                  role="tabpanel"
+                  aria-labelledby="project-tab-preview"
+                  className="space-y-6"
+                >
+                  {/* Interactive Gallery */}
+                  {activeImage && (
+                    <div>
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <h4 className="font-mono text-xs uppercase tracking-wider text-signal">
+                          01 · Visual Preview
+                        </h4>
+                        <span className="font-mono text-xs text-muted">{activeImage.caption}</span>
                       </div>
-                      <div className="mt-0.5 font-mono text-[10px] uppercase tracking-wider text-muted">
-                        {metric.label}
+
+                      {/* Main Image Stage */}
+                      <div
+                        onTouchStart={handleStageTouchStart}
+                        onTouchEnd={handleStageTouchEnd}
+                        className="relative mt-3 flex h-[40vh] min-h-[240px] max-h-[480px] w-full items-center justify-center overflow-hidden rounded-xl border border-line bg-canvas/75 sm:min-h-[280px]"
+                      >
+                        <span className="pointer-events-none absolute left-3 top-3 z-10 rounded-md border border-line bg-canvas/85 px-2.5 py-1 font-mono text-[11px] font-medium text-ink">
+                          {selectedImageIdx + 1} / {allImages.length}
+                        </span>
+
+                        <button
+                          type="button"
+                          onClick={() => {
+                            onOpenLightbox(allImages, selectedImageIdx);
+                          }}
+                          className="absolute right-3 top-3 z-10 inline-flex items-center gap-1.5 rounded-md border border-line bg-canvas/85 px-2.5 py-1.5 font-mono text-[11px] font-medium text-ink transition-colors hover:border-signal hover:text-signal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal"
+                          aria-label={`Open ${activeImage.caption} in full screen`}
+                        >
+                          <Maximize2 className="h-3.5 w-3.5 text-signal" />
+                          Full screen
+                        </button>
+
+                        {hasMultipleImages && (
+                          <>
+                            <button
+                              type="button"
+                              onClick={handlePrevImage}
+                              className="absolute left-2.5 top-1/2 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-line bg-canvas/90 text-ink shadow-md transition-colors hover:border-signal hover:text-signal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal sm:left-3 sm:h-9 sm:w-9"
+                              aria-label="Previous project image"
+                            >
+                              <ChevronLeft className="h-5 w-5" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={handleNextImage}
+                              className="absolute right-2.5 top-1/2 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-line bg-canvas/90 text-ink shadow-md transition-colors hover:border-signal hover:text-signal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal sm:right-3 sm:h-9 sm:w-9"
+                              aria-label="Next project image"
+                            >
+                              <ChevronRight className="h-5 w-5" />
+                            </button>
+                          </>
+                        )}
+
+                        <button
+                          type="button"
+                          onClick={() => {
+                            onOpenLightbox(allImages, selectedImageIdx);
+                          }}
+                          className="flex h-full w-full cursor-zoom-in items-center justify-center p-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-signal sm:p-4"
+                          aria-label={`View ${activeImage.caption} full screen`}
+                        >
+                          <StageImage key={activeImage.src} src={activeImage.src} alt={activeImage.alt} />
+                        </button>
                       </div>
+
+                      {/* Horizontal Filmstrip */}
+                      {hasMultipleImages && (
+                        <div
+                          className="mt-3 flex items-center gap-2 overflow-x-auto pb-2 pt-1"
+                          role="listbox"
+                          aria-label="Project gallery thumbnails"
+                        >
+                          {allImages.map((img, idx) => {
+                            const isCurrent = idx === selectedImageIdx;
+                            return (
+                              <button
+                                key={img.src}
+                                ref={(el) => {
+                                  thumbRefs.current[idx] = el;
+                                }}
+                                type="button"
+                                role="option"
+                                aria-selected={isCurrent}
+                                onClick={() => {
+                                  setSelectedImageIdx(idx);
+                                }}
+                                aria-label={`Show ${img.caption}`}
+                                className={`h-14 w-20 shrink-0 overflow-hidden rounded-lg border transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal ${
+                                  isCurrent
+                                    ? 'border-signal ring-2 ring-signal'
+                                    : 'border-line opacity-70 hover:opacity-100'
+                                }`}
+                              >
+                                <SmoothImage
+                                  src={img.src}
+                                  alt={img.alt}
+                                  loading="lazy"
+                                  decoding="async"
+                                  wrapperClassName="h-full w-full"
+                                  className="h-full w-full object-cover"
+                                />
+                              </button>
+                            );
+                          })}
+                        </div>
+                      )}
                     </div>
-                  ))}
+                  )}
+
+                  {/* Summary */}
+                  <div className="rounded-xl border border-line bg-canvas/55 p-4 sm:p-5">
+                    <h4 className="font-mono text-xs uppercase tracking-wider text-signal">
+                      Project Summary
+                    </h4>
+                    <p className="mt-2 text-sm leading-relaxed text-muted sm:text-base">
+                      {project.summary}
+                    </p>
+                    {project.statusNote && (
+                      <p className="mt-3.5 rounded-lg border border-status/30 bg-status/10 px-3.5 py-2.5 font-mono text-xs text-ink">
+                        <span className="font-semibold text-status">Status: </span>
+                        {project.statusNote}
+                      </p>
+                    )}
+                  </div>
+
+                  {/* Metrics */}
+                  {project.metrics && project.metrics.length > 0 && (
+                    <div className="grid grid-cols-2 divide-y divide-line overflow-hidden rounded-xl border border-line bg-canvas sm:grid-cols-4 sm:divide-x sm:divide-y-0">
+                      {project.metrics.slice(0, 4).map((metric) => (
+                        <div key={metric.label} className="p-4">
+                          <div className="font-mono text-xl font-bold text-signal">
+                            {metric.value}
+                          </div>
+                          <div className="mt-0.5 font-mono text-[10px] uppercase tracking-wider text-muted">
+                            {metric.label}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  {/* Next Layer Prompt */}
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
+                    <span className="font-mono text-xs text-muted">
+                      Inspect architecture details by layer:
+                    </span>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setActiveTab('backend')}
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-signal/50 bg-signal/10 px-3.5 py-2 font-mono text-xs font-semibold text-signal transition-colors hover:bg-signal hover:text-slate-950"
+                      >
+                        <Server className="h-3.5 w-3.5" />
+                        02 Backend
+                        <ArrowRight className="h-3.5 w-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setActiveTab('frontend')}
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-canvas px-3.5 py-2 font-mono text-xs font-semibold text-ink transition-colors hover:border-signal/60 hover:text-signal"
+                      >
+                        <Layout className="h-3.5 w-3.5" />
+                        03 Frontend
+                      </button>
+                    </div>
+                  </div>
                 </div>
               )}
 
-              {/* Problem / Solution & Implementation Details */}
-              <div>
-                <h4 className="font-mono text-xs uppercase tracking-wider text-signal">
-                  Engineering Breakdown &amp; Implementation
-                </h4>
-                <ul className="mt-3 space-y-2.5 text-sm leading-relaxed text-muted">
-                  {project.highlights.map((item) => (
-                    <li key={item} className="flex gap-2.5">
-                      <span className="mt-2 h-1.5 w-1.5 flex-none rounded-full bg-status" />
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
-
-                {project.statusNote && (
-                  <p className="mt-4 rounded-lg border border-status/30 bg-status/10 px-3.5 py-2.5 font-mono text-xs text-ink">
-                    <span className="font-semibold text-status">Status: </span>
-                    {project.statusNote}
-                  </p>
-                )}
-              </div>
-
-              {/* Tech Stack */}
-              <div>
-                <h4 className="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider text-signal">
-                  <Layers className="h-3.5 w-3.5" />
-                  Tech Stack
-                </h4>
-                <div className="mt-2.5 flex flex-wrap gap-2">
-                  {project.stack.map((tech) => (
-                    <span
-                      key={tech}
-                      className="rounded-md border border-line bg-canvas px-2.5 py-1 font-mono text-xs text-ink"
-                    >
-                      {tech}
-                    </span>
-                  ))}
-                </div>
-              </div>
-
-              {/* Interactive Gallery */}
-              {activeImage && (
-                <div>
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <h4 className="font-mono text-xs uppercase tracking-wider text-signal">
-                      Gallery
+              {activeTab === 'backend' && (
+                <div
+                  id="project-panel-backend"
+                  role="tabpanel"
+                  aria-labelledby="project-tab-backend"
+                  className="space-y-6"
+                >
+                  <div className="rounded-xl border border-line bg-canvas/60 p-5 sm:p-6">
+                    <p className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-signal">
+                      <Server className="h-3.5 w-3.5" />
+                      02 · Backend &amp; Core Systems
+                    </p>
+                    <h4 className="mt-2 font-sans text-xl font-extrabold tracking-tight text-ink sm:text-2xl">
+                      {project.backend.heading}
                     </h4>
-                    <span className="font-mono text-xs text-muted">{activeImage.caption}</span>
+                    <p className="mt-2.5 text-sm leading-relaxed text-muted sm:text-base">
+                      {project.backend.summary}
+                    </p>
                   </div>
 
-                  {/* Main Image Stage */}
-                  <div
-                    onTouchStart={handleStageTouchStart}
-                    onTouchEnd={handleStageTouchEnd}
-                    className="relative mt-3 flex h-[42vh] min-h-[260px] max-h-[520px] w-full items-center justify-center overflow-hidden rounded-xl border border-line bg-canvas/70 sm:min-h-[280px]"
-                  >
-                    {/* Top-Left Counter Pill */}
-                    <span className="pointer-events-none absolute left-3 top-3 z-10 rounded-md border border-line bg-canvas/85 px-2.5 py-1 font-mono text-[11px] font-medium text-ink backdrop-blur-sm">
-                      {selectedImageIdx + 1} / {allImages.length}
-                    </span>
-
-                    {/* Top-Right Full Screen Button */}
-                    <button
-                      type="button"
-                      onClick={() => {
-                        onOpenLightbox(allImages, selectedImageIdx);
-                      }}
-                      className="absolute right-3 top-3 z-10 inline-flex items-center gap-1.5 rounded-md border border-line bg-canvas/85 px-2.5 py-1.5 font-mono text-[11px] font-medium text-ink backdrop-blur-sm transition-colors hover:border-signal hover:text-signal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal"
-                      aria-label={`Open ${activeImage.caption} in full screen`}
-                    >
-                      <Maximize2 className="h-3.5 w-3.5 text-signal" />
-                      Full screen
-                    </button>
-
-                    {/* Prev / Next Chevrons */}
-                    {hasMultipleImages && (
-                      <>
-                        <button
-                          type="button"
-                          onClick={handlePrevImage}
-                          className="absolute left-2.5 top-1/2 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-line bg-canvas/85 text-ink shadow-md backdrop-blur-sm transition-colors hover:border-signal hover:text-signal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal sm:left-3 sm:h-9 sm:w-9"
-                          aria-label="Previous project image"
+                  <div>
+                    <h5 className="font-mono text-xs uppercase tracking-wider text-signal">
+                      Implementation Details
+                    </h5>
+                    <ul className="mt-3 space-y-3">
+                      {project.backend.points.map((point, idx) => (
+                        <li
+                          key={point}
+                          className="flex gap-3 rounded-xl border border-line/80 bg-canvas/45 p-3.5 text-sm leading-relaxed text-muted sm:p-4"
                         >
-                          <ChevronLeft className="h-5 w-5" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={handleNextImage}
-                          className="absolute right-2.5 top-1/2 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-line bg-canvas/85 text-ink shadow-md backdrop-blur-sm transition-colors hover:border-signal hover:text-signal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal sm:right-3 sm:h-9 sm:w-9"
-                          aria-label="Next project image"
-                        >
-                          <ChevronRight className="h-5 w-5" />
-                        </button>
-                      </>
-                    )}
-
-                    {/* Clickable Active Image */}
-                    <button
-                      type="button"
-                      onClick={() => {
-                        onOpenLightbox(allImages, selectedImageIdx);
-                      }}
-                      className="flex h-full w-full cursor-zoom-in items-center justify-center p-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-signal sm:p-4"
-                      aria-label={`View ${activeImage.caption} full screen`}
-                    >
-                      <StageImage key={activeImage.src} src={activeImage.src} alt={activeImage.alt} />
-                    </button>
+                          <span className="mt-0.5 flex h-6 w-6 flex-none items-center justify-center rounded-md border border-signal/35 bg-signal/10 font-mono text-[11px] font-bold text-signal">
+                            {String(idx + 1).padStart(2, '0')}
+                          </span>
+                          <span className="text-ink/90">{point}</span>
+                        </li>
+                      ))}
+                    </ul>
                   </div>
 
-                  {/* Single-Row Horizontal Filmstrip */}
-                  {hasMultipleImages && (
-                    <div
-                      className="mt-3 flex items-center gap-2 overflow-x-auto pb-2 pt-1"
-                      role="listbox"
-                      aria-label="Project gallery thumbnails"
-                    >
-                      {allImages.map((img, idx) => {
-                        const isCurrent = idx === selectedImageIdx;
-                        return (
-                          <button
-                            key={img.src}
-                            ref={(el) => {
-                              thumbRefs.current[idx] = el;
-                            }}
-                            type="button"
-                            role="option"
-                            aria-selected={isCurrent}
-                            onClick={() => {
-                              setSelectedImageIdx(idx);
-                            }}
-                            aria-label={`Show ${img.caption}`}
-                            className={`h-14 w-20 shrink-0 overflow-hidden rounded-lg border transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal ${
-                              isCurrent
-                                ? 'border-signal ring-2 ring-signal'
-                                : 'border-line opacity-70 hover:opacity-100'
-                            }`}
-                          >
-                            <SmoothImage
-                              src={img.src}
-                              alt={img.alt}
-                              loading="lazy"
-                              decoding="async"
-                              wrapperClassName="h-full w-full"
-                              className="h-full w-full object-cover"
-                            />
-                          </button>
-                        );
-                      })}
+                  <div>
+                    <h5 className="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider text-signal">
+                      <Layers className="h-3.5 w-3.5" />
+                      Backend &amp; Systems Stack
+                    </h5>
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      {project.backend.stack.map((tech) => (
+                        <span
+                          key={tech}
+                          className="rounded-md border border-signal/30 bg-signal/10 px-3 py-1.5 font-mono text-xs font-medium text-ink"
+                        >
+                          {tech}
+                        </span>
+                      ))}
                     </div>
-                  )}
+                  </div>
+
+                  <div className="flex items-center justify-between gap-3 border-t border-line pt-4">
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab('preview')}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-canvas px-3.5 py-2 font-mono text-xs font-medium text-muted transition-colors hover:border-signal/60 hover:text-ink"
+                    >
+                      <ArrowLeft className="h-3.5 w-3.5" />
+                      01 Preview
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab('frontend')}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-signal/50 bg-signal/10 px-3.5 py-2 font-mono text-xs font-semibold text-signal transition-colors hover:bg-signal hover:text-slate-950"
+                    >
+                      Next: 03 Frontend
+                      <ArrowRight className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {activeTab === 'frontend' && (
+                <div
+                  id="project-panel-frontend"
+                  role="tabpanel"
+                  aria-labelledby="project-tab-frontend"
+                  className="space-y-6"
+                >
+                  <div className="rounded-xl border border-line bg-canvas/60 p-5 sm:p-6">
+                    <p className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-signal">
+                      <Layout className="h-3.5 w-3.5" />
+                      03 · Frontend &amp; Interface
+                    </p>
+                    <h4 className="mt-2 font-sans text-xl font-extrabold tracking-tight text-ink sm:text-2xl">
+                      {project.frontend.heading}
+                    </h4>
+                    <p className="mt-2.5 text-sm leading-relaxed text-muted sm:text-base">
+                      {project.frontend.summary}
+                    </p>
+                  </div>
+
+                  <div>
+                    <h5 className="font-mono text-xs uppercase tracking-wider text-signal">
+                      UI, Experience &amp; Presentation
+                    </h5>
+                    <ul className="mt-3 space-y-3">
+                      {project.frontend.points.map((point, idx) => (
+                        <li
+                          key={point}
+                          className="flex gap-3 rounded-xl border border-line/80 bg-canvas/45 p-3.5 text-sm leading-relaxed text-muted sm:p-4"
+                        >
+                          <span className="mt-0.5 flex h-6 w-6 flex-none items-center justify-center rounded-md border border-signal/35 bg-signal/10 font-mono text-[11px] font-bold text-signal">
+                            {String(idx + 1).padStart(2, '0')}
+                          </span>
+                          <span className="text-ink/90">{point}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <div>
+                    <h5 className="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider text-signal">
+                      <Layers className="h-3.5 w-3.5" />
+                      Frontend &amp; Interface Stack
+                    </h5>
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      {project.frontend.stack.map((tech) => (
+                        <span
+                          key={tech}
+                          className="rounded-md border border-signal/30 bg-signal/10 px-3 py-1.5 font-mono text-xs font-medium text-ink"
+                        >
+                          {tech}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between gap-3 border-t border-line pt-4">
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab('backend')}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-canvas px-3.5 py-2 font-mono text-xs font-medium text-muted transition-colors hover:border-signal/60 hover:text-ink"
+                    >
+                      <ArrowLeft className="h-3.5 w-3.5" />
+                      02 Backend
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab('preview')}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-signal/50 bg-signal/10 px-3.5 py-2 font-mono text-xs font-semibold text-signal transition-colors hover:bg-signal hover:text-slate-950"
+                    >
+                      <Eye className="h-3.5 w-3.5" />
+                      Back to 01 Preview
+                    </button>
+                  </div>
                 </div>
               )}
             </div>
 
             {/* Modal Footer */}
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line bg-canvas/60 px-4 py-3 sm:px-6 sm:py-3.5">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line bg-canvas/70 px-4 py-3 sm:px-6 sm:py-3.5">
               <div className="flex flex-wrap items-center gap-3">
                 {project.liveUrl && (
                   <a
                     href={project.liveUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-full bg-signal px-4 py-2 font-mono text-xs font-bold uppercase tracking-wider text-white transition-opacity hover:opacity-90 dark:text-slate-950"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-signal px-4 py-2 font-mono text-xs font-bold uppercase tracking-wider text-slate-950 transition-opacity hover:opacity-90"
                   >
                     Live Demo
                     <ExternalLink className="h-3.5 w-3.5" />
@@ -782,13 +1027,13 @@ function ProjectDetailModal({
               </div>
 
               <div className="flex flex-wrap items-center gap-3">
-                {activeImage && (
-                  <span className="hidden font-mono text-[11px] text-muted md:inline">
-                    {hasMultipleImages
-                      ? '←/→ or A/D navigate · F full screen · ESC close'
-                      : 'F full screen · ESC close'}
-                  </span>
-                )}
+                <span className="hidden font-mono text-[11px] text-muted md:inline">
+                  {activeTab === 'preview' && activeImage
+                    ? hasMultipleImages
+                      ? '1/2/3 tabs · ←/→ gallery · F full screen · ESC close'
+                      : '1/2/3 tabs · F full screen · ESC close'
+                    : '1/2/3 switch tabs · ESC close'}
+                </span>
                 <button
                   type="button"
                   onClick={onClose}
@@ -838,7 +1083,7 @@ function HorizontalProjectCard({
       tabIndex={0}
       data-cursor="inspect"
       aria-label={`Inspect ${project.title}`}
-      className={`spotlight-card group relative flex shrink-0 cursor-pointer flex-col overflow-hidden rounded-2xl border border-line bg-surface/95 p-6 shadow-sm backdrop-blur-sm transition-all duration-300 hover:-translate-y-2 hover:border-signal/60 hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal ${
+      className={`spotlight-card group relative flex shrink-0 cursor-pointer flex-col overflow-hidden rounded-2xl border border-line bg-surface p-6 shadow-sm transition-[transform,border-color,box-shadow] duration-300 hover:-translate-y-2 hover:border-signal/60 hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal ${
         project.featured
           ? 'w-[540px] xl:w-[600px]'
           : 'w-[450px] xl:w-[500px]'
@@ -1102,7 +1347,7 @@ function DesktopGuidedProjects({
       id="projects"
       ref={containerRef}
       style={{ height: `${sectionHeightVh}vh` }}
-      className="relative border-b border-line"
+      className="relative"
     >
       <div className="sticky top-0 flex h-screen flex-col justify-between overflow-hidden pb-6 pt-20">
         {/* Top Filter Bar + Guided/Grid Switch + Skip */}
@@ -1125,7 +1370,7 @@ function DesktopGuidedProjects({
                     className={`relative rounded-full border px-3.5 py-1.5 font-mono text-xs transition-colors ${
                       isActive
                         ? 'border-signal text-white dark:text-slate-950'
-                        : 'border-line bg-surface/90 text-muted backdrop-blur-sm hover:border-signal/60 hover:text-ink'
+                        : 'border-line bg-surface text-muted hover:border-signal/60 hover:text-ink'
                     }`}
                   >
                     {isActive && (
@@ -1145,7 +1390,7 @@ function DesktopGuidedProjects({
               <div
                 role="group"
                 aria-label="Project layout mode"
-                className="inline-flex items-center gap-1 rounded-full border border-line bg-surface/90 p-1 backdrop-blur-sm"
+                className="inline-flex items-center gap-1 rounded-full border border-line bg-surface p-1"
               >
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-signal px-3 py-1 font-mono text-[11px] font-semibold text-white dark:text-slate-950">
                   <MoveHorizontal className="h-3.5 w-3.5" />
@@ -1164,7 +1409,7 @@ function DesktopGuidedProjects({
               <button
                 type="button"
                 onClick={handleSkipSection}
-                className="inline-flex h-8 items-center gap-1 rounded-full border border-line bg-surface/90 px-3 font-mono text-[11px] font-medium text-muted backdrop-blur-sm transition-colors hover:border-signal/60 hover:text-ink"
+                className="inline-flex h-8 items-center gap-1 rounded-full border border-line bg-surface px-3 font-mono text-[11px] font-medium text-muted transition-colors hover:border-signal/60 hover:text-ink"
               >
                 Skip
                 <ArrowDown className="h-3 w-3" />
@@ -1181,10 +1426,10 @@ function DesktopGuidedProjects({
           <motion.div
             ref={trackRef}
             style={{ x: trackX }}
-            className="flex items-stretch gap-6 pl-[max(1.5rem,calc((100vw-72rem)/2+2rem))] pr-[10vw] 2xl:pl-[max(2rem,calc((100vw-80rem)/2+2rem))]"
+            className="flex items-stretch gap-6 pl-[max(1.5rem,calc((100vw-72rem)/2+2rem))] pr-[10vw] will-change-transform 2xl:pl-[max(2rem,calc((100vw-80rem)/2+2rem))]"
           >
             {/* Intro Editorial Block */}
-            <div className="relative flex w-[320px] shrink-0 flex-col justify-between overflow-hidden rounded-2xl border border-line bg-surface/95 p-7 backdrop-blur-sm xl:w-[360px]">
+            <div className="relative flex w-[320px] shrink-0 flex-col justify-between overflow-hidden rounded-2xl border border-line bg-surface p-7 xl:w-[360px]">
               <div
                 aria-hidden="true"
                 className="kda-prism-line pointer-events-none absolute inset-x-0 top-0 h-[2px] opacity-85"
@@ -1332,7 +1577,7 @@ function VerticalProjectGrid({
   onSwitchToGuided: () => void;
 }) {
   return (
-    <section id="projects" className="border-b border-line py-14 sm:py-20">
+    <section id="projects" className="py-14 sm:py-20">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 2xl:max-w-7xl">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
@@ -1548,7 +1793,6 @@ export function ProjectGrid({
 
       <ProjectDetailModal
         project={selectedProject}
-        theme={theme}
         onClose={() => {
           onSelectProject(null);
         }}

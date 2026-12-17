@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { motion, useMotionValue, useReducedMotion, useSpring } from 'framer-motion';
+import { useEffect, useRef, useState } from 'react';
+import { motion, useMotionValue, useReducedMotion } from 'framer-motion';
 import { ArrowUpRight } from 'lucide-react';
 
 interface CustomCursorProps {
@@ -14,9 +14,9 @@ export function CustomCursor({ disabled = false }: CustomCursorProps) {
 
   const mouseX = useMotionValue(-100);
   const mouseY = useMotionValue(-100);
-
-  const smoothX = useSpring(mouseX, { stiffness: 460, damping: 34, mass: 0.35 });
-  const smoothY = useSpring(mouseY, { stiffness: 460, damping: 34, mass: 0.35 });
+  const visibleRef = useRef(false);
+  const inspectingRef = useRef(false);
+  const lastTargetRef = useRef<EventTarget | null>(null);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -29,25 +29,51 @@ export function CustomCursor({ disabled = false }: CustomCursorProps) {
 
   useEffect(() => {
     if (!isFinePointer || shouldReduceMotion || disabled) {
-      setVisible(false);
-      setInspecting(false);
+      if (visibleRef.current) {
+        visibleRef.current = false;
+        setVisible(false);
+      }
+      if (inspectingRef.current) {
+        inspectingRef.current = false;
+        setInspecting(false);
+      }
+      lastTargetRef.current = null;
       return;
     }
 
     const handleMove = (e: MouseEvent) => {
       mouseX.set(e.clientX);
       mouseY.set(e.clientY);
-      setVisible(true);
 
-      const target = e.target as HTMLElement | null;
-      const isOverInspectable = Boolean(target?.closest('[data-cursor="inspect"]'));
-      const isOverLink = Boolean(target?.closest('a[href]'));
-      setInspecting(isOverInspectable && !isOverLink);
+      if (!visibleRef.current) {
+        visibleRef.current = true;
+        setVisible(true);
+      }
+
+      // Skip DOM closest() traversal unless pointer moved onto a different element
+      if (e.target !== lastTargetRef.current) {
+        lastTargetRef.current = e.target;
+        const target = e.target as HTMLElement | null;
+        const isOverInspectable = Boolean(target?.closest('[data-cursor="inspect"]'));
+        const isOverLink = Boolean(target?.closest('a[href]'));
+        const nextInspect = isOverInspectable && !isOverLink;
+        if (nextInspect !== inspectingRef.current) {
+          inspectingRef.current = nextInspect;
+          setInspecting(nextInspect);
+        }
+      }
     };
 
     const handleLeave = () => {
-      setVisible(false);
-      setInspecting(false);
+      if (visibleRef.current) {
+        visibleRef.current = false;
+        setVisible(false);
+      }
+      if (inspectingRef.current) {
+        inspectingRef.current = false;
+        setInspecting(false);
+      }
+      lastTargetRef.current = null;
     };
 
     window.addEventListener('mousemove', handleMove, { passive: true });
@@ -59,7 +85,7 @@ export function CustomCursor({ disabled = false }: CustomCursorProps) {
     };
   }, [isFinePointer, shouldReduceMotion, disabled, mouseX, mouseY]);
 
-  if (!isFinePointer || shouldReduceMotion || disabled) {
+  if (!isFinePointer || shouldReduceMotion || disabled || !visible || !inspecting) {
     return null;
   }
 
@@ -67,39 +93,15 @@ export function CustomCursor({ disabled = false }: CustomCursorProps) {
     <motion.div
       aria-hidden="true"
       style={{
-        x: smoothX,
-        y: smoothY,
+        x: mouseX,
+        y: mouseY,
       }}
-      className="pointer-events-none fixed left-0 top-0 z-[90] -translate-x-1/2 -translate-y-1/2"
+      className="pointer-events-none fixed left-0 top-0 z-[90] -translate-x-1/2 -translate-y-1/2 will-change-transform"
     >
-      <motion.div
-        animate={{
-          opacity: visible ? 1 : 0,
-          scale: visible ? 1 : 0.6,
-        }}
-        transition={{ duration: 0.16, ease: 'easeOut' }}
-      >
-        {inspecting ? (
-          <motion.div
-            key="inspect-pill"
-            initial={{ scale: 0.85, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            transition={{ type: 'spring', stiffness: 420, damping: 28 }}
-            className="inline-flex items-center gap-1 rounded-full border border-signal/80 bg-signal/90 px-3 py-1.5 font-mono text-[11px] font-semibold text-slate-950 shadow-[0_8px_24px_-6px_var(--accent-primary)] backdrop-blur-md"
-          >
-            <span>Inspect</span>
-            <ArrowUpRight className="h-3.5 w-3.5" />
-          </motion.div>
-        ) : (
-          <motion.div
-            key="default-dot"
-            initial={{ scale: 0.8, opacity: 0 }}
-            animate={{ scale: 1, opacity: 0.85 }}
-            transition={{ duration: 0.15 }}
-            className="h-2 w-2 rounded-full bg-signal shadow-[0_0_10px_var(--accent-primary)]"
-          />
-        )}
-      </motion.div>
+      <div className="inline-flex items-center gap-1 rounded-full border border-signal/80 bg-signal px-3 py-1.5 font-mono text-[11px] font-semibold text-slate-950 shadow-md">
+        <span>Inspect</span>
+        <ArrowUpRight className="h-3.5 w-3.5" />
+      </div>
     </motion.div>
   );
 }

@@ -68,16 +68,16 @@ export function Hero({ onOpenLightbox }: HeroProps) {
     <section
       id="top"
       aria-label="Introduction and education"
-      className="relative overflow-hidden border-b border-line pb-10 pt-8 sm:pb-12 sm:pt-10"
+      className="relative overflow-hidden pb-10 pt-8 sm:pb-12 sm:pt-10"
     >
-      {/* Subtle FEU Emerald & Academic Gold Atmospheric Backlight */}
+      {/* Zero-Blur Radial Atmospheric Backlight */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-28 left-1/4 -z-0 h-[380px] w-[520px] -translate-x-1/2 rounded-full bg-emerald-500/12 blur-[135px] dark:bg-emerald-500/14"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -bottom-24 right-1/4 -z-0 h-[340px] w-[440px] translate-x-1/3 rounded-full bg-amber-400/10 blur-[130px] dark:bg-amber-400/10"
+        style={{
+          background:
+            'radial-gradient(ellipse 48% 55% at 24% 8%, rgba(16, 185, 129, 0.12) 0%, transparent 70%), radial-gradient(ellipse 38% 42% at 80% 68%, rgba(245, 158, 11, 0.08) 0%, transparent 70%)',
+        }}
+        className="pointer-events-none absolute inset-0 -z-0"
       />
 
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -89,7 +89,7 @@ export function Hero({ onOpenLightbox }: HeroProps) {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
             aria-label="Education and academic recognitions"
-            className="relative flex flex-col justify-between overflow-hidden rounded-2xl border border-line bg-surface/95 p-5 shadow-xl backdrop-blur-md lg:col-span-5"
+            className="relative flex flex-col justify-between overflow-hidden rounded-2xl border border-line bg-surface p-5 shadow-xl lg:col-span-5"
           >
             {/* FEU Emerald-to-Gold Top Accent Line */}
             <div
