@@ -1,17 +1,20 @@
 import { useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
   ArrowUpRight,
   Briefcase,
-  Check,
   ChevronDown,
-  Copy,
   FileText,
   Github,
   Linkedin,
   Mail,
 } from 'lucide-react';
 import { portfolioData, type ExperienceItem } from '../data/portfolio';
+import {
+  CopyEmailProgressButton,
+  SquashToggleSwitch,
+  VelocityTiltCard,
+} from './MotionPrimitives';
 import { SmoothImage } from './SmoothImage';
 
 function CompanyLogo({
@@ -68,11 +71,14 @@ function ExperienceDropdownRow({
   isExpanded: boolean;
   onToggle: () => void;
 }) {
+  const prefersReduced = useReducedMotion();
+
   return (
     <div className="py-1 first:pt-0 last:pb-0">
-      <button
+      <motion.button
         type="button"
         onClick={onToggle}
+        whileTap={prefersReduced ? undefined : { scaleX: 1.008, scaleY: 0.98 }}
         aria-expanded={isExpanded}
         className="group flex w-full cursor-pointer items-center gap-3.5 rounded-md py-2 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal"
       >
@@ -100,7 +106,7 @@ function ExperienceDropdownRow({
             />
           </div>
         </div>
-      </button>
+      </motion.button>
 
       <AnimatePresence initial={false}>
         {isExpanded && (
@@ -111,7 +117,7 @@ function ExperienceDropdownRow({
             transition={{ duration: 0.2, ease: 'easeOut' }}
             className="overflow-hidden"
           >
-            <ul className="pb-2 pl-[54px] pt-1 space-y-1.5 text-xs leading-relaxed text-muted sm:text-[13px]">
+            <ul className="space-y-1.5 pb-2 pl-[54px] pt-1 text-xs leading-relaxed text-muted sm:text-[13px]">
               {item.responsibilities.map((task) => (
                 <li key={task} className="flex items-start gap-2">
                   <span
@@ -138,15 +144,18 @@ function ProfileRoleDropdownCard({
   isExpanded: boolean;
   onToggle: () => void;
 }) {
+  const prefersReduced = useReducedMotion();
+
   return (
     <div
       className={`overflow-hidden rounded-md border bg-surface transition-colors ${
         isExpanded ? 'border-signal/60' : 'border-line hover:border-signal/40'
       }`}
     >
-      <button
+      <motion.button
         type="button"
         onClick={onToggle}
+        whileTap={prefersReduced ? undefined : { scaleX: 1.01, scaleY: 0.975 }}
         aria-expanded={isExpanded}
         className="group flex w-full cursor-pointer items-center gap-3 p-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-signal"
       >
@@ -176,7 +185,7 @@ function ProfileRoleDropdownCard({
             />
           </div>
         </div>
-      </button>
+      </motion.button>
 
       <AnimatePresence initial={false}>
         {isExpanded && (
@@ -207,17 +216,25 @@ function ProfileRoleDropdownCard({
 
 export function Hero() {
   const { profile } = portfolioData;
-  const [copied, setCopied] = useState(false);
-  const [expandedLeftRoleId, setExpandedLeftRoleId] = useState<string | null>(null);
+  const prefersReduced = useReducedMotion();
+  const [expandedLeftRoles, setExpandedLeftRoles] = useState<string[]>([]);
   const [expandedCardRoleId, setExpandedCardRoleId] = useState<string | null>(null);
 
-  const handleCopyEmail = async () => {
-    try {
-      await navigator.clipboard.writeText(profile.links.email);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2000);
-    } catch {
-      // clipboard unavailable
+  const allLeftExpanded =
+    profile.experiences.length > 0 &&
+    profile.experiences.every((exp) => expandedLeftRoles.includes(exp.id));
+
+  const handleToggleLeftRole = (id: string) => {
+    setExpandedLeftRoles((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
+    );
+  };
+
+  const handleToggleAllLeftRoles = () => {
+    if (allLeftExpanded) {
+      setExpandedLeftRoles([]);
+    } else {
+      setExpandedLeftRoles(profile.experiences.map((exp) => exp.id));
     }
   };
 
@@ -254,15 +271,24 @@ export function Hero() {
               {profile.proofStatement}
             </p>
 
-            {/* Current Industry Experience: Clickable Role Dropdowns */}
+            {/* Current Industry Experience: Clickable Role Dropdowns + Squash Toggle Switch */}
             <div className="mt-6 rounded-lg border border-line bg-canvas p-4 sm:px-5 sm:py-4">
-              <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-line pb-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-2.5">
                 <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-status">
                   Current Experience
                 </span>
-                <span className="font-mono text-[11px] text-muted">
-                  Click a role to view responsibilities
-                </span>
+                <button
+                  type="button"
+                  onClick={handleToggleAllLeftRoles}
+                  role="switch"
+                  aria-checked={allLeftExpanded}
+                  className="inline-flex cursor-pointer items-center gap-2 rounded-md py-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal"
+                >
+                  <span className="font-mono text-[11px] text-muted">
+                    {allLeftExpanded ? 'Details shown' : 'Show details'}
+                  </span>
+                  <SquashToggleSwitch checked={allLeftExpanded} size="xs" />
+                </button>
               </div>
 
               <div className="mt-2 divide-y divide-line">
@@ -270,10 +296,8 @@ export function Hero() {
                   <ExperienceDropdownRow
                     key={exp.id}
                     item={exp}
-                    isExpanded={expandedLeftRoleId === exp.id}
-                    onToggle={() =>
-                      setExpandedLeftRoleId((prev) => (prev === exp.id ? null : exp.id))
-                    }
+                    isExpanded={expandedLeftRoles.includes(exp.id)}
+                    onToggle={() => handleToggleLeftRole(exp.id)}
                   />
                 ))}
               </div>
@@ -281,24 +305,26 @@ export function Hero() {
 
             {/* Immediate Above-the-Fold Contact Actions */}
             <div className="mt-7 flex flex-wrap items-center gap-3 pt-1">
-              <a
+              <motion.a
                 href={`mailto:${profile.links.email}`}
+                whileTap={prefersReduced ? undefined : { scaleX: 1.03, scaleY: 0.95 }}
                 className="inline-flex min-h-[44px] shrink-0 items-center gap-2 whitespace-nowrap rounded-md bg-ink px-5 py-2.5 text-sm font-semibold text-surface transition-colors hover:bg-signal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2"
               >
                 <Mail className="h-4 w-4" />
                 Email Me
-              </a>
+              </motion.a>
 
-              <a
+              <motion.a
                 href={profile.links.linkedin}
                 target="_blank"
                 rel="noopener noreferrer"
+                whileTap={prefersReduced ? undefined : { scaleX: 1.02, scaleY: 0.96 }}
                 className="inline-flex min-h-[44px] shrink-0 items-center gap-2 whitespace-nowrap rounded-md border border-line bg-surface px-4 py-2.5 text-sm font-semibold text-ink transition-colors hover:border-signal hover:text-signal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2"
               >
                 <Linkedin className="h-4 w-4 text-signal" />
                 LinkedIn
                 <ArrowUpRight className="h-3.5 w-3.5" />
-              </a>
+              </motion.a>
 
               <a
                 href={profile.links.github}
@@ -320,98 +346,90 @@ export function Hero() {
                 Resume (PDF)
               </a>
 
-              <button
-                type="button"
-                onClick={handleCopyEmail}
-                className="inline-flex min-h-[40px] shrink-0 items-center gap-1.5 whitespace-nowrap font-mono text-xs text-muted transition-colors hover:text-ink sm:ml-auto"
-                aria-label="Copy email address"
-              >
-                {copied ? (
-                  <>
-                    <Check className="h-3.5 w-3.5 text-signal" />
-                    <span className="text-signal">Copied email</span>
-                  </>
-                ) : (
-                  <>
-                    <Copy className="h-3.5 w-3.5" />
-                    <span>{profile.links.email}</span>
-                  </>
-                )}
-              </button>
+              <CopyEmailProgressButton
+                email={profile.links.email}
+                variant="subtle"
+                className="sm:ml-auto"
+              />
             </div>
           </div>
 
-          {/* Right Column: Tightly Sized Candidate Card (Zero Dead Space) */}
-          <aside
-            aria-label="Candidate snapshot"
-            className="flex flex-col gap-5 rounded-lg border border-line bg-canvas p-5 lg:col-span-5 xl:col-span-4"
+          {/* Right Column: Velocity-Tilt Candidate Snapshot Card */}
+          <VelocityTiltCard
+            maxTilt={1.5}
+            className="lg:col-span-5 xl:col-span-4"
           >
-            {/* Portrait & Education Header */}
-            <div className="flex items-center gap-4">
-              <div className="h-20 w-20 flex-none overflow-hidden rounded-md border border-line bg-surface">
-                <SmoothImage
-                  src={profile.portraitSrc}
-                  alt={profile.portraitAlt}
-                  loading="eager"
-                  decoding="async"
-                  fetchPriority="high"
-                  wrapperClassName="h-full w-full"
-                  className="h-full w-full object-cover object-top"
-                />
-              </div>
-              <div className="min-w-0">
-                <p className="font-sans text-base font-bold leading-snug text-ink">
-                  {profile.name}
-                </p>
-                <p className="mt-0.5 text-xs font-medium text-signal">{profile.degree}</p>
-                <p className="text-xs text-muted">{profile.institution}</p>
-              </div>
-            </div>
-
-            {/* Active Roles with Company Logos & Expandable Responsibilities */}
-            <div className="space-y-2.5 border-t border-line pt-4">
-              <div className="flex items-baseline justify-between gap-2">
-                <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-status">
-                  Current Roles
-                </p>
-                <span className="font-mono text-[10px] text-muted">Click for details</span>
-              </div>
-              <div className="space-y-2">
-                {profile.experiences.map((exp) => (
-                  <ProfileRoleDropdownCard
-                    key={exp.id}
-                    item={exp}
-                    isExpanded={expandedCardRoleId === exp.id}
-                    onToggle={() =>
-                      setExpandedCardRoleId((prev) => (prev === exp.id ? null : exp.id))
-                    }
+            <aside
+              aria-label="Candidate snapshot"
+              className="flex flex-col gap-5 rounded-lg border border-line bg-canvas p-5 transition-shadow duration-300 hover:shadow-md hover:shadow-ink/[0.04]"
+            >
+              {/* Portrait & Education Header */}
+              <div className="flex items-center gap-4">
+                <div className="h-20 w-20 flex-none overflow-hidden rounded-md border border-line bg-surface">
+                  <SmoothImage
+                    src={profile.portraitSrc}
+                    alt={profile.portraitAlt}
+                    loading="eager"
+                    decoding="async"
+                    fetchPriority="high"
+                    wrapperClassName="h-full w-full"
+                    className="h-full w-full object-cover object-top"
                   />
-                ))}
+                </div>
+                <div className="min-w-0">
+                  <p className="font-sans text-base font-bold leading-snug text-ink">
+                    {profile.name}
+                  </p>
+                  <p className="mt-0.5 text-xs font-medium text-signal">{profile.degree}</p>
+                  <p className="text-xs text-muted">{profile.institution}</p>
+                </div>
               </div>
-            </div>
 
-            {/* Key Candidate Specs */}
-            <dl className="divide-y divide-line border-t border-line text-sm">
-              <div className="flex items-baseline justify-between gap-3 py-2.5">
-                <dt className="font-mono text-xs text-muted">Academic GPA</dt>
-                <dd className="font-mono text-xs font-semibold tabular-nums text-ink">
-                  3.72 / 4.00 · Rank 3rd
-                </dd>
+              {/* Active Roles with Company Logos & Expandable Responsibilities */}
+              <div className="space-y-2.5 border-t border-line pt-4">
+                <div className="flex items-baseline justify-between gap-2">
+                  <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-status">
+                    Current Roles
+                  </p>
+                  <span className="font-mono text-[10px] text-muted">Click for details</span>
+                </div>
+                <div className="space-y-2">
+                  {profile.experiences.map((exp) => (
+                    <ProfileRoleDropdownCard
+                      key={exp.id}
+                      item={exp}
+                      isExpanded={expandedCardRoleId === exp.id}
+                      onToggle={() =>
+                        setExpandedCardRoleId((prev) => (prev === exp.id ? null : exp.id))
+                      }
+                    />
+                  ))}
+                </div>
               </div>
-              <div className="flex items-baseline justify-between gap-3 py-2.5">
-                <dt className="font-mono text-xs text-muted">Core Stack</dt>
-                <dd className="text-right font-mono text-xs text-ink">
-                  Python · Flask · SQL · TS
-                </dd>
-              </div>
-              <div className="flex items-baseline justify-between gap-3 pt-2.5">
-                <dt className="font-mono text-xs text-muted">Graduation</dt>
-                <dd className="font-mono text-xs font-medium tabular-nums text-ink">
-                  {profile.expectedGraduation}
-                </dd>
-              </div>
-            </dl>
-          </aside>
+
+              {/* Key Candidate Specs */}
+              <dl className="divide-y divide-line border-t border-line text-sm">
+                <div className="flex items-baseline justify-between gap-3 py-2.5">
+                  <dt className="font-mono text-xs text-muted">Academic GPA</dt>
+                  <dd className="font-mono text-xs font-semibold tabular-nums text-ink">
+                    3.72 / 4.00 · Rank 3rd
+                  </dd>
+                </div>
+                <div className="flex items-baseline justify-between gap-3 py-2.5">
+                  <dt className="font-mono text-xs text-muted">Core Stack</dt>
+                  <dd className="text-right font-mono text-xs text-ink">
+                    Python · Flask · SQL · TS
+                  </dd>
+                </div>
+                <div className="flex items-baseline justify-between gap-3 pt-2.5">
+                  <dt className="font-mono text-xs text-muted">Graduation</dt>
+                  <dd className="font-mono text-xs font-medium tabular-nums text-ink">
+                    {profile.expectedGraduation}
+                  </dd>
+                </div>
+              </dl>
+            </aside>
+          </VelocityTiltCard>
         </div>
       </div>
     </section>

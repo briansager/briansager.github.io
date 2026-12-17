@@ -52,6 +52,7 @@ export function SmoothImage({
 }: SmoothImageProps) {
   const imgRef = useRef<HTMLImageElement>(null);
   const [loaded, setLoaded] = useState(false);
+  const [skeletonGone, setSkeletonGone] = useState(false);
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
@@ -59,10 +60,18 @@ export function SmoothImage({
     const el = imgRef.current;
     if (el && el.complete && el.naturalWidth > 0) {
       setLoaded(true);
+      setSkeletonGone(true);
     } else {
       setLoaded(false);
+      setSkeletonGone(false);
     }
   }, [src]);
+
+  useEffect(() => {
+    if (!loaded || skeletonGone) return;
+    const timer = window.setTimeout(() => setSkeletonGone(true), 340);
+    return () => window.clearTimeout(timer);
+  }, [loaded, skeletonGone]);
 
   if (failed) {
     return (
@@ -78,12 +87,21 @@ export function SmoothImage({
 
   return (
     <span className={`relative block overflow-hidden ${wrapperClassName}`}>
-      {showShimmer && !loaded && (
+      {/* Editorial Skeleton Handoff Layer: cross-dissolves cleanly once real image decodes */}
+      {showShimmer && !skeletonGone && (
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 motion-safe:animate-pulse bg-surface-elevated/80"
-        />
+          className={`skeleton-shimmer pointer-events-none absolute inset-0 z-10 overflow-hidden bg-surface-elevated transition-opacity duration-300 ease-out motion-reduce:transition-none ${
+            loaded ? 'opacity-0' : 'opacity-100'
+          }`}
+        >
+          <span className="absolute inset-x-3 bottom-3 flex flex-col gap-1.5 opacity-45">
+            <span className="h-1.5 w-2/5 rounded-full bg-line" />
+            <span className="h-1.5 w-1/4 rounded-full bg-line" />
+          </span>
+        </span>
       )}
+
       <img
         ref={imgRef}
         src={src}
@@ -98,8 +116,8 @@ export function SmoothImage({
           setFailed(true);
           onError?.(e);
         }}
-        className={`${className} transition-opacity duration-300 motion-reduce:transition-none ${
-          loaded ? 'opacity-100' : 'opacity-0'
+        className={`${className} transition-[opacity,transform] duration-300 ease-out motion-reduce:transform-none motion-reduce:transition-none ${
+          loaded ? 'scale-100 opacity-100' : 'scale-[1.018] opacity-0'
         }`}
         {...fetchPriorityAttr}
         {...rest}

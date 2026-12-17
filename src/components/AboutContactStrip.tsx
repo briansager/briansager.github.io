@@ -1,11 +1,9 @@
-import { useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { useMemo, useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
   ArrowUpRight,
   Award,
-  Check,
   ChevronDown,
-  Copy,
   FileText,
   Github,
   GraduationCap,
@@ -16,6 +14,11 @@ import {
 } from 'lucide-react';
 import { portfolioData, type Certification } from '../data/portfolio';
 import type { LightboxImage } from './ImageLightbox';
+import {
+  CopyEmailProgressButton,
+  SquashToggleSwitch,
+  VelocityTiltCard,
+} from './MotionPrimitives';
 import { SmoothImage } from './SmoothImage';
 
 interface AboutContactStripProps {
@@ -71,6 +74,7 @@ function CertDropdownCard({
   onToggle: (certId: string) => void;
   onOpenFullScreen: (cert: Certification) => void;
 }) {
+  const prefersReduced = useReducedMotion();
   const hasPreview = Boolean(cert.certificateSrc);
 
   return (
@@ -79,10 +83,11 @@ function CertDropdownCard({
         isExpanded ? 'border-signal/60' : 'border-line hover:border-signal/40'
       }`}
     >
-      <button
+      <motion.button
         type="button"
         onClick={() => hasPreview && onToggle(cert.id)}
         disabled={!hasPreview}
+        whileTap={hasPreview && !prefersReduced ? { scaleX: 1.01, scaleY: 0.975 } : undefined}
         aria-expanded={hasPreview ? isExpanded : undefined}
         className={`group flex w-full items-start gap-3 p-3.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-signal ${
           hasPreview ? 'cursor-pointer' : 'cursor-default'
@@ -112,7 +117,7 @@ function CertDropdownCard({
             )}
           </div>
         </div>
-      </button>
+      </motion.button>
 
       <AnimatePresence initial={false}>
         {isExpanded && cert.certificateSrc && (
@@ -162,14 +167,16 @@ function OtherCertRow({
   onToggle: (certId: string) => void;
   onOpenFullScreen: (cert: Certification) => void;
 }) {
+  const prefersReduced = useReducedMotion();
   const hasPreview = Boolean(cert.certificateSrc);
 
   return (
     <li className="border-b border-line">
-      <button
+      <motion.button
         type="button"
         onClick={() => hasPreview && onToggle(cert.id)}
         disabled={!hasPreview}
+        whileTap={hasPreview && !prefersReduced ? { scaleX: 1.006, scaleY: 0.985 } : undefined}
         aria-expanded={hasPreview ? isExpanded : undefined}
         className={`group flex w-full items-center gap-4 px-2 py-4 text-left transition-colors hover:bg-canvas/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-signal ${
           hasPreview ? 'cursor-pointer' : 'cursor-default'
@@ -189,9 +196,7 @@ function OtherCertRow({
 
         {hasPreview && (
           <div className="flex shrink-0 items-center gap-2 font-mono text-[11px] text-signal">
-            <span className="hidden sm:inline">
-              {isExpanded ? 'Hide' : 'Inspect'}
-            </span>
+            <span className="hidden sm:inline">{isExpanded ? 'Hide' : 'Inspect'}</span>
             <ChevronDown
               className={`h-4 w-4 transition-transform duration-200 ${
                 isExpanded ? 'rotate-180' : ''
@@ -199,7 +204,7 @@ function OtherCertRow({
             />
           </div>
         )}
-      </button>
+      </motion.button>
 
       <AnimatePresence initial={false}>
         {isExpanded && cert.certificateSrc && (
@@ -240,34 +245,67 @@ function OtherCertRow({
 
 export function AboutContactStrip({ onOpenLightbox }: AboutContactStripProps) {
   const { profile, education, certifications, keyCertificationIds } = portfolioData;
-  const [copied, setCopied] = useState(false);
+  const prefersReduced = useReducedMotion();
+
   const [expandedCertId, setExpandedCertId] = useState<string | null>(null);
   const [showOtherCerts, setShowOtherCerts] = useState(false);
   const [showRecognitions, setShowRecognitions] = useState(false);
+  const [otherCertCategory, setOtherCertCategory] = useState<string>('All');
 
-  const featuredCertSet = new Set(keyCertificationIds);
+  const featuredCertSet = useMemo(() => new Set(keyCertificationIds), [keyCertificationIds]);
 
-  const featuredCertifications = keyCertificationIds
-    .map((id) => certifications.find((c) => c.id === id))
-    .filter((c): c is Certification => Boolean(c));
+  const featuredCertifications = useMemo(
+    () =>
+      keyCertificationIds
+        .map((id) => certifications.find((c) => c.id === id))
+        .filter((c): c is Certification => Boolean(c)),
+    [certifications, keyCertificationIds],
+  );
 
-  const otherCertifications = certifications.filter((c) => !featuredCertSet.has(c.id));
+  const otherCertifications = useMemo(
+    () => certifications.filter((c) => !featuredCertSet.has(c.id)),
+    [certifications, featuredCertSet],
+  );
 
-  const allOrderedCertifications = [...featuredCertifications, ...otherCertifications];
+  const otherCategories = useMemo(() => {
+    const cats = Array.from(new Set(otherCertifications.map((c) => c.category)));
+    return ['All', ...cats];
+  }, [otherCertifications]);
 
-  const certImages: LightboxImage[] = allOrderedCertifications
-    .filter((c) => Boolean(c.certificateSrc))
-    .map((c) => ({
-      src: c.certificateSrc as string,
-      alt: `${c.title} certificate`,
-      caption: `${c.title} · ${c.issuer}`,
-    }));
+  const filteredOtherCerts = useMemo(
+    () =>
+      otherCertCategory === 'All'
+        ? otherCertifications
+        : otherCertifications.filter((c) => c.category === otherCertCategory),
+    [otherCertifications, otherCertCategory],
+  );
 
-  const recognitionImages: LightboxImage[] = education.recognitions.map((rec) => ({
-    src: rec.imageSrc,
-    alt: rec.alt,
-    caption: `${rec.title} · ${profile.institution}`,
-  }));
+  const allOrderedCertifications = useMemo(
+    () => [...featuredCertifications, ...otherCertifications],
+    [featuredCertifications, otherCertifications],
+  );
+
+  const certImages: LightboxImage[] = useMemo(
+    () =>
+      allOrderedCertifications
+        .filter((c) => Boolean(c.certificateSrc))
+        .map((c) => ({
+          src: c.certificateSrc as string,
+          alt: `${c.title} certificate`,
+          caption: `${c.title} · ${c.issuer}`,
+        })),
+    [allOrderedCertifications],
+  );
+
+  const recognitionImages: LightboxImage[] = useMemo(
+    () =>
+      education.recognitions.map((rec) => ({
+        src: rec.imageSrc,
+        alt: rec.alt,
+        caption: `${rec.title} · ${profile.institution}`,
+      })),
+    [education.recognitions, profile.institution],
+  );
 
   const handleOpenCertLightbox = (cert: Certification) => {
     if (!cert.certificateSrc) return;
@@ -281,21 +319,11 @@ export function AboutContactStrip({ onOpenLightbox }: AboutContactStripProps) {
     setExpandedCertId((prev) => (prev === certId ? null : certId));
   };
 
-  const handleCopyEmail = async () => {
-    try {
-      await navigator.clipboard.writeText(profile.links.email);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2000);
-    } catch {
-      // clipboard unavailable
-    }
-  };
-
   return (
     <footer
       id="about-contact"
       aria-label="About, verified credentials, and direct contact"
-      className="border-t border-line bg-surface"
+      className="scroll-mt-20 border-t border-line bg-surface"
     >
       <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-14 lg:px-8">
         <div className="grid items-start gap-10 lg:grid-cols-12 lg:gap-12">
@@ -322,11 +350,12 @@ export function AboutContactStrip({ onOpenLightbox }: AboutContactStripProps) {
                 <p className="pt-1.5 text-sm text-muted">{profile.availabilityDetail}</p>
               </div>
 
-              {/* Collapsible Academic Recognitions Dropdown (Top Student + 3 Dean's Lister Certificates) */}
+              {/* Collapsible Academic Recognitions with Squash Toggle Switch */}
               <div className="mt-5 overflow-hidden rounded-md border border-line bg-canvas transition-colors hover:border-signal/40">
-                <button
+                <motion.button
                   type="button"
                   onClick={() => setShowRecognitions((prev) => !prev)}
+                  whileTap={prefersReduced ? undefined : { scaleX: 1.008, scaleY: 0.985 }}
                   aria-expanded={showRecognitions}
                   className="group flex w-full cursor-pointer items-center justify-between gap-3 px-3.5 py-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-signal"
                 >
@@ -343,17 +372,8 @@ export function AboutContactStrip({ onOpenLightbox }: AboutContactStripProps) {
                       </p>
                     </div>
                   </div>
-                  <div className="flex shrink-0 items-center gap-1.5 font-mono text-[11px] text-signal">
-                    <span className="hidden sm:inline">
-                      {showRecognitions ? 'Hide' : 'Inspect'}
-                    </span>
-                    <ChevronDown
-                      className={`h-4 w-4 transition-transform duration-200 ${
-                        showRecognitions ? 'rotate-180' : ''
-                      }`}
-                    />
-                  </div>
-                </button>
+                  <SquashToggleSwitch checked={showRecognitions} size="xs" />
+                </motion.button>
 
                 <AnimatePresence initial={false}>
                   {showRecognitions && (
@@ -366,31 +386,32 @@ export function AboutContactStrip({ onOpenLightbox }: AboutContactStripProps) {
                     >
                       <div className="grid grid-cols-2 gap-2.5 p-3">
                         {education.recognitions.map((rec, idx) => (
-                          <button
-                            key={rec.title}
-                            type="button"
-                            onClick={() => onOpenLightbox(recognitionImages, idx)}
-                            className="group/rec flex flex-col overflow-hidden rounded border border-line bg-canvas text-left transition-colors hover:border-signal/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal"
-                            aria-label={`Inspect ${rec.title} certificate`}
-                          >
-                            <div className="relative aspect-[16/11] w-full overflow-hidden bg-white">
-                              <SmoothImage
-                                src={rec.imageSrc}
-                                alt={rec.alt}
-                                loading="lazy"
-                                decoding="async"
-                                wrapperClassName="h-full w-full"
-                                className="h-full w-full object-cover transition-transform duration-200 group-hover/rec:scale-[1.03]"
-                              />
-                              <span className="pointer-events-none absolute bottom-1.5 right-1.5 inline-flex items-center gap-1 rounded bg-ink/80 px-1.5 py-0.5 font-mono text-[9px] font-medium text-surface">
-                                <Maximize2 className="h-2.5 w-2.5" />
-                                View
+                          <VelocityTiltCard key={rec.title} maxTilt={2.6}>
+                            <button
+                              type="button"
+                              onClick={() => onOpenLightbox(recognitionImages, idx)}
+                              className="group/rec flex h-full w-full flex-col overflow-hidden rounded border border-line bg-canvas text-left transition-colors hover:border-signal/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal"
+                              aria-label={`Inspect ${rec.title} certificate`}
+                            >
+                              <div className="relative aspect-[16/11] w-full overflow-hidden bg-white">
+                                <SmoothImage
+                                  src={rec.imageSrc}
+                                  alt={rec.alt}
+                                  loading="lazy"
+                                  decoding="async"
+                                  wrapperClassName="h-full w-full"
+                                  className="h-full w-full object-cover transition-transform duration-200 group-hover/rec:scale-[1.03]"
+                                />
+                                <span className="pointer-events-none absolute bottom-1.5 right-1.5 inline-flex items-center gap-1 rounded bg-ink/80 px-1.5 py-0.5 font-mono text-[9px] font-medium text-surface">
+                                  <Maximize2 className="h-2.5 w-2.5" />
+                                  View
+                                </span>
+                              </div>
+                              <span className="px-2 py-1.5 font-mono text-[10px] leading-snug text-ink group-hover/rec:text-signal">
+                                {rec.title}
                               </span>
-                            </div>
-                            <span className="px-2 py-1.5 font-mono text-[10px] leading-snug text-ink group-hover/rec:text-signal">
-                              {rec.title}
-                            </span>
-                          </button>
+                            </button>
+                          </VelocityTiltCard>
                         ))}
                       </div>
                     </motion.div>
@@ -399,34 +420,19 @@ export function AboutContactStrip({ onOpenLightbox }: AboutContactStripProps) {
               </div>
             </div>
 
-            {/* Compact Contact Links (Email, LinkedIn, GitHub, Resume PDF, Creative Archive) */}
+            {/* Compact Contact Links with Button-to-Progress Copy Email */}
             <div className="mt-6 space-y-3 border-t border-line pt-5">
               <div className="flex flex-wrap items-center gap-2.5">
-                <a
+                <motion.a
                   href={`mailto:${profile.links.email}`}
+                  whileTap={prefersReduced ? undefined : { scaleX: 1.03, scaleY: 0.95 }}
                   className="inline-flex min-h-[42px] shrink-0 items-center gap-2 whitespace-nowrap rounded-md bg-ink px-4 py-2 text-xs font-semibold text-surface transition-colors hover:bg-signal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2"
                 >
                   <Mail className="h-3.5 w-3.5" />
                   Email Me
-                </a>
+                </motion.a>
 
-                <button
-                  type="button"
-                  onClick={handleCopyEmail}
-                  className="inline-flex min-h-[42px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md border border-line bg-canvas px-3.5 py-2 font-mono text-xs text-ink transition-colors hover:border-ink"
-                >
-                  {copied ? (
-                    <>
-                      <Check className="h-3.5 w-3.5 text-signal" />
-                      Copied
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="h-3.5 w-3.5 text-muted" />
-                      {profile.links.email}
-                    </>
-                  )}
-                </button>
+                <CopyEmailProgressButton email={profile.links.email} variant="bordered" />
               </div>
 
               <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-1 text-sm font-medium">
@@ -509,12 +515,13 @@ export function AboutContactStrip({ onOpenLightbox }: AboutContactStripProps) {
           </div>
         </div>
 
-        {/* Full-Width Collapsible Other Certifications Section (Branches cleanly below Education, Contact & Verified Certifications) */}
+        {/* Full-Width Collapsible Other Certifications Section with Squash Toggle & Tab Pill Glide Filter */}
         {otherCertifications.length > 0 && (
           <div className="mt-10 overflow-hidden rounded-lg border border-line bg-canvas transition-colors hover:border-signal/40">
-            <button
+            <motion.button
               type="button"
               onClick={() => setShowOtherCerts((prev) => !prev)}
+              whileTap={prefersReduced ? undefined : { scaleX: 1.005, scaleY: 0.99 }}
               aria-expanded={showOtherCerts}
               className="group flex w-full cursor-pointer items-center justify-between gap-4 px-5 py-4 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-signal"
             >
@@ -531,15 +538,12 @@ export function AboutContactStrip({ onOpenLightbox }: AboutContactStripProps) {
                   </p>
                 </div>
               </div>
-              <div className="flex shrink-0 items-center gap-2 font-mono text-xs font-medium text-signal">
-                <span>{showOtherCerts ? 'Collapse' : 'Show all'}</span>
-                <ChevronDown
-                  className={`h-4 w-4 transition-transform duration-200 ${
-                    showOtherCerts ? 'rotate-180' : ''
-                  }`}
-                />
-              </div>
-            </button>
+              <SquashToggleSwitch
+                checked={showOtherCerts}
+                size="sm"
+                label={showOtherCerts ? 'Shown' : 'Show all'}
+              />
+            </motion.button>
 
             <AnimatePresence initial={false}>
               {showOtherCerts && (
@@ -550,9 +554,52 @@ export function AboutContactStrip({ onOpenLightbox }: AboutContactStripProps) {
                   transition={{ duration: 0.25, ease: 'easeOut' }}
                   className="overflow-hidden border-t border-line bg-surface"
                 >
+                  {/* Tap Pill Glide Category Filter Bar */}
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-canvas/50 px-4 py-3 sm:px-6">
+                    <div
+                      role="tablist"
+                      aria-label="Filter other certifications by category"
+                      className="flex flex-wrap items-center gap-1"
+                    >
+                      {otherCategories.map((category) => {
+                        const isActive = otherCertCategory === category;
+                        return (
+                          <button
+                            key={category}
+                            type="button"
+                            role="tab"
+                            aria-selected={isActive}
+                            onClick={() => setOtherCertCategory(category)}
+                            className={`relative cursor-pointer rounded-md px-3 py-1.5 font-mono text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal ${
+                              isActive ? 'text-surface' : 'text-muted hover:text-ink'
+                            }`}
+                          >
+                            {isActive && (
+                              <motion.span
+                                layoutId="other-certs-filter-pill"
+                                aria-hidden="true"
+                                transition={
+                                  prefersReduced
+                                    ? { duration: 0.08 }
+                                    : { type: 'spring', stiffness: 460, damping: 34, mass: 0.8 }
+                                }
+                                className="absolute inset-0 rounded-md bg-signal"
+                              />
+                            )}
+                            <span className="relative z-10">{category}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    <span className="font-mono text-[11px] text-muted">
+                      Showing {filteredOtherCerts.length} of {otherCertifications.length}
+                    </span>
+                  </div>
+
                   <div className="px-4 py-2 sm:px-6 sm:py-3">
                     <ul className="grid grid-cols-1 gap-x-10 lg:grid-cols-2">
-                      {otherCertifications.map((cert) => (
+                      {filteredOtherCerts.map((cert) => (
                         <OtherCertRow
                           key={cert.id}
                           cert={cert}
