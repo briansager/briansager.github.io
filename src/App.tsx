@@ -5,6 +5,8 @@ import { CaseStudySection } from './components/CaseStudySection';
 import { Hero } from './components/Hero';
 import { ImageLightbox, type LightboxImage } from './components/ImageLightbox';
 import { Navbar } from './components/Navbar';
+import { PortfolioChatbot } from './components/PortfolioChatbot';
+import type { Project } from './data/portfolio';
 
 interface LightboxState {
   images: LightboxImage[];
@@ -16,6 +18,19 @@ export function App() {
 
   const handleOpenLightbox = useCallback((images: LightboxImage[], startIndex: number) => {
     setLightbox({ images, index: startIndex });
+  }, []);
+
+  const handleOpenProjectFromBot = useCallback((project: Project) => {
+    const targetId =
+      project.id === 'inkblade'
+        ? 'also-built'
+        : document.getElementById(`case-${project.id}`)
+          ? `case-${project.id}`
+          : 'work';
+    const el = document.getElementById(targetId);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
   }, []);
 
   useEffect(() => {
@@ -41,6 +56,11 @@ export function App() {
         </main>
 
         <AboutContactStrip onOpenLightbox={handleOpenLightbox} />
+
+        <PortfolioChatbot
+          onOpenProject={handleOpenProjectFromBot}
+          hidden={Boolean(lightbox)}
+        />
 
         <ImageLightbox
           images={lightbox?.images ?? []}

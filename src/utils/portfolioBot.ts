@@ -364,12 +364,12 @@ function formatCertLine(c: Certification): string {
 }
 
 export const STARTER_QUESTIONS: string[] = [
+  'Current roles & experience?',
   'Show me his GitHub',
   'What is VERDE’s accuracy?',
-  'What is his GPA?',
-  'Show live demos',
   'List his certifications',
-  'Internship status?',
+  'What is his GPA?',
+  'Personal portfolio archive?',
 ];
 
 export function answerPortfolioQuestion(rawQuestion: string): BotReply {
@@ -406,8 +406,43 @@ export function answerPortfolioQuestion(rawQuestion: string): BotReply {
     /\b(who are you|what are you|your name|x-?sager)\b/.test(q)
   ) {
     return {
-      text: "Hey! I'm X-Sager, Brian James S. Sager's portfolio assistant. Ask me specific questions like his GitHub repos, live demos, VERDE's accuracy, SynAck's protocols, GPA, scholarship, certifications, or resume, and I'll give you direct answers straight from his portfolio.",
+      text: "Hello! I'm X-Sager, Brian James S. Sager's portfolio assistant. Ask me about his current roles at FlyRank AI and Oikos Technologies, his projects (SynAck, Index 0, VERDE), GitHub repos, GPA, certifications, or resume.",
       suggestions: STARTER_QUESTIONS.slice(0, 4),
+    };
+  }
+
+  // 2b. CURRENT EXPERIENCE / ROLES (FlyRank AI + Oikos Technologies)
+  if (
+    /\b(flyrank|oikos|experience|current role|current roles|work experience|job|jobs|associate|working at|where does he work)\b/.test(
+      q,
+    )
+  ) {
+    return {
+      text: `${profile.name} currently holds two active remote technical roles alongside his Computer Engineering degree:`,
+      bullets: profile.experiences.flatMap((exp) => [
+        `${exp.role} at ${exp.company} (${exp.status} · ${exp.mode}): ${exp.summary}`,
+      ]),
+      actions: [
+        { type: 'scroll', label: 'View Experience', targetId: 'top' },
+        { type: 'link', label: 'LinkedIn', href: profile.links.linkedin },
+        { type: 'link', label: 'Resume (PDF)', href: profile.links.resume },
+      ],
+      suggestions: ['Show me his GitHub', 'What is VERDE’s accuracy?', 'List his certifications'],
+    };
+  }
+
+  // 2c. PERSONAL / CREATIVE PORTFOLIO ARCHIVE
+  if (/\b(personal portfolio|creative archive|creative portfolio|old portfolio|archive)\b/.test(q)) {
+    return {
+      text: `Brian's preserved Personal & Creative Portfolio archive is hosted at ${profile.links.personalPortfolioUrl}.`,
+      bullets: [
+        'Features his interactive dark-mode archive, project orbit, and creative web experiments.',
+      ],
+      actions: [
+        { type: 'link', label: 'Open Personal Portfolio', href: profile.links.personalPortfolioUrl },
+        { type: 'scroll', label: 'View Archive Link', targetId: 'about-contact' },
+      ],
+      suggestions: ['Current roles & experience?', 'Show me his GitHub', 'List his certifications'],
     };
   }
 
@@ -515,7 +550,7 @@ export function answerPortfolioQuestion(rawQuestion: string): BotReply {
       text: `Brian's verified badges are hosted on Credly, alongside ${certifications.length} credentials documented in this portfolio.`,
       actions: [
         { type: 'link', label: 'Open Credly Profile', href: profile.links.credly },
-        { type: 'scroll', label: 'View Certificates', targetId: 'credentials' },
+        { type: 'scroll', label: 'View Certificates', targetId: 'about-contact' },
       ],
       suggestions: ['List his certifications', 'Cisco certifications?', 'Oracle & AI certifications?'],
     };
@@ -527,7 +562,7 @@ export function answerPortfolioQuestion(rawQuestion: string): BotReply {
       text: `Here is Brian's official FEU Institute of Technology Paraverse Briefcase profile.`,
       actions: [
         { type: 'link', label: 'Open FEU Briefcase', href: profile.links.briefcase },
-        { type: 'scroll', label: 'Academic Credentials', targetId: 'credentials' },
+        { type: 'scroll', label: 'Education & Honors', targetId: 'about-contact' },
       ],
       suggestions: ['What is his GPA?', 'Show his LinkedIn', 'Show me his GitHub'],
     };
@@ -536,22 +571,22 @@ export function answerPortfolioQuestion(rawQuestion: string): BotReply {
   // 4h. Location
   if (/\b(location|where.*based|which country|what country|based in|philippines)\b/.test(q)) {
     return {
-      text: `Brian is based in the ${profile.location} and studies at ${profile.institution}.`,
+      text: `Brian is based in the ${profile.location} (remote-ready) and studies at ${profile.institution}.`,
       actions: [
         { type: 'copy-email', label: 'Copy Email' },
         { type: 'link', label: 'LinkedIn', href: profile.links.linkedin },
       ],
-      suggestions: ['Internship status?', 'When does he graduate?', 'Show me his GitHub'],
+      suggestions: ['Current roles & experience?', 'When does he graduate?', 'Show me his GitHub'],
     };
   }
 
   // 4i. Internship / Availability / Hiring / General Contact
   if (/\b(intern|internship|ojt|available|availability|hire|hiring|contact|reach\s+out|collaborat|work with)\b/.test(q)) {
     return {
-      text: `Yes, ${profile.name} is actively ${profile.availabilityBadge.toLowerCase()}. ${profile.availabilityDetail}`,
+      text: `${profile.name} is currently a Backend AI Engineer Intern at FlyRank AI and a Junior IT Associate at Oikos Technologies, and is open to junior backend, software, and QA engineering opportunities.`,
       bullets: [
         `Email: ${profile.links.email}`,
-        `Location: ${profile.location} · Expected Graduation: ${profile.expectedGraduation}`,
+        `Location: ${profile.location} (Remote-ready) · Expected Graduation: ${profile.expectedGraduation}`,
         `Focus areas: ${profile.focusAreas.join(', ')}`,
       ],
       actions: [
@@ -559,7 +594,7 @@ export function answerPortfolioQuestion(rawQuestion: string): BotReply {
         { type: 'link', label: 'Resume (PDF)', href: profile.links.resume },
         { type: 'link', label: 'LinkedIn', href: profile.links.linkedin },
       ],
-      suggestions: ['Show me his GitHub', 'What is his GPA?', 'What are his core skills?'],
+      suggestions: ['Current roles & experience?', 'Show me his GitHub', 'What is his GPA?'],
     };
   }
 
@@ -609,7 +644,7 @@ export function answerPortfolioQuestion(rawQuestion: string): BotReply {
 
   // 6. CERTIFICATIONS (filtered by issuer/topic or full count/breakdown)
   if (
-    /\b(cert|certs|certificate|certificates|certification|certifications|credential|credentials|badge|badges|ccna|ccst|aws|oracle|hugging\s?face|edge impulse|netops|appkademiya|ibm|cybersecurity|mathworks|matlab|certiport|pearson|testmu|forage|tata|geldium|qa|quality assurance|software testing|data analytics|genai)\b/.test(
+    /\b(cert|certs|certificate|certificates|certification|certifications|credential|credentials|badge|badges|docker|ccna|ccst|aws|oracle|hugging\s?face|edge impulse|netops|appkademiya|ibm|cybersecurity|mathworks|matlab|certiport|pearson|testmu|forage|tata|geldium|qa|quality assurance|software testing|data analytics|genai)\b/.test(
       q,
     )
   ) {
@@ -669,7 +704,7 @@ export function answerPortfolioQuestion(rawQuestion: string): BotReply {
         bullets: specificMatches.map(formatCertLine),
         actions: [
           ...verifyActions,
-          { type: 'scroll', label: 'Inspect Certificates', targetId: 'credentials' },
+          { type: 'scroll', label: 'Inspect Certificates', targetId: 'about-contact' },
           { type: 'link', label: 'Credly Profile', href: profile.links.credly },
         ],
         suggestions: [`Show all ${certifications.length} certifications`, 'Networking projects?', 'Technical skills'],
@@ -685,10 +720,10 @@ export function answerPortfolioQuestion(rawQuestion: string): BotReply {
       text: `Brian holds ${certifications.length} verified certifications and courses across 4 domains:`,
       bullets: byCat,
       actions: [
-        { type: 'scroll', label: `View All ${certifications.length} Certificates`, targetId: 'credentials' },
+        { type: 'scroll', label: `View All ${certifications.length} Certificates`, targetId: 'about-contact' },
         { type: 'link', label: 'Credly Profile', href: profile.links.credly },
       ],
-      suggestions: ['Cisco certifications?', 'Oracle & AI certifications?', 'What is his GPA?'],
+      suggestions: ['Cisco certifications?', 'Docker & AI certifications?', 'What is his GPA?'],
     };
   }
 
@@ -770,7 +805,7 @@ export function answerPortfolioQuestion(rawQuestion: string): BotReply {
       text: `Brian's portfolio features ${filtered.length} engineering project${filtered.length === 1 ? '' : 's'} (${projects.length} total across hardware, Edge AI, networking, and web):`,
       bullets: filtered.map((p) => `${p.code} · ${shortTitle(p)} (${p.category})`),
       actions: [
-        { type: 'scroll', label: 'Browse All Projects', targetId: 'projects' },
+        { type: 'scroll', label: 'Browse Selected Work', targetId: 'work' },
         { type: 'open-project', label: 'Inspect VERDE', project: projects[0] },
         { type: 'open-project', label: 'Inspect SynAck', project: projects[6] },
       ],
@@ -821,7 +856,7 @@ export function answerPortfolioQuestion(rawQuestion: string): BotReply {
           : []),
       ],
       actions: [
-        { type: 'scroll', label: 'Open Skills Matrix', targetId: 'skills' },
+        { type: 'scroll', label: 'View Selected Work', targetId: 'work' },
         ...(matchingProjects[0]
           ? [{ type: 'open-project' as const, label: `Inspect ${matchingProjects[0].code}`, project: matchingProjects[0] }]
           : []),
@@ -834,17 +869,17 @@ export function answerPortfolioQuestion(rawQuestion: string): BotReply {
     return {
       text: `That specific skill isn't explicitly listed in Brian's portfolio. Here are his 6 documented technical domains:`,
       bullets: skills.map((g) => `${g.title}: ${g.items.join(', ')}`),
-      actions: [{ type: 'scroll', label: 'Open Skills Matrix', targetId: 'skills' }],
-      suggestions: ['Show all projects', 'List his certifications', 'Internship status?'],
+      actions: [{ type: 'scroll', label: 'View Selected Work', targetId: 'work' }],
+      suggestions: ['Show all projects', 'List his certifications', 'Current roles & experience?'],
     };
   }
 
   // 11. GENERAL SKILLS / TECH STACK OVERVIEW
   if (/\b(skill|skills|stack|tech|technologies|languages|tools|framework|frameworks|hardware|embedded|ai|vision|cloud)\b/.test(q)) {
     return {
-      text: `Brian's portfolio spans ${skills.length} technical domains from hardware circuits to full-stack web apps:`,
+      text: `Brian's portfolio spans ${skills.length} technical domains from embedded hardware to full-stack backend systems:`,
       bullets: skills.map((g) => `${g.title}: ${g.items.join(', ')}`),
-      actions: [{ type: 'scroll', label: 'Explore Skills Motherboard', targetId: 'skills' }],
+      actions: [{ type: 'scroll', label: 'View Selected Work', targetId: 'work' }],
       suggestions: ['What is VERDE’s accuracy?', 'Show me his GitHub', 'List his certifications'],
     };
   }
