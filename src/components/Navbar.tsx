@@ -13,6 +13,7 @@ import {
   X,
 } from 'lucide-react';
 import { portfolioData } from '../data/portfolio';
+import { LinkPreview } from './LinkPreview';
 
 const NAV_LINKS = [
   { id: 'top', label: 'Overview', href: '#top' },
@@ -68,6 +69,8 @@ export function Navbar() {
     if (!menuOpen) return;
 
     const handlePointerDown = (e: MouseEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (target?.closest('[data-link-preview-portal="true"]')) return;
       if (menuContainerRef.current && !menuContainerRef.current.contains(e.target as Node)) {
         setMenuOpen(false);
       }
@@ -219,74 +222,84 @@ export function Navbar() {
                     Profiles &amp; Documents
                   </p>
 
-                  <a
-                    role="menuitem"
-                    href={profile.links.linkedin}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={() => setMenuOpen(false)}
-                    className="flex items-center justify-between rounded-md px-2.5 py-2 text-xs font-medium text-ink transition-colors hover:bg-canvas hover:text-signal"
-                  >
-                    <span className="inline-flex items-center gap-2">
-                      <Linkedin className="h-3.5 w-3.5 text-signal" />
-                      LinkedIn Profile
-                    </span>
-                    <ArrowUpRight className="h-3.5 w-3.5 text-muted" />
-                  </a>
+                  <LinkPreview href={profile.links.linkedin}>
+                    <a
+                      role="menuitem"
+                      href={profile.links.linkedin}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => setMenuOpen(false)}
+                      className="flex items-center justify-between rounded-md px-2.5 py-2 text-xs font-medium text-ink transition-colors hover:bg-canvas hover:text-signal"
+                    >
+                      <span className="inline-flex items-center gap-2">
+                        <Linkedin className="h-3.5 w-3.5 text-signal" />
+                        LinkedIn Profile
+                      </span>
+                      <ArrowUpRight className="h-3.5 w-3.5 text-muted" />
+                    </a>
+                  </LinkPreview>
 
-                  <a
-                    role="menuitem"
-                    href={profile.links.github}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={() => setMenuOpen(false)}
-                    className="flex items-center justify-between rounded-md px-2.5 py-2 text-xs font-medium text-ink transition-colors hover:bg-canvas hover:text-signal"
-                  >
-                    <span className="inline-flex items-center gap-2">
-                      <Github className="h-3.5 w-3.5 text-muted" />
-                      GitHub Repositories
-                    </span>
-                    <ArrowUpRight className="h-3.5 w-3.5 text-muted" />
-                  </a>
+                  <LinkPreview href={profile.links.github}>
+                    <a
+                      role="menuitem"
+                      href={profile.links.github}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => setMenuOpen(false)}
+                      className="flex items-center justify-between rounded-md px-2.5 py-2 text-xs font-medium text-ink transition-colors hover:bg-canvas hover:text-signal"
+                    >
+                      <span className="inline-flex items-center gap-2">
+                        <Github className="h-3.5 w-3.5 text-muted" />
+                        GitHub Repositories
+                      </span>
+                      <ArrowUpRight className="h-3.5 w-3.5 text-muted" />
+                    </a>
+                  </LinkPreview>
 
-                  <a
-                    role="menuitem"
-                    href={profile.links.resume}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={() => setMenuOpen(false)}
-                    className="flex items-center justify-between rounded-md px-2.5 py-2 text-xs font-medium text-ink transition-colors hover:bg-canvas hover:text-signal"
-                  >
-                    <span className="inline-flex items-center gap-2">
-                      <FileText className="h-3.5 w-3.5 text-muted" />
-                      Resume (PDF)
-                    </span>
-                    <ArrowUpRight className="h-3.5 w-3.5 text-muted" />
-                  </a>
+                  <LinkPreview href={profile.links.resume}>
+                    <a
+                      role="menuitem"
+                      href={profile.links.resume}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => setMenuOpen(false)}
+                      className="flex items-center justify-between rounded-md px-2.5 py-2 text-xs font-medium text-ink transition-colors hover:bg-canvas hover:text-signal"
+                    >
+                      <span className="inline-flex items-center gap-2">
+                        <FileText className="h-3.5 w-3.5 text-muted" />
+                        Resume (PDF)
+                      </span>
+                      <ArrowUpRight className="h-3.5 w-3.5 text-muted" />
+                    </a>
+                  </LinkPreview>
 
-                  <a
-                    role="menuitem"
-                    href={profile.links.credly}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={() => setMenuOpen(false)}
-                    className="flex items-center justify-between rounded-md px-2.5 py-2 text-xs font-medium text-ink transition-colors hover:bg-canvas hover:text-signal"
-                  >
-                    <span>Credly Badges</span>
-                    <ArrowUpRight className="h-3.5 w-3.5 text-muted" />
-                  </a>
+                  <LinkPreview href={profile.links.credly}>
+                    <a
+                      role="menuitem"
+                      href={profile.links.credly}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => setMenuOpen(false)}
+                      className="flex items-center justify-between rounded-md px-2.5 py-2 text-xs font-medium text-ink transition-colors hover:bg-canvas hover:text-signal"
+                    >
+                      <span>Credly Badges</span>
+                      <ArrowUpRight className="h-3.5 w-3.5 text-muted" />
+                    </a>
+                  </LinkPreview>
 
-                  <a
-                    role="menuitem"
-                    href={profile.links.personalPortfolioUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={() => setMenuOpen(false)}
-                    className="flex items-center justify-between rounded-md px-2.5 py-2 text-xs font-medium text-muted transition-colors hover:bg-canvas hover:text-signal"
-                  >
-                    <span>Creative Archive</span>
-                    <ArrowUpRight className="h-3.5 w-3.5 text-muted" />
-                  </a>
+                  <LinkPreview href={profile.links.personalPortfolioUrl}>
+                    <a
+                      role="menuitem"
+                      href={profile.links.personalPortfolioUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => setMenuOpen(false)}
+                      className="flex items-center justify-between rounded-md bg-[#C89216]/[0.08] px-2.5 py-2 text-xs font-semibold text-[#925E06] transition-colors hover:bg-[#C89216]/15 hover:text-signal"
+                    >
+                      <span>Personal Portfolio</span>
+                      <ArrowUpRight className="h-3.5 w-3.5" />
+                    </a>
+                  </LinkPreview>
 
                   <div className="my-1 border-t border-line" />
 

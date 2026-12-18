@@ -9,6 +9,7 @@ import {
   Mail,
 } from 'lucide-react';
 import { portfolioData, type ExperienceItem } from '../data/portfolio';
+import { LinkPreview } from './LinkPreview';
 import {
   CopyEmailProgressButton,
   SquashToggleSwitch,
@@ -303,37 +304,55 @@ export function Hero() {
                 Email Me
               </motion.a>
 
-              <motion.a
-                href={profile.links.linkedin}
-                target="_blank"
-                rel="noopener noreferrer"
-                whileTap={prefersReduced ? undefined : { scaleX: 1.02, scaleY: 0.96 }}
-                className="inline-flex min-h-[44px] shrink-0 items-center gap-2 whitespace-nowrap rounded-md border border-signal/35 bg-signal/[0.04] px-4 py-2.5 text-sm font-semibold text-ink transition-colors hover:border-[#C89216] hover:bg-[#C89216]/[0.06] hover:text-signal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2"
-              >
-                <Linkedin className="h-4 w-4 text-signal" />
-                LinkedIn
-                <ArrowUpRight className="h-3.5 w-3.5" />
-              </motion.a>
+              <LinkPreview href={profile.links.linkedin}>
+                <motion.a
+                  href={profile.links.linkedin}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  whileTap={prefersReduced ? undefined : { scaleX: 1.02, scaleY: 0.96 }}
+                  className="inline-flex min-h-[44px] shrink-0 items-center gap-2 whitespace-nowrap rounded-md border border-signal/35 bg-signal/[0.04] px-4 py-2.5 text-sm font-semibold text-ink transition-colors hover:border-[#C89216] hover:bg-[#C89216]/[0.06] hover:text-signal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2"
+                >
+                  <Linkedin className="h-4 w-4 text-signal" />
+                  LinkedIn
+                  <ArrowUpRight className="h-3.5 w-3.5" />
+                </motion.a>
+              </LinkPreview>
 
-              <a
-                href={profile.links.github}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 whitespace-nowrap px-2.5 py-2 text-sm font-medium text-muted underline-offset-4 transition-colors hover:text-ink hover:underline"
-              >
-                <Github className="h-4 w-4" />
-                GitHub
-              </a>
+              <LinkPreview href={profile.links.github}>
+                <a
+                  href={profile.links.github}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 whitespace-nowrap px-2.5 py-2 text-sm font-medium text-muted underline-offset-4 transition-colors hover:text-ink hover:underline"
+                >
+                  <Github className="h-4 w-4" />
+                  GitHub
+                </a>
+              </LinkPreview>
 
-              <a
-                href={profile.links.resume}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 whitespace-nowrap px-2.5 py-2 text-sm font-medium text-muted underline-offset-4 transition-colors hover:text-ink hover:underline"
-              >
-                <FileText className="h-4 w-4" />
-                Resume (PDF)
-              </a>
+              <LinkPreview href={profile.links.resume}>
+                <a
+                  href={profile.links.resume}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 whitespace-nowrap px-2.5 py-2 text-sm font-medium text-muted underline-offset-4 transition-colors hover:text-ink hover:underline"
+                >
+                  <FileText className="h-4 w-4" />
+                  Resume (PDF)
+                </a>
+              </LinkPreview>
+
+              <LinkPreview href={profile.links.personalPortfolioUrl}>
+                <a
+                  href={profile.links.personalPortfolioUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-[40px] shrink-0 items-center gap-1 whitespace-nowrap rounded-md border border-[#C89216]/45 bg-[#C89216]/[0.08] px-3 py-1.5 font-mono text-xs font-semibold text-[#925E06] transition-colors hover:border-[#C89216] hover:bg-[#C89216]/15 hover:text-signal"
+                >
+                  Personal Portfolio
+                  <ArrowUpRight className="h-3.5 w-3.5" />
+                </a>
+              </LinkPreview>
 
               <CopyEmailProgressButton
                 email={profile.links.email}

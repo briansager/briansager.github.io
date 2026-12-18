@@ -3,6 +3,7 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowUpRight, ExternalLink, Github, Mail, Maximize2 } from 'lucide-react';
 import { portfolioData, type CaseStudyProject } from '../data/portfolio';
 import type { LightboxImage } from './ImageLightbox';
+import { LinkPreview } from './LinkPreview';
 import { VelocityTiltCard } from './MotionPrimitives';
 import { SmoothImage } from './SmoothImage';
 
@@ -149,27 +150,31 @@ function CaseStudyCard({
 
           <div className="flex flex-wrap items-center gap-4">
             {project.liveUrl && (
-              <a
-                href={project.liveUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={`inline-flex min-h-[36px] shrink-0 items-center gap-1.5 whitespace-nowrap font-mono text-xs font-semibold underline-offset-4 hover:underline ${theme.linkText}`}
-              >
-                Live Demo
-                <ExternalLink className="h-3.5 w-3.5" />
-              </a>
+              <LinkPreview href={project.liveUrl}>
+                <a
+                  href={project.liveUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`inline-flex min-h-[36px] shrink-0 items-center gap-1.5 whitespace-nowrap font-mono text-xs font-semibold underline-offset-4 hover:underline ${theme.linkText}`}
+                >
+                  Live Demo
+                  <ExternalLink className="h-3.5 w-3.5" />
+                </a>
+              </LinkPreview>
             )}
             {project.repoUrl && (
-              <a
-                href={project.repoUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-[36px] shrink-0 items-center gap-1.5 whitespace-nowrap font-mono text-xs font-semibold text-ink underline-offset-4 hover:underline"
-              >
-                <Github className="h-3.5 w-3.5" />
-                Source Repo
-                <ArrowUpRight className="h-3.5 w-3.5" />
-              </a>
+              <LinkPreview href={project.repoUrl}>
+                <a
+                  href={project.repoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-[36px] shrink-0 items-center gap-1.5 whitespace-nowrap font-mono text-xs font-semibold text-ink underline-offset-4 hover:underline"
+                >
+                  <Github className="h-3.5 w-3.5" />
+                  Source Repo
+                  <ArrowUpRight className="h-3.5 w-3.5" />
+                </a>
+              </LinkPreview>
             )}
             {!project.liveUrl && !project.repoUrl && (
               <a
@@ -443,26 +448,30 @@ export function CaseStudySection({ onOpenLightbox }: CaseStudySectionProps) {
 
             {alsoBuilt[0] && (
               <div className="flex shrink-0 items-center gap-4">
-                <a
-                  href={alsoBuilt[0].repoUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap font-mono text-xs font-semibold text-ink underline-offset-4 hover:text-signal hover:underline"
-                >
-                  <Github className="h-3.5 w-3.5" />
-                  Repo
-                  <ArrowUpRight className="h-3.5 w-3.5" />
-                </a>
-                {alsoBuilt[0].liveUrl && (
+                <LinkPreview href={alsoBuilt[0].repoUrl}>
                   <a
-                    href={alsoBuilt[0].liveUrl}
+                    href={alsoBuilt[0].repoUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap font-mono text-xs font-semibold text-signal underline-offset-4 hover:underline"
+                    className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap font-mono text-xs font-semibold text-ink underline-offset-4 hover:text-signal hover:underline"
                   >
-                    Live
-                    <ExternalLink className="h-3.5 w-3.5" />
+                    <Github className="h-3.5 w-3.5" />
+                    Repo
+                    <ArrowUpRight className="h-3.5 w-3.5" />
                   </a>
+                </LinkPreview>
+                {alsoBuilt[0].liveUrl && (
+                  <LinkPreview href={alsoBuilt[0].liveUrl}>
+                    <a
+                      href={alsoBuilt[0].liveUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap font-mono text-xs font-semibold text-signal underline-offset-4 hover:underline"
+                    >
+                      Live
+                      <ExternalLink className="h-3.5 w-3.5" />
+                    </a>
+                  </LinkPreview>
                 )}
               </div>
             )}

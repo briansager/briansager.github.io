@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { portfolioData, type Certification } from '../data/portfolio';
 import type { LightboxImage } from './ImageLightbox';
+import { LinkPreview } from './LinkPreview';
 import {
   CopyEmailProgressButton,
   SquashToggleSwitch,
@@ -426,45 +427,66 @@ export function AboutContactStrip({ onOpenLightbox }: AboutContactStripProps) {
               </div>
 
               <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-1 text-sm font-medium">
-                <a
-                  href={profile.links.linkedin}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap text-ink underline-offset-4 hover:text-signal hover:underline"
-                >
-                  <Linkedin className="h-4 w-4 text-signal" />
-                  LinkedIn
-                  <ArrowUpRight className="h-3.5 w-3.5 text-muted" />
-                </a>
-                <a
-                  href={profile.links.github}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap text-ink underline-offset-4 hover:text-signal hover:underline"
-                >
-                  <Github className="h-4 w-4 text-muted" />
-                  GitHub
-                  <ArrowUpRight className="h-3.5 w-3.5 text-muted" />
-                </a>
-                <a
-                  href={profile.links.resume}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap text-ink underline-offset-4 hover:text-signal hover:underline"
-                >
-                  <FileText className="h-4 w-4 text-muted" />
-                  Resume (PDF)
-                  <ArrowUpRight className="h-3.5 w-3.5 text-muted" />
-                </a>
+                <LinkPreview href={profile.links.linkedin}>
+                  <a
+                    href={profile.links.linkedin}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap text-ink underline-offset-4 hover:text-signal hover:underline"
+                  >
+                    <Linkedin className="h-4 w-4 text-signal" />
+                    LinkedIn
+                    <ArrowUpRight className="h-3.5 w-3.5 text-muted" />
+                  </a>
+                </LinkPreview>
+                <LinkPreview href={profile.links.github}>
+                  <a
+                    href={profile.links.github}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap text-ink underline-offset-4 hover:text-signal hover:underline"
+                  >
+                    <Github className="h-4 w-4 text-muted" />
+                    GitHub
+                    <ArrowUpRight className="h-3.5 w-3.5 text-muted" />
+                  </a>
+                </LinkPreview>
+                <LinkPreview href={profile.links.resume}>
+                  <a
+                    href={profile.links.resume}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap text-ink underline-offset-4 hover:text-signal hover:underline"
+                  >
+                    <FileText className="h-4 w-4 text-muted" />
+                    Resume (PDF)
+                    <ArrowUpRight className="h-3.5 w-3.5 text-muted" />
+                  </a>
+                </LinkPreview>
+              </div>
+
+              {/* Dedicated, Prominent Personal & Creative Portfolio Link with 1s Live Preview */}
+              <LinkPreview href={profile.links.personalPortfolioUrl}>
                 <a
                   href={profile.links.personalPortfolioUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-muted underline-offset-4 hover:text-signal hover:underline"
+                  className="group mt-3 flex items-center justify-between gap-3 rounded-md border border-[#C89216]/45 border-l-[3px] border-l-[#C89216] bg-[#C89216]/[0.06] px-3.5 py-2.5 transition-colors hover:border-[#C89216] hover:bg-[#C89216]/[0.12]"
                 >
-                  Creative Archive ↗
+                  <div className="min-w-0">
+                    <p className="font-sans text-xs font-bold text-ink transition-colors group-hover:text-signal sm:text-sm">
+                      Personal &amp; Creative Portfolio (Archive)
+                    </p>
+                    <p className="truncate font-mono text-[11px] text-[#925E06]">
+                      briansager.github.io/personal-portfolio · Hover 1s to preview
+                    </p>
+                  </div>
+                  <span className="inline-flex shrink-0 items-center gap-1 font-mono text-xs font-semibold text-signal">
+                    Visit
+                    <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-150 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                  </span>
                 </a>
-              </div>
+              </LinkPreview>
             </div>
           </div>
 
@@ -479,15 +501,17 @@ export function AboutContactStrip({ onOpenLightbox }: AboutContactStripProps) {
                   Click any card to inspect certificate
                 </span>
               </div>
-              <a
-                href={profile.links.credly}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap font-mono text-xs font-medium text-signal underline-offset-4 hover:underline"
-              >
-                All Credly badges
-                <ArrowUpRight className="h-3 w-3" />
-              </a>
+              <LinkPreview href={profile.links.credly}>
+                <a
+                  href={profile.links.credly}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap font-mono text-xs font-medium text-signal underline-offset-4 hover:underline"
+                >
+                  All Credly badges
+                  <ArrowUpRight className="h-3 w-3" />
+                </a>
+              </LinkPreview>
             </div>
 
             <ul className="mt-4 grid items-start gap-3 sm:grid-cols-2">
